@@ -7,7 +7,7 @@ LifePilot keeps your information on your phone.
 | Data | Where | Why |
 |---|---|---|
 | Your settings (theme, time format, wake/sleep/work times, planning choices) | App-private storage on the phone | To personalise the app |
-| Tasks and categories (when you add them) | App-private database on the phone | To run the app |
+| Tasks, subtasks, tags and categories you add | App-private database on the phone | To run the app |
 
 ## What LifePilot does not do
 

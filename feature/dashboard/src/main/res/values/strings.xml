@@ -5,15 +5,32 @@
     <string name="feature_dashboard_good_evening">Good evening</string>
     <string name="feature_dashboard_good_night">Hello, night owl</string>
 
+    <string name="feature_dashboard_customize">Customize Home</string>
+    <string name="feature_dashboard_done">Done</string>
+    <string name="feature_dashboard_section_progress">Daily progress</string>
+
+    <string name="feature_dashboard_progress">%1$d of %2$d done today</string>
+    <string name="feature_dashboard_progress_empty">Nothing due today</string>
+    <string name="feature_dashboard_overdue_count">%1$d overdue</string>
+
+    <string name="feature_dashboard_quick_add">Quick add for today…</string>
+    <string name="feature_dashboard_quick_add_send">Add</string>
+    <string name="feature_dashboard_add_task">Task</string>
+    <string name="feature_dashboard_added_snack">Added “%1$s” for today</string>
+    <string name="feature_dashboard_completed_snack">Completed “%1$s”</string>
+    <string name="feature_dashboard_undo">Undo</string>
+
+    <string name="feature_dashboard_today">Today</string>
+    <string name="feature_dashboard_see_all">See all</string>
+    <string name="feature_dashboard_today_empty">Nothing due today. Add a task or enjoy the space.</string>
+    <string name="feature_dashboard_today_all_done">Everything due today is done. Well done.</string>
+    <string name="feature_dashboard_and_more">and %1$d more</string>
+    <string name="feature_dashboard_upcoming">Next 7 days</string>
+    <string name="feature_dashboard_upcoming_empty">No deadlines in the next 7 days.</string>
+
     <string name="feature_dashboard_your_day">Your day</string>
     <string name="feature_dashboard_wake_up">Wake up</string>
     <string name="feature_dashboard_work">Work</string>
     <string name="feature_dashboard_sleep">Sleep</string>
     <string name="feature_dashboard_range">%1$s – %2$s</string>
-    <string name="feature_dashboard_awake_summary">%1$s awake, %2$s of work.</string>
-    <string name="feature_dashboard_hours">%d h</string>
-    <string name="feature_dashboard_hours_minutes">%1$d h %2$d min</string>
-
-    <string name="feature_dashboard_nothing_planned">Nothing planned yet</string>
-    <string name="feature_dashboard_nothing_planned_body">Your tasks and plan for today will show here.</string>
 </resources>

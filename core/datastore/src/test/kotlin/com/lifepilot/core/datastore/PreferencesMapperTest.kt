@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.lifepilot.domain.model.AccentColor
 import com.lifepilot.domain.model.DayRhythm
+import com.lifepilot.domain.model.HomeSection
 import com.lifepilot.domain.model.SchedulingStrategy
 import com.lifepilot.domain.model.ThemeMode
 import com.lifepilot.domain.model.TimeFormat
@@ -39,6 +40,7 @@ class PreferencesMapperTest {
             defaultReminderMinutes = 30,
             schedulingStrategy = SchedulingStrategy.DEADLINE,
             breaksEnabled = false,
+            hiddenHomeSections = setOf(HomeSection.UPCOMING, HomeSection.DAY_RHYTHM),
         )
         val stored = mutablePreferencesOf()
         stored.writeUserPreferences(original)

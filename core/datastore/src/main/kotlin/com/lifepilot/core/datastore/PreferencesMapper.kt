@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.lifepilot.domain.model.HomeSection
 import com.lifepilot.domain.model.DayRhythm
 import com.lifepilot.domain.model.UserPreferences
 import com.lifepilot.domain.model.minuteOfDayToLocalTime
@@ -26,6 +28,7 @@ internal object PreferenceKeys {
     val DEFAULT_REMINDER_MINUTES = intPreferencesKey("default_reminder_minutes")
     val SCHEDULING_STRATEGY = stringPreferencesKey("scheduling_strategy")
     val BREAKS_ENABLED = booleanPreferencesKey("breaks_enabled")
+    val HIDDEN_HOME_SECTIONS = stringSetPreferencesKey("hidden_home_sections")
 }
 
 /** Stored in place of a null reminder ("no default reminder"). */
@@ -54,6 +57,10 @@ internal fun Preferences.toUserPreferences(): UserPreferences {
         },
         schedulingStrategy = enumOrDefault(this[k.SCHEDULING_STRATEGY], d.schedulingStrategy),
         breaksEnabled = this[k.BREAKS_ENABLED] ?: d.breaksEnabled,
+        hiddenHomeSections = this[k.HIDDEN_HOME_SECTIONS]
+            ?.mapNotNull { stored -> HomeSection.entries.firstOrNull { it.name == stored } }
+            ?.toSet()
+            ?: d.hiddenHomeSections,
     )
 }
 
@@ -72,6 +79,7 @@ internal fun MutablePreferences.writeUserPreferences(p: UserPreferences) {
     this[k.DEFAULT_REMINDER_MINUTES] = p.defaultReminderMinutes ?: NO_REMINDER
     this[k.SCHEDULING_STRATEGY] = p.schedulingStrategy.name
     this[k.BREAKS_ENABLED] = p.breaksEnabled
+    this[k.HIDDEN_HOME_SECTIONS] = p.hiddenHomeSections.map { it.name }.toSet()
 }
 
 private inline fun <reified E : Enum<E>> enumOrDefault(name: String?, default: E): E =

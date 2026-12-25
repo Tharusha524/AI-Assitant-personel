@@ -1,0 +1,75 @@
+package com.lifepilot.core.database
+
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+
+/**
+ * v1 -> v2
+ * - tasks: due_at (epoch ms) + due_has_time become due_date (epoch day, local) + due_minute,
+ *   so a due date no longer shifts when the time zone changes. Adds reminder, repeat and
+ *   postponed columns. SQLite cannot change columns in place, so the table is rebuilt and
+ *   every row is copied.
+ * - New tables: subtasks, tags, task_tags.
+ *
+ * The CREATE statements are copied from the exported schema (schemas/.../2.json); Room checks
+ * the result against it when the database opens.
+ */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `tasks_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`title` TEXT NOT NULL, `description` TEXT NOT NULL, `category_id` INTEGER, " +
+                "`priority` TEXT NOT NULL, `status` TEXT NOT NULL, `created_at` INTEGER NOT NULL, " +
+                "`updated_at` INTEGER NOT NULL, `due_date` INTEGER, `due_minute` INTEGER, " +
+                "`estimated_minutes` INTEGER, `completed_at` INTEGER, `reminder_minutes` INTEGER, " +
+                "`recurrence_frequency` TEXT, `recurrence_interval` INTEGER NOT NULL DEFAULT 1, " +
+                "`recurrence_days` INTEGER NOT NULL DEFAULT 0, `recurrence_month_day` INTEGER, " +
+                "`postponed_count` INTEGER NOT NULL DEFAULT 0, " +
+                "FOREIGN KEY(`category_id`) REFERENCES `categories`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        )
+        db.execSQL(
+            """
+            INSERT INTO tasks_new (id, title, description, category_id, priority, status, created_at,
+                updated_at, due_date, due_minute, estimated_minutes, completed_at)
+            SELECT id, title, description, category_id, priority, status, created_at, updated_at,
+                CASE WHEN due_at IS NULL THEN NULL
+                     ELSE CAST(julianday(date(due_at / 1000, 'unixepoch', 'localtime')) - 2440587.5 AS INTEGER)
+                END,
+                CASE WHEN due_at IS NULL OR due_has_time = 0 THEN NULL
+                     ELSE CAST(strftime('%H', due_at / 1000, 'unixepoch', 'localtime') AS INTEGER) * 60 +
+                          CAST(strftime('%M', due_at / 1000, 'unixepoch', 'localtime') AS INTEGER)
+                END,
+                estimated_minutes, completed_at
+            FROM tasks
+            """.trimIndent(),
+        )
+        db.execSQL("DROP TABLE tasks")
+        db.execSQL("ALTER TABLE tasks_new RENAME TO tasks")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_tasks_category_id` ON `tasks` (`category_id`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_tasks_status` ON `tasks` (`status`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_tasks_due_date` ON `tasks` (`due_date`)")
+
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `subtasks` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`task_id` INTEGER NOT NULL, `title` TEXT NOT NULL, `is_done` INTEGER NOT NULL, " +
+                "`position` INTEGER NOT NULL, FOREIGN KEY(`task_id`) REFERENCES `tasks`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE CASCADE )",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_subtasks_task_id` ON `subtasks` (`task_id`)")
+
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `tags` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)",
+        )
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_tags_name` ON `tags` (`name`)")
+
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `task_tags` (`task_id` INTEGER NOT NULL, `tag_id` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`task_id`, `tag_id`), " +
+                "FOREIGN KEY(`task_id`) REFERENCES `tasks`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                "FOREIGN KEY(`tag_id`) REFERENCES `tags`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_task_tags_tag_id` ON `task_tags` (`tag_id`)")
+    }
+}
+
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2)

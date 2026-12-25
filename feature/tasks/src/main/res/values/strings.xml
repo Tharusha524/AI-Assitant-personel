@@ -1,5 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="feature_tasks_title">Tasks</string>
-    <string name="feature_tasks_coming">Task lists, subtasks, priorities and search are being built and arrive in the next update.</string>
+    <string name="feature_tasks_new_task">New task</string>
+    <string name="feature_tasks_edit_task">Edit task</string>
+    <string name="feature_tasks_save">Save</string>
+    <string name="feature_tasks_close">Close</string>
+    <string name="feature_tasks_ok">OK</string>
+    <string name="feature_tasks_cancel">Cancel</string>
+    <string name="feature_tasks_create">Create</string>
+    <string name="feature_tasks_done">Done</string>
+    <string name="feature_tasks_none">None</string>
+    <string name="feature_tasks_more_actions">More actions</string>
+    <string name="feature_tasks_duplicate">Duplicate</string>
+    <string name="feature_tasks_delete">Delete</string>
+    <string name="feature_tasks_missing">This task no longer exists.</string>
+
+    <string name="feature_tasks_discard_title">Discard changes?</string>
+    <string name="feature_tasks_discard_body">Your changes to this task have not been saved.</string>
+    <string name="feature_tasks_discard">Discard</string>
+    <string name="feature_tasks_keep_editing">Keep editing</string>
+    <string name="feature_tasks_delete_title">Delete task?</string>
+    <string name="feature_tasks_delete_body">“%1$s” and its subtasks will be deleted. This cannot be undone.</string>
+
+    <string name="feature_tasks_title_hint">What needs doing?</string>
+    <string name="feature_tasks_notes_hint">Add notes</string>
+    <string name="feature_tasks_error_title_blank">Give the task a title.</string>
+    <string name="feature_tasks_error_title_long">The title is too long (200 characters at most).</string>
+    <string name="feature_tasks_error_repeat">This repeat setting is not valid.</string>
+    <string name="feature_tasks_error_tags">Up to 20 tags, each up to 40 characters.</string>
+
+    <string name="feature_tasks_priority">Priority</string>
+    <string name="feature_tasks_status">Status</string>
+    <string name="feature_tasks_due">Due</string>
+    <string name="feature_tasks_due_time">Due time</string>
+    <string name="feature_tasks_today">Today</string>
+    <string name="feature_tasks_tomorrow">Tomorrow</string>
+    <string name="feature_tasks_next_week">Next week</string>
+    <string name="feature_tasks_pick_date">Pick date</string>
+    <string name="feature_tasks_add_time">Add time</string>
+    <string name="feature_tasks_clear_time">No time</string>
+
+    <string name="feature_tasks_repeat">Repeat</string>
+    <string name="feature_tasks_repeat_needs_date">Set a due date to make this task repeat.</string>
+    <string name="feature_tasks_repeat_never">Never</string>
+    <string name="feature_tasks_repeat_daily">Daily</string>
+    <string name="feature_tasks_repeat_weekly">Weekly</string>
+    <string name="feature_tasks_repeat_monthly">Monthly</string>
+    <string name="feature_tasks_repeat_custom">Custom…</string>
+    <string name="feature_tasks_repeat_custom_title">Custom repeat</string>
+    <string name="feature_tasks_repeat_every">Every</string>
+    <string name="feature_tasks_repeat_on">On</string>
+    <string name="feature_tasks_less">Less</string>
+    <string name="feature_tasks_more">More</string>
+
+    <string name="feature_tasks_estimate">Time needed</string>
+    <string name="feature_tasks_category">Category</string>
+    <string name="feature_tasks_categories">Categories</string>
+    <string name="feature_tasks_new_category">New category</string>
+    <string name="feature_tasks_category_name">Name</string>
+    <string name="feature_tasks_manage_categories">Manage categories</string>
+    <string name="feature_tasks_no_categories">No categories yet.</string>
+    <string name="feature_tasks_delete_category">Delete %1$s</string>
+    <string name="feature_tasks_delete_category_body">Tasks in this category are kept; they just will not have a category.</string>
+
+    <string name="feature_tasks_tags">Tags</string>
+    <string name="feature_tasks_add_tag">Add tag</string>
+    <string name="feature_tasks_remove_tag">Remove tag %1$s</string>
+    <string name="feature_tasks_subtasks">Subtasks</string>
+    <string name="feature_tasks_add_subtask">Add subtask</string>
+    <string name="feature_tasks_remove_subtask">Remove subtask %1$s</string>
+    <string name="feature_tasks_mark_done">Mark as done</string>
+    <string name="feature_tasks_reopen">Reopen task</string>
+
+    <string name="feature_tasks_search">Search tasks</string>
+    <string name="feature_tasks_clear_search">Clear search</string>
+    <string name="feature_tasks_filters">Filters</string>
+    <string name="feature_tasks_clear_filters">Clear filters</string>
+    <string name="feature_tasks_sort">Sort</string>
+    <string name="feature_tasks_sort_due">Due date</string>
+    <string name="feature_tasks_sort_priority">Priority</string>
+    <string name="feature_tasks_sort_created">Newest first</string>
+    <string name="feature_tasks_sort_title">Title (A–Z)</string>
+    <string name="feature_tasks_view_open">Open</string>
+    <string name="feature_tasks_view_today">Today</string>
+    <string name="feature_tasks_view_upcoming">Upcoming</string>
+    <string name="feature_tasks_view_completed">Completed</string>
+    <string name="feature_tasks_view_all">All</string>
+
+    <string name="feature_tasks_empty_title">No tasks yet</string>
+    <string name="feature_tasks_empty_body">Tap “New task” to add your first one.</string>
+    <string name="feature_tasks_empty_filtered_title">Nothing here</string>
+    <string name="feature_tasks_empty_filtered_body">No tasks match this view, search or filter.</string>
+    <string name="feature_tasks_completed_snack">Completed “%1$s”</string>
+    <string name="feature_tasks_undo">Undo</string>
+    <string name="feature_tasks_subtask_done">Subtask %1$s done</string>
 </resources>

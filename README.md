@@ -8,7 +8,7 @@ A private, offline-first personal manager for Android: tasks, planning, calendar
 
 ## Current state
 
-Phase 1 (project foundation) is done. The app has onboarding, a Home screen, settings, theming and the database foundation. Tasks, calendar and the assistant are not built yet; their tabs say so. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+Phases 1 and 2 are done. The app has onboarding, a Home dashboard, full task management (subtasks, tags, categories, repeating tasks, search, filters), settings and theming. Calendar, reminders and the assistant are not built yet; their tabs say so. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Build
 

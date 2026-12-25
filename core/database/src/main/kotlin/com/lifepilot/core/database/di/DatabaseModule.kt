@@ -2,6 +2,7 @@ package com.lifepilot.core.database.di
 
 import android.content.Context
 import androidx.room.Room
+import com.lifepilot.core.database.ALL_MIGRATIONS
 import com.lifepilot.core.database.LifePilotDatabase
 import com.lifepilot.core.database.dao.CategoryDao
 import com.lifepilot.core.database.dao.TaskDao
@@ -19,7 +20,9 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): LifePilotDatabase =
-        Room.databaseBuilder(context, LifePilotDatabase::class.java, LifePilotDatabase.NAME).build()
+        Room.databaseBuilder(context, LifePilotDatabase::class.java, LifePilotDatabase.NAME)
+            .addMigrations(*ALL_MIGRATIONS)
+            .build()
 
     @Provides
     fun provideTaskDao(database: LifePilotDatabase): TaskDao = database.taskDao()

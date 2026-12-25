@@ -26,6 +26,9 @@ import com.lifepilot.feature.calendar.navigation.calendarScreen
 import com.lifepilot.feature.dashboard.navigation.HomeRoute
 import com.lifepilot.feature.dashboard.navigation.homeScreen
 import com.lifepilot.feature.settings.navigation.settingsScreen
+import com.lifepilot.feature.tasks.navigation.TaskEditorRoute
+import com.lifepilot.feature.tasks.navigation.navigateToTaskEditor
+import com.lifepilot.feature.tasks.navigation.taskEditorScreen
 import com.lifepilot.feature.tasks.navigation.tasksScreen
 import kotlin.reflect.KClass
 
@@ -40,12 +43,14 @@ fun LifePilotApp(navController: NavHostController = rememberNavController()) {
 
     // A phone held sideways has little height: use a side rail instead of a bottom bar.
     val adaptiveInfo = currentWindowAdaptiveInfo()
-    val layoutType =
-        if (!adaptiveInfo.windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)) {
+    val onFullScreenPage = currentDestination.isInHierarchy(TaskEditorRoute::class)
+    val layoutType = when {
+        // The task editor uses the whole screen.
+        onFullScreenPage -> NavigationSuiteType.None
+        !adaptiveInfo.windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND) ->
             NavigationSuiteType.NavigationRail
-        } else {
-            NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
-        }
+        else -> NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
+    }
 
     NavigationSuiteScaffold(
         layoutType = layoutType,
@@ -72,8 +77,23 @@ fun LifePilotApp(navController: NavHostController = rememberNavController()) {
             enterTransition = { fadeIn() },
             exitTransition = { fadeOut() },
         ) {
-            homeScreen()
-            tasksScreen()
+            homeScreen(
+                onOpenTask = { navController.navigateToTaskEditor(it) },
+                onAddTask = { navController.navigateToTaskEditor(dueToday = true) },
+                onSeeAllTasks = { navController.navigateToTopLevel(TopLevelDestination.TASKS) },
+            )
+            tasksScreen(
+                onOpenTask = { navController.navigateToTaskEditor(it) },
+                onAddTask = { navController.navigateToTaskEditor() },
+            )
+            taskEditorScreen(
+                onClose = { navController.popBackStack() },
+                // After "Duplicate", replace the editor with one for the copy.
+                onOpenTask = { id ->
+                    navController.popBackStack()
+                    navController.navigateToTaskEditor(id)
+                },
+            )
             calendarScreen()
             assistantScreen()
             settingsScreen()

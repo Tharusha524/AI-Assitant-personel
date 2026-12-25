@@ -5,15 +5,24 @@ import androidx.room.RoomDatabase
 import com.lifepilot.core.database.dao.CategoryDao
 import com.lifepilot.core.database.dao.TaskDao
 import com.lifepilot.core.database.entity.CategoryEntity
+import com.lifepilot.core.database.entity.SubtaskEntity
+import com.lifepilot.core.database.entity.TagEntity
 import com.lifepilot.core.database.entity.TaskEntity
+import com.lifepilot.core.database.entity.TaskTagCrossRef
 
 /**
  * Every version bump needs a migration and a migration test. Destructive migration is never
  * used: user data must survive app updates.
  */
 @Database(
-    entities = [TaskEntity::class, CategoryEntity::class],
-    version = 1,
+    entities = [
+        TaskEntity::class,
+        CategoryEntity::class,
+        SubtaskEntity::class,
+        TagEntity::class,
+        TaskTagCrossRef::class,
+    ],
+    version = 2,
     exportSchema = true,
 )
 abstract class LifePilotDatabase : RoomDatabase() {
