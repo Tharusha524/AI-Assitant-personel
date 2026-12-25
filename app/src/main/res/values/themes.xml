@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose draws the whole UI; this theme only sets the window before Compose starts. -->
+    <style name="Theme.LifePilot" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/lp_window</item>
+    </style>
+
+    <style name="Theme.LifePilot.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/lp_window</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.LifePilot</item>
+    </style>
+</resources>

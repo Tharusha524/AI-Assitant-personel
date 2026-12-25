@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_dashboard_good_morning">Good morning</string>
+    <string name="feature_dashboard_good_afternoon">Good afternoon</string>
+    <string name="feature_dashboard_good_evening">Good evening</string>
+    <string name="feature_dashboard_good_night">Hello, night owl</string>
+
+    <string name="feature_dashboard_your_day">Your day</string>
+    <string name="feature_dashboard_wake_up">Wake up</string>
+    <string name="feature_dashboard_work">Work</string>
+    <string name="feature_dashboard_sleep">Sleep</string>
+    <string name="feature_dashboard_range">%1$s – %2$s</string>
+    <string name="feature_dashboard_awake_summary">%1$s awake, %2$s of work.</string>
+    <string name="feature_dashboard_hours">%d h</string>
+    <string name="feature_dashboard_hours_minutes">%1$d h %2$d min</string>
+
+    <string name="feature_dashboard_nothing_planned">Nothing planned yet</string>
+    <string name="feature_dashboard_nothing_planned_body">Your tasks and plan for today will show here.</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_onboarding_skip">Skip</string>
+    <string name="feature_onboarding_back">Back</string>
+    <string name="feature_onboarding_next">Next</string>
+    <string name="feature_onboarding_get_started">Get started</string>
+    <string name="feature_onboarding_finish">Start using LifePilot</string>
+    <string name="feature_onboarding_step_of">Step %1$d of %2$d</string>
+
+    <string name="feature_onboarding_welcome_title">Welcome to LifePilot</string>
+    <string name="feature_onboarding_welcome_subtitle">Your tasks, plans, habits and goals in one calm place.</string>
+    <string name="feature_onboarding_promise_private">Everything stays on your phone. No account needed.</string>
+    <string name="feature_onboarding_promise_offline">Works fully offline.</string>
+    <string name="feature_onboarding_promise_free">Free, with no ads and no tracking.</string>
+
+    <string name="feature_onboarding_time_title">Date and time</string>
+    <string name="feature_onboarding_time_subtitle">How you like to see times and weeks.</string>
+    <string name="feature_onboarding_language">Language</string>
+    <string name="feature_onboarding_language_value">English. Sinhala and Tamil are planned.</string>
+    <string name="feature_onboarding_time_format">Time format</string>
+    <string name="feature_onboarding_first_day">Week starts on</string>
+
+    <string name="feature_onboarding_day_title">Your day</string>
+    <string name="feature_onboarding_day_subtitle">LifePilot plans only inside these hours and never schedules your sleep.</string>
+
+    <string name="feature_onboarding_planning_title">Planning and reminders</string>
+    <string name="feature_onboarding_planning_subtitle">How LifePilot should suggest what to do next.</string>
+    <string name="feature_onboarding_strategy">Plan by</string>
+    <string name="feature_onboarding_default_reminder">Remind me before tasks</string>
+    <string name="feature_onboarding_breaks">Suggest breaks</string>
+    <string name="feature_onboarding_breaks_desc">Short pauses between long blocks of work.</string>
+    <string name="feature_onboarding_change_later">You can change all of this later in More.</string>
+</resources>

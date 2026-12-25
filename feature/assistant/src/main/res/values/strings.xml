@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_assistant_title">AI assistant</string>
+    <string name="feature_assistant_coming">The on-device assistant is being built. It will run on your phone, with no internet needed.</string>
+</resources>

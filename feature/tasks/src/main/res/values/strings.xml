@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_tasks_title">Tasks</string>
+    <string name="feature_tasks_coming">Task lists, subtasks, priorities and search are being built and arrive in the next update.</string>
+</resources>

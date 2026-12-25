@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_designsystem_ok">OK</string>
+    <string name="core_designsystem_cancel">Cancel</string>
+
+    <string name="core_designsystem_theme_system">System</string>
+    <string name="core_designsystem_theme_light">Light</string>
+    <string name="core_designsystem_theme_dark">Dark</string>
+
+    <string name="core_designsystem_time_format_system">Phone</string>
+    <string name="core_designsystem_time_format_12">12-hour</string>
+    <string name="core_designsystem_time_format_24">24-hour</string>
+
+    <string name="core_designsystem_strategy_priority">Priority</string>
+    <string name="core_designsystem_strategy_deadline">Deadline</string>
+    <string name="core_designsystem_strategy_balanced">Balanced</string>
+    <string name="core_designsystem_strategy_priority_desc">Most important tasks first.</string>
+    <string name="core_designsystem_strategy_deadline_desc">Nearest deadlines first.</string>
+    <string name="core_designsystem_strategy_balanced_desc">A mix of importance and deadlines.</string>
+
+    <string name="core_designsystem_accent_blue">Pilot blue</string>
+    <string name="core_designsystem_accent_teal">Teal</string>
+    <string name="core_designsystem_accent_violet">Violet</string>
+    <string name="core_designsystem_accent_coral">Coral</string>
+    <string name="core_designsystem_accent_forest">Forest</string>
+
+    <string name="core_designsystem_reminder_none">None</string>
+    <string name="core_designsystem_minutes_short">%d min</string>
+
+    <string name="core_designsystem_wake_up">Wake up</string>
+    <string name="core_designsystem_sleep">Sleep</string>
+    <string name="core_designsystem_work_start">Work starts</string>
+    <string name="core_designsystem_work_end">Work ends</string>
+
+    <string name="core_designsystem_issue_wake_equals_sleep">Wake-up and sleep times are the same.</string>
+    <string name="core_designsystem_issue_no_work_hours">Work start and end are the same, so no work hours are set.</string>
+    <string name="core_designsystem_issue_work_outside_awake">Your work hours fall partly outside your waking hours.</string>
+</resources>

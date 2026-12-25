@@ -1,0 +1,41 @@
+pluginManagement {
+    includeBuild("build-logic")
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "LifePilot"
+
+include(":app")
+
+include(":core:common")
+include(":core:designsystem")
+include(":core:database")
+include(":core:datastore")
+
+include(":domain")
+include(":data")
+
+include(":feature:onboarding")
+include(":feature:dashboard")
+include(":feature:tasks")
+include(":feature:calendar")
+include(":feature:assistant")
+include(":feature:settings")

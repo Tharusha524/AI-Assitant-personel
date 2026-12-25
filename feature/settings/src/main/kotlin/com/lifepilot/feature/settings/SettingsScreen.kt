@@ -1,0 +1,233 @@
+package com.lifepilot.feature.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lifepilot.core.designsystem.component.DayRhythmEditor
+import com.lifepilot.core.designsystem.component.LpAccentPicker
+import com.lifepilot.core.designsystem.component.LpSectionHeader
+import com.lifepilot.core.designsystem.component.LpSegmentedChoice
+import com.lifepilot.core.designsystem.component.description
+import com.lifepilot.core.designsystem.component.label
+import com.lifepilot.core.designsystem.component.reminderLabel
+import com.lifepilot.core.designsystem.theme.LpSpacing
+import com.lifepilot.core.designsystem.theme.supportsDynamicColor
+import com.lifepilot.core.designsystem.util.currentLocale
+import com.lifepilot.core.designsystem.util.is24Hour
+import com.lifepilot.domain.model.SchedulingStrategy
+import com.lifepilot.domain.model.ThemeMode
+import com.lifepilot.domain.model.TimeFormat
+import com.lifepilot.domain.model.UserPreferences
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+
+@Composable
+fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+    val preferences by viewModel.preferences.collectAsStateWithLifecycle()
+    preferences?.let { SettingsContent(it, onUpdate = viewModel::update) }
+}
+
+private val FIRST_DAY_CHOICES = listOf(DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsContent(
+    prefs: UserPreferences,
+    onUpdate: ((UserPreferences) -> UserPreferences) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val locale = currentLocale()
+    val appVersion = rememberAppVersion()
+
+    Scaffold(
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.feature_settings_title)) },
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+            LazyColumn(
+                modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = LpSpacing.l),
+            ) {
+                item { LpSectionHeader(stringResource(R.string.feature_settings_appearance)) }
+                item {
+                    Setting(stringResource(R.string.feature_settings_theme)) {
+                        LpSegmentedChoice(
+                            options = ThemeMode.entries,
+                            selected = prefs.themeMode,
+                            onSelect = { choice -> onUpdate { it.copy(themeMode = choice) } },
+                            label = { it.label() },
+                        )
+                    }
+                }
+                item {
+                    Setting(stringResource(R.string.feature_settings_accent)) {
+                        LpAccentPicker(
+                            selected = prefs.accent,
+                            onSelect = { choice -> onUpdate { it.copy(accent = choice) } },
+                        )
+                    }
+                }
+                if (supportsDynamicColor) {
+                    item {
+                        SwitchSetting(
+                            title = stringResource(R.string.feature_settings_dynamic_color),
+                            description = stringResource(R.string.feature_settings_dynamic_color_desc),
+                            checked = prefs.dynamicColor,
+                            onCheckedChange = { on -> onUpdate { it.copy(dynamicColor = on) } },
+                        )
+                    }
+                }
+
+                item { LpSectionHeader(stringResource(R.string.feature_settings_date_time)) }
+                item {
+                    Setting(stringResource(R.string.feature_settings_time_format)) {
+                        LpSegmentedChoice(
+                            options = TimeFormat.entries,
+                            selected = prefs.timeFormat,
+                            onSelect = { choice -> onUpdate { it.copy(timeFormat = choice) } },
+                            label = { it.label() },
+                        )
+                    }
+                }
+                item {
+                    Setting(stringResource(R.string.feature_settings_first_day)) {
+                        LpSegmentedChoice(
+                            options = FIRST_DAY_CHOICES,
+                            selected = prefs.firstDayOfWeek,
+                            onSelect = { choice -> onUpdate { it.copy(firstDayOfWeek = choice) } },
+                            label = { it.getDisplayName(TextStyle.FULL, locale) },
+                        )
+                    }
+                }
+
+                item { LpSectionHeader(stringResource(R.string.feature_settings_your_day)) }
+                item {
+                    DayRhythmEditor(
+                        rhythm = prefs.dayRhythm,
+                        is24Hour = prefs.timeFormat.is24Hour(),
+                        onChange = { rhythm -> onUpdate { it.copy(dayRhythm = rhythm) } },
+                        modifier = Modifier.padding(vertical = LpSpacing.s),
+                    )
+                }
+
+                item { LpSectionHeader(stringResource(R.string.feature_settings_planning)) }
+                item {
+                    Setting(stringResource(R.string.feature_settings_strategy)) {
+                        LpSegmentedChoice(
+                            options = SchedulingStrategy.entries,
+                            selected = prefs.schedulingStrategy,
+                            onSelect = { choice -> onUpdate { it.copy(schedulingStrategy = choice) } },
+                            label = { it.label() },
+                        )
+                        Text(
+                            prefs.schedulingStrategy.description(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                item {
+                    Setting(stringResource(R.string.feature_settings_default_reminder)) {
+                        LpSegmentedChoice(
+                            options = UserPreferences.REMINDER_CHOICES.take(5),
+                            selected = prefs.defaultReminderMinutes,
+                            onSelect = { choice -> onUpdate { it.copy(defaultReminderMinutes = choice) } },
+                            label = { reminderLabel(it) },
+                        )
+                    }
+                }
+                item {
+                    SwitchSetting(
+                        title = stringResource(R.string.feature_settings_breaks),
+                        description = stringResource(R.string.feature_settings_breaks_desc),
+                        checked = prefs.breaksEnabled,
+                        onCheckedChange = { on -> onUpdate { it.copy(breaksEnabled = on) } },
+                    )
+                }
+
+                item { LpSectionHeader(stringResource(R.string.feature_settings_about)) }
+                item {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.feature_settings_version)) },
+                        supportingContent = { Text(appVersion) },
+                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+                    )
+                }
+                item {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.feature_settings_privacy)) },
+                        supportingContent = { Text(stringResource(R.string.feature_settings_privacy_desc)) },
+                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Setting(title: String, content: @Composable () -> Unit) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(LpSpacing.s),
+        modifier = Modifier.fillMaxWidth().padding(vertical = LpSpacing.s),
+    ) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+        content()
+    }
+}
+
+@Composable
+private fun SwitchSetting(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = { Text(description) },
+        trailingContent = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.padding(horizontal = 0.dp),
+    )
+}
+
+@Composable
+private fun rememberAppVersion(): String {
+    val context = LocalContext.current
+    return remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+            .getOrNull()
+            .orEmpty()
+    }
+}
