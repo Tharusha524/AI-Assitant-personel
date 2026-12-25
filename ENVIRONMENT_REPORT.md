@@ -68,10 +68,24 @@ Config folders for Android Studio 2025.1.4 and 2025.2.2 exist, but no install wa
 
 | Item | Status |
 |---|---|
-| Physical Android phone | **None connected** (`adb devices` is empty) |
+| Physical Android phone | **Connected** (rechecked 2026-12-25): Samsung Galaxy A21s (SM-A217F) |
 | Emulator | Available (`Medium_Phone`, API 35) |
 
-**Effect:** nothing can be marked "Verified on physical device" until a phone is connected with USB debugging on. Battery and real-device performance numbers also need a phone.
+### Physical phone details
+
+| Item | Value |
+|---|---|
+| Model | Samsung Galaxy A21s (SM-A217F) |
+| Android | 11 (API 30) |
+| CPU ABI | arm64-v8a |
+| RAM | 3.6 GB |
+| Free storage | **2.1 GB of 52 GB (96% full)** |
+
+**Effects:**
+- This is a low-end, 4 GB RAM phone. It is a good test for the low-resource profile.
+- For the AI, only a very small model (about 0.5–1.5B parameters, roughly 0.4–1 GB file) is realistic here. Speed must be measured, not assumed.
+- Storage is tight. The app is fine, but an AI model download needs free space first.
+- Samsung's battery management can delay background work. Reminder reliability must be tested on this phone.
 
 ## Git
 
@@ -93,5 +107,5 @@ Git 2.52.0 is available. The project folder was not a repository; it was set up 
 ## Risks
 
 1. **C: is full.** If any tool writes there, builds can fail. Caches are moved to E:.
-2. **No physical phone.** Real-device tests, battery and memory reports wait until one is connected.
+2. **Phone storage is 96% full and RAM is 3.6 GB.** Limits the AI model size; free space before installing a model.
 3. **llama.cpp native build** (Phase 6) is the hardest part. NDK and CMake are installed, which lowers the risk.
