@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Show task reminders (Android 13+ asks the user). -->
+    <!-- Show task and habit reminders and the focus timer (Android 13+ asks the user). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Fire reminders on time. Android 14+ asks the user ("Alarms & reminders"); without it
          reminders still fire, but Android may delay them by a few minutes. -->
@@ -16,6 +16,14 @@
 
         <receiver
             android:name=".ReminderActionReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".HabitReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".FocusTimerReceiver"
             android:exported="false" />
 
         <!-- System broadcasts after which every alarm must be set again. -->

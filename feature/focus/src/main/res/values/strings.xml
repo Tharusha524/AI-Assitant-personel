@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_focus_title">Focus timer</string>
+    <string name="feature_focus_back">Back</string>
+    <string name="feature_focus_cancel">Cancel</string>
+    <string name="feature_focus_kind_focus">Focus</string>
+    <string name="feature_focus_kind_break">Break</string>
+    <string name="feature_focus_ready">Ready</string>
+    <string name="feature_focus_focusing">Focusing</string>
+    <string name="feature_focus_on_break">On a break</string>
+    <string name="feature_focus_keeps_running">Keeps running if you leave the app</string>
+    <string name="feature_focus_pick_task">Pick a task (optional)</string>
+    <string name="feature_focus_no_task">No task</string>
+    <string name="feature_focus_on_task_so_far">%1$s of focus on this task so far</string>
+    <string name="feature_focus_start">Start focus</string>
+    <string name="feature_focus_start_break">Start break</string>
+    <string name="feature_focus_stop">Stop</string>
+    <string name="feature_focus_today">Today</string>
+    <string name="feature_focus_this_week">This week</string>
+    <plurals name="feature_focus_sessions">
+        <item quantity="one">session today</item>
+        <item quantity="other">sessions today</item>
+    </plurals>
+</resources>

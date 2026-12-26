@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feature_settings_title">Settings</string>
+    <string name="feature_settings_title">More</string>
 
     <string name="feature_settings_appearance">Appearance</string>
     <string name="feature_settings_theme">Theme</string>
@@ -36,4 +36,14 @@
     <string name="feature_settings_battery_optimized">Optimized. If reminders arrive late, set LifePilot to “Don’t optimize”.</string>
     <string name="feature_settings_allow">Allow</string>
     <string name="feature_settings_open_settings">Open settings</string>
+    <string name="feature_settings_tools">Tools</string>
+    <string name="feature_settings_tool_habits">Habits</string>
+    <string name="feature_settings_tool_habits_desc">Daily check-ins and streaks</string>
+    <string name="feature_settings_tool_goals">Goals</string>
+    <string name="feature_settings_tool_goals_desc">Milestones and progress</string>
+    <string name="feature_settings_tool_focus">Focus timer</string>
+    <string name="feature_settings_tool_focus_desc">Timed focus sessions with breaks</string>
+    <string name="feature_settings_focus">Focus timer</string>
+    <string name="feature_settings_focus_length">Focus length</string>
+    <string name="feature_settings_break_length">Break length</string>
 </resources>

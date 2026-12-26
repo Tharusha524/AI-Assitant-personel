@@ -8,13 +8,14 @@ LifePilot keeps your information on your phone.
 |---|---|---|
 | Your settings (theme, time format, wake/sleep/work times, planning choices) | App-private storage on the phone | To personalise the app |
 | Tasks, subtasks, tags and categories you add, with reminder and snooze times | App-private database on the phone | To run the app and remind you |
+| Goals, milestones, habits and the days you ticked them, and focus sessions (start, length, linked task) | App-private database on the phone | To show progress, streaks and focus time |
 
 ## What LifePilot does not do
 
 - No account or sign-up.
 - No analytics, tracking or advertising.
 - No upload of your data. The app has no internet permission.
-- The only permissions are for reminders, all on the phone: **show notifications**, **set exact alarms** (so reminders arrive on time) and **run after the phone restarts** (to set reminder alarms again). Reminder notifications show the task title and due time; on the lock screen Android shows them according to your lock-screen notification settings.
+- The only permissions are for reminders and the focus timer, all on the phone: **show notifications**, **set exact alarms** (so reminders and the end of a focus session arrive on time) and **run after the phone restarts** (to set alarms again). Notifications show the task or habit title, the due time or time left; on the lock screen Android shows them according to your lock-screen notification settings.
 - No access to location, contacts, microphone, messages or other apps.
 - Android cloud backup is turned off (`allowBackup="false"`), so your data is not copied to a cloud account.
 

@@ -1,7 +1,6 @@
 package com.lifepilot.core.notifications
 
 import android.app.AlarmManager
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -15,45 +14,11 @@ import javax.inject.Singleton
 @Singleton
 class ReminderAlarms @Inject constructor(@param:ApplicationContext private val context: Context) {
 
-    private val alarmManager: AlarmManager? = context.getSystemService()
+    /** Fires at [at], even in Doze (see [Alarms.set]). */
+    fun set(taskId: Long, at: Instant) =
+        Alarms.set(context, at, Alarms.broadcast(context, ReminderIntents.intId(taskId), fireIntent(taskId, at)))
 
-    /**
-     * Fires at [at] even in Doze. Exact when allowed; otherwise Android may deliver it a few
-     * minutes late, which is still better than no reminder.
-     */
-    fun set(taskId: Long, at: Instant) {
-        val manager = alarmManager ?: return
-        val pending = pendingIntent(taskId, at)
-        val millis = at.toEpochMilli()
-        try {
-            if (canScheduleExact(context)) {
-                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pending)
-            } else {
-                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pending)
-            }
-        } catch (_: SecurityException) {
-            // The exact-alarm permission was revoked between the check and the call.
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pending)
-        }
-    }
-
-    fun cancel(taskId: Long) {
-        val pending = PendingIntent.getBroadcast(
-            context,
-            ReminderIntents.intId(taskId),
-            fireIntent(taskId, at = null),
-            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
-        ) ?: return
-        alarmManager?.cancel(pending)
-        pending.cancel()
-    }
-
-    private fun pendingIntent(taskId: Long, at: Instant): PendingIntent = PendingIntent.getBroadcast(
-        context,
-        ReminderIntents.intId(taskId),
-        fireIntent(taskId, at),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    )
+    fun cancel(taskId: Long) = Alarms.cancel(context, ReminderIntents.intId(taskId), fireIntent(taskId, at = null))
 
     private fun fireIntent(taskId: Long, at: Instant?) = Intent(context, ReminderReceiver::class.java).apply {
         action = ReminderIntents.ACTION_FIRE

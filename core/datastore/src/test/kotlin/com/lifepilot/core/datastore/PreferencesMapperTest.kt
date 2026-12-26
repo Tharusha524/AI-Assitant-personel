@@ -40,7 +40,9 @@ class PreferencesMapperTest {
             defaultReminderMinutes = 30,
             schedulingStrategy = SchedulingStrategy.DEADLINE,
             breaksEnabled = false,
-            hiddenHomeSections = setOf(HomeSection.UPCOMING, HomeSection.DAY_RHYTHM),
+            hiddenHomeSections = setOf(HomeSection.UPCOMING, HomeSection.DAY_RHYTHM, HomeSection.GOALS),
+            focusMinutes = 45,
+            breakMinutes = 10,
         )
         val stored = mutablePreferencesOf()
         stored.writeUserPreferences(original)

@@ -8,6 +8,8 @@
     <string name="feature_dashboard_customize">Customize Home</string>
     <string name="feature_dashboard_done">Done</string>
     <string name="feature_dashboard_section_progress">Daily progress</string>
+    <string name="feature_dashboard_section_habits">Habits</string>
+    <string name="feature_dashboard_section_goals">Goals</string>
 
     <string name="feature_dashboard_progress">%1$d of %2$d done today</string>
     <string name="feature_dashboard_progress_empty">Nothing due today</string>
@@ -35,4 +37,25 @@
     <string name="feature_dashboard_range">%1$s – %2$s</string>
     <string name="feature_dashboard_plan_day">Plan my day</string>
     <string name="feature_dashboard_reminder">Reminder</string>
+    <string name="feature_dashboard_focus">Focus</string>
+    <string name="feature_dashboard_habit">Habit</string>
+    <string name="feature_dashboard_goal">Goal</string>
+    <string name="feature_dashboard_add">Add</string>
+    <string name="feature_dashboard_habits_empty">Track something you want to do regularly, like reading or exercise.</string>
+    <string name="feature_dashboard_habits_none_today">No habits planned for today.</string>
+    <string name="feature_dashboard_goals_empty">Set a goal and link tasks to it to see your progress here.</string>
+    <string name="feature_dashboard_habit_mark">Mark done today</string>
+    <string name="feature_dashboard_habit_undo">Done today. Tap to undo</string>
+    <plurals name="feature_dashboard_habit_streak">
+        <item quantity="one">%d-day streak</item>
+        <item quantity="other">%d-day streak</item>
+    </plurals>
+    <plurals name="feature_dashboard_goal_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <plurals name="feature_dashboard_goal_overdue">
+        <item quantity="one">%d day past target</item>
+        <item quantity="other">%d days past target</item>
+    </plurals>
 </resources>

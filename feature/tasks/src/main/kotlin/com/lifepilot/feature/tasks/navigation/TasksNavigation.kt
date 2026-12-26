@@ -13,7 +13,7 @@ data object TasksRoute
 /**
  * [taskId] 0 creates a new task. [dueToday] starts it due today; [withReminder] also gives it
  * the next full hour and a reminder (the Home "Reminder" action). [dueEpochDay] starts it on
- * that day (from the calendar).
+ * that day (from the calendar). [goalId] links the new task to that goal.
  */
 @Serializable
 data class TaskEditorRoute(
@@ -21,6 +21,7 @@ data class TaskEditorRoute(
     val dueToday: Boolean = false,
     val withReminder: Boolean = false,
     val dueEpochDay: Long? = null,
+    val goalId: Long? = null,
 )
 
 fun NavController.navigateToTaskEditor(
@@ -28,14 +29,19 @@ fun NavController.navigateToTaskEditor(
     dueToday: Boolean = false,
     withReminder: Boolean = false,
     dueEpochDay: Long? = null,
+    goalId: Long? = null,
 ) {
-    navigate(TaskEditorRoute(taskId, dueToday, withReminder, dueEpochDay))
+    navigate(TaskEditorRoute(taskId, dueToday, withReminder, dueEpochDay, goalId))
 }
 
 fun NavGraphBuilder.tasksScreen(onOpenTask: (Long) -> Unit, onAddTask: () -> Unit) {
     composable<TasksRoute> { TasksScreen(onOpenTask = onOpenTask, onAddTask = onAddTask) }
 }
 
-fun NavGraphBuilder.taskEditorScreen(onClose: () -> Unit, onOpenTask: (Long) -> Unit) {
-    composable<TaskEditorRoute> { TaskEditorScreen(onClose = onClose, onOpenTask = onOpenTask) }
+fun NavGraphBuilder.taskEditorScreen(
+    onClose: () -> Unit,
+    onOpenTask: (Long) -> Unit,
+    onStartFocus: (Long) -> Unit,
+) {
+    composable<TaskEditorRoute> { TaskEditorScreen(onClose = onClose, onOpenTask = onOpenTask, onStartFocus = onStartFocus) }
 }

@@ -100,12 +100,56 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate3To4KeepsTasksAndAddsGoalsHabitsAndFocus() {
+        helper.createDatabase(dbName, 3).apply {
+            execSQL(
+                "INSERT INTO tasks (id, title, description, priority, status, created_at, updated_at, snoozed_until) " +
+                    "VALUES (3, 'Thesis draft', '', 'HIGH', 'NOT_STARTED', 1, 1, 99)",
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 4, true, MIGRATION_3_4)
+
+        db.query("SELECT title, snoozed_until, goal_id FROM tasks").use { c ->
+            c.moveToFirst()
+            assertEquals("Thesis draft", c.getString(0))
+            assertEquals(99L, c.getLong(1))
+            assertTrue(c.isNull(2))
+        }
+        // The new tables work, and deleting a goal keeps its task but clears the link.
+        db.execSQL("PRAGMA foreign_keys = ON")
+        db.execSQL("INSERT INTO goals (id, title, description, status, created_at, updated_at) VALUES (1, 'Graduate', '', 'ACTIVE', 1, 1)")
+        db.execSQL("INSERT INTO milestones (goal_id, title, is_done, position) VALUES (1, 'Proposal', 0, 0)")
+        db.execSQL("UPDATE tasks SET goal_id = 1 WHERE id = 3")
+        db.execSQL("INSERT INTO habits (id, title, frequency, created_at) VALUES (1, 'Read', 'DAILY', 1)")
+        db.execSQL("INSERT INTO habit_checks (habit_id, date) VALUES (1, 20000)")
+        db.execSQL("INSERT INTO focus_sessions (kind, task_id, started_at, planned_minutes) VALUES ('FOCUS', 3, 1, 25)")
+        db.query("PRAGMA foreign_key_check").use { assertEquals(0, it.count) }
+        db.execSQL("DELETE FROM goals WHERE id = 1")
+        db.query("SELECT goal_id FROM tasks WHERE id = 3").use { it.moveToFirst(); assertTrue(it.isNull(0)) }
+        db.query("SELECT COUNT(*) FROM milestones").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+    }
+
+    @Test
+    fun migrate1To4InOneGo() {
+        helper.createDatabase(dbName, 1).apply {
+            insert("tasks", SQLiteDatabase.CONFLICT_ABORT, v1Task(1, "Old task", null, hasTime = false))
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 4, true, *ALL_MIGRATIONS)
+        db.query("SELECT title FROM tasks").use { c ->
+            c.moveToFirst()
+            assertEquals("Old task", c.getString(0))
+        }
+    }
+
+    @Test
     fun migrate1To3InOneGo() {
         helper.createDatabase(dbName, 1).apply {
             insert("tasks", SQLiteDatabase.CONFLICT_ABORT, v1Task(1, "Old task", null, hasTime = false))
             close()
         }
-        val db = helper.runMigrationsAndValidate(dbName, 3, true, *ALL_MIGRATIONS)
+        val db = helper.runMigrationsAndValidate(dbName, 3, true, MIGRATION_1_2, MIGRATION_2_3)
         db.query("SELECT title FROM tasks").use { c ->
             c.moveToFirst()
             assertEquals("Old task", c.getString(0))

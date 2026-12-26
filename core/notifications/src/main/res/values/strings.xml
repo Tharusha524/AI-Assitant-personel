@@ -8,4 +8,34 @@
     <string name="core_notifications_snooze_hour">1 hour</string>
     <string name="core_notifications_snooze_tomorrow">Tomorrow</string>
     <string name="core_notifications_snoozed">Snoozed</string>
+    <string name="core_notifications_channel_habits">Habit reminders</string>
+    <string name="core_notifications_channel_habits_desc">A daily nudge for habits that have a reminder time.</string>
+    <string name="core_notifications_habit_time">Time for this habit</string>
+    <plurals name="core_notifications_habit_streak">
+        <item quantity="one">Keep your %d-day streak going</item>
+        <item quantity="other">Keep your %d-day streak going</item>
+    </plurals>
+    <string name="core_notifications_habit_done">Done</string>
+    <string name="core_notifications_channel_focus">Focus timer</string>
+    <string name="core_notifications_channel_focus_desc">Shows the time left while a focus session or break runs. Silent.</string>
+    <string name="core_notifications_channel_focus_done">Focus timer finished</string>
+    <string name="core_notifications_channel_focus_done_desc">An alert when a focus session or break ends.</string>
+    <string name="core_notifications_focus_running">Focus session</string>
+    <string name="core_notifications_focus_on">Focus: %1$s</string>
+    <string name="core_notifications_break_running">Break</string>
+    <string name="core_notifications_focus_left">Time left</string>
+    <string name="core_notifications_focus_stop">Stop</string>
+    <plurals name="core_notifications_focus_done">
+        <item quantity="one">%d minute of focus done</item>
+        <item quantity="other">%d minutes of focus done</item>
+    </plurals>
+    <string name="core_notifications_break_done">Break over</string>
+    <plurals name="core_notifications_start_break">
+        <item quantity="one">%d min break</item>
+        <item quantity="other">%d min break</item>
+    </plurals>
+    <plurals name="core_notifications_start_focus">
+        <item quantity="one">Focus %d min</item>
+        <item quantity="other">Focus %d min</item>
+    </plurals>
 </resources>

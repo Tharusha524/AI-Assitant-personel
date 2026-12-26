@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_habits_title">Habits</string>
+    <string name="feature_habits_back">Back</string>
+    <string name="feature_habits_close">Close</string>
+    <string name="feature_habits_new">New habit</string>
+    <string name="feature_habits_edit">Edit habit</string>
+    <string name="feature_habits_more">More actions</string>
+    <string name="feature_habits_save">Save</string>
+    <string name="feature_habits_cancel">Cancel</string>
+    <string name="feature_habits_empty_title">No habits yet</string>
+    <string name="feature_habits_empty_body">Add something you want to do regularly. Tick it off each day to build a streak.</string>
+    <plurals name="feature_habits_show_archived">
+        <item quantity="one">Show %d archived habit</item>
+        <item quantity="other">Show %d archived habits</item>
+    </plurals>
+    <string name="feature_habits_hide_archived">Hide archived habits</string>
+    <string name="feature_habits_mark_today">Mark done today</string>
+    <string name="feature_habits_done_today">Done today. Tap to undo</string>
+    <string name="feature_habits_state_done">Done</string>
+    <string name="feature_habits_state_not_done">Not done</string>
+    <plurals name="feature_habits_streak">
+        <item quantity="one">%d-day streak</item>
+        <item quantity="other">%d-day streak</item>
+    </plurals>
+    <string name="feature_habits_archived">Archived</string>
+    <string name="feature_habits_every_day">Every day</string>
+    <string name="feature_habits_week_progress">%1$d of %2$d this week</string>
+    <string name="feature_habits_title_hint">Habit name</string>
+    <string name="feature_habits_error_title_blank">Give the habit a name</string>
+    <string name="feature_habits_error_title_long">That name is too long</string>
+    <string name="feature_habits_error_days">Pick at least one day</string>
+    <string name="feature_habits_how_often">How often</string>
+    <string name="feature_habits_freq_daily">Every day</string>
+    <string name="feature_habits_freq_days">Some days</string>
+    <string name="feature_habits_freq_weekly">Per week</string>
+    <string name="feature_habits_reminder">Reminder</string>
+    <string name="feature_habits_daily_reminder">Remind me</string>
+    <string name="feature_habits_daily_reminder_desc">Only on days the habit is still to do</string>
+    <string name="feature_habits_remind_at">Remind at</string>
+    <string name="feature_habits_notifications_off">Notifications are off for LifePilot, so this reminder will not show.</string>
+    <string name="feature_habits_allow">Allow</string>
+    <string name="feature_habits_open_settings">Open settings</string>
+    <plurals name="feature_habits_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="feature_habits_current_streak">Current streak</string>
+    <string name="feature_habits_best_streak">Best streak</string>
+    <string name="feature_habits_rate">Last 30 days</string>
+    <string name="feature_habits_archive">Archive</string>
+    <string name="feature_habits_unarchive">Unarchive</string>
+    <string name="feature_habits_delete">Delete</string>
+    <string name="feature_habits_delete_title">Delete this habit?</string>
+    <string name="feature_habits_delete_body">Its history and streaks will be deleted too. To keep them, archive the habit instead.</string>
+    <string name="feature_habits_missing">This habit no longer exists.</string>
+    <string name="feature_habits_discard_title">Discard changes?</string>
+    <string name="feature_habits_discard">Discard</string>
+    <string name="feature_habits_keep_editing">Keep editing</string>
+</resources>

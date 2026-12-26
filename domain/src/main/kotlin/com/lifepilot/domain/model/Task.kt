@@ -43,6 +43,7 @@ data class Task(
     val snoozedUntil: Instant? = null,
     /** The reminder time that was last shown, so the same reminder is never shown twice. */
     val lastReminderAt: Instant? = null,
+    val goalId: Long? = null,
 ) {
     val isOpen: Boolean get() = status.isOpen
 
@@ -66,5 +67,6 @@ data class Task(
         recurrence = recurrence,
         subtasks = subtasks.map { SubtaskDraft(it.title, it.isDone) },
         tags = tags.map { it.name },
+        goalId = goalId,
     )
 }

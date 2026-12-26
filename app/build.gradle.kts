@@ -47,6 +47,9 @@ dependencies {
     implementation(project(":feature:dashboard"))
     implementation(project(":feature:tasks"))
     implementation(project(":feature:calendar"))
+    implementation(project(":feature:goals"))
+    implementation(project(":feature:habits"))
+    implementation(project(":feature:focus"))
     implementation(project(":feature:assistant"))
     implementation(project(":feature:settings"))
 

@@ -1,9 +1,6 @@
 package com.lifepilot.feature.dashboard
 
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.outlined.NotificationsNone
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material3.AssistChip
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,36 +10,47 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.EventRepeat
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -58,10 +66,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -87,6 +98,7 @@ fun HomeScreen(
     onSeeAllTasks: () -> Unit,
     onPlanDay: () -> Unit,
     onAddReminder: () -> Unit,
+    growth: HomeGrowthActions = HomeGrowthActions(),
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -120,6 +132,8 @@ fun HomeScreen(
                 onToggleDone = viewModel::toggleDone,
                 onQuickAdd = viewModel::quickAdd,
                 onSectionVisible = viewModel::setSectionVisible,
+                growth = growth,
+                onHabitDone = viewModel::setHabitDone,
             )
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
@@ -138,6 +152,8 @@ fun HomeContent(
     modifier: Modifier = Modifier,
     onPlanDay: () -> Unit = {},
     onAddReminder: () -> Unit = {},
+    growth: HomeGrowthActions = HomeGrowthActions(),
+    onHabitDone: (Long, Boolean) -> Unit = { _, _ -> },
 ) {
     val locale = currentLocale()
     val is24 = state.timeFormat.is24Hour()
@@ -181,7 +197,11 @@ fun HomeContent(
 
             item(key = "quick_add") { QuickAdd(onQuickAdd = onQuickAdd, onAddTask = onAddTask) }
             item(key = "quick_actions") {
-                Row(horizontalArrangement = Arrangement.spacedBy(LpSpacing.s)) {
+                // Scrolls sideways when the chips do not fit (small phones, large text).
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(LpSpacing.s),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                ) {
                     AssistChip(
                         onClick = onPlanDay,
                         leadingIcon = { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp)) },
@@ -193,6 +213,24 @@ fun HomeContent(
                         leadingIcon = { Icon(Icons.Outlined.NotificationsNone, null, Modifier.size(18.dp)) },
                         label = { Text(stringResource(R.string.feature_dashboard_reminder)) },
                         modifier = Modifier.testTag("home_reminder"),
+                    )
+                    AssistChip(
+                        onClick = growth.onStartFocus,
+                        leadingIcon = { Icon(Icons.Outlined.Timer, null, Modifier.size(18.dp)) },
+                        label = { Text(stringResource(R.string.feature_dashboard_focus)) },
+                        modifier = Modifier.testTag("home_focus"),
+                    )
+                    AssistChip(
+                        onClick = growth.onAddHabit,
+                        leadingIcon = { Icon(Icons.Outlined.EventRepeat, null, Modifier.size(18.dp)) },
+                        label = { Text(stringResource(R.string.feature_dashboard_habit)) },
+                        modifier = Modifier.testTag("home_habit"),
+                    )
+                    AssistChip(
+                        onClick = growth.onAddGoal,
+                        leadingIcon = { Icon(Icons.Outlined.Flag, null, Modifier.size(18.dp)) },
+                        label = { Text(stringResource(R.string.feature_dashboard_goal)) },
+                        modifier = Modifier.testTag("home_goal"),
                     )
                 }
             }
@@ -230,6 +268,40 @@ fun HomeContent(
                 } else {
                     items(state.summary.upcoming.take(MAX_LIST_ITEMS), key = { "up_${it.id}" }) { task ->
                         TaskRow(task, state.today, state.now, is24, { onToggleDone(task) }, { onOpenTask(task.id) }, Modifier.animateItem())
+                    }
+                }
+            }
+
+            if (visible(HomeSection.HABITS)) {
+                item(key = "habits_header") {
+                    SectionHeader(
+                        title = stringResource(R.string.feature_dashboard_section_habits),
+                        actionLabel = stringResource(if (state.noHabits) R.string.feature_dashboard_add else R.string.feature_dashboard_see_all),
+                        onAction = if (state.noHabits) growth.onAddHabit else growth.onOpenHabits,
+                    )
+                }
+                when {
+                    state.noHabits -> item(key = "habits_empty") { Hint(stringResource(R.string.feature_dashboard_habits_empty)) }
+                    state.habits.isEmpty() -> item(key = "habits_none_today") { Hint(stringResource(R.string.feature_dashboard_habits_none_today)) }
+                    else -> items(state.habits, key = { "habit_${it.id}" }) { habit ->
+                        HabitRow(habit, onToggle = { onHabitDone(habit.id, !habit.doneToday) }, onClick = growth.onOpenHabits, Modifier.animateItem())
+                    }
+                }
+            }
+
+            if (visible(HomeSection.GOALS)) {
+                item(key = "goals_header") {
+                    SectionHeader(
+                        title = stringResource(R.string.feature_dashboard_section_goals),
+                        actionLabel = stringResource(if (state.goals.isEmpty()) R.string.feature_dashboard_add else R.string.feature_dashboard_see_all),
+                        onAction = if (state.goals.isEmpty()) growth.onAddGoal else growth.onOpenGoals,
+                    )
+                }
+                if (state.goals.isEmpty()) {
+                    item(key = "goals_empty") { Hint(stringResource(R.string.feature_dashboard_goals_empty)) }
+                } else {
+                    items(state.goals.take(MAX_GOALS), key = { "goal_${it.id}" }) { goal ->
+                        GoalRow(goal, onClick = { growth.onOpenGoal(goal.id) }, Modifier.animateItem())
                     }
                 }
             }
@@ -411,5 +483,79 @@ private fun HomeSection.labelRes(): Int = when (this) {
     HomeSection.PROGRESS -> R.string.feature_dashboard_section_progress
     HomeSection.TODAY -> R.string.feature_dashboard_today
     HomeSection.UPCOMING -> R.string.feature_dashboard_upcoming
+    HomeSection.HABITS -> R.string.feature_dashboard_section_habits
+    HomeSection.GOALS -> R.string.feature_dashboard_section_goals
     HomeSection.DAY_RHYTHM -> R.string.feature_dashboard_your_day
+}
+
+/**
+ * Where Home's habit, goal and focus actions lead. The app wires them; this module does not
+ * depend on the habits, goals or focus screens.
+ */
+data class HomeGrowthActions(
+    val onStartFocus: () -> Unit = {},
+    val onOpenHabits: () -> Unit = {},
+    val onAddHabit: () -> Unit = {},
+    val onOpenGoals: () -> Unit = {},
+    val onOpenGoal: (Long) -> Unit = {},
+    val onAddGoal: () -> Unit = {},
+)
+
+private const val MAX_GOALS = 3
+
+@Composable
+private fun HabitRow(habit: HomeHabit, onToggle: () -> Unit, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = LpSpacing.l, end = LpSpacing.s)) {
+            Column(Modifier.weight(1f).padding(vertical = LpSpacing.m)) {
+                Text(habit.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (habit.streak > 0) {
+                    Text(
+                        pluralStringResource(R.plurals.feature_dashboard_habit_streak, habit.streak, habit.streak),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            val label = stringResource(if (habit.doneToday) R.string.feature_dashboard_habit_undo else R.string.feature_dashboard_habit_mark)
+            FilledIconToggleButton(
+                checked = habit.doneToday,
+                onCheckedChange = { onToggle() },
+                modifier = Modifier.testTag("home_habit_${habit.id}").semantics { contentDescription = label },
+            ) { Icon(Icons.Outlined.Check, contentDescription = null) }
+        }
+    }
+}
+
+@Composable
+private fun GoalRow(goal: HomeGoal, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(LpSpacing.l), verticalArrangement = Arrangement.spacedBy(LpSpacing.s)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(goal.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text("${(goal.progress * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
+            LinearProgressIndicator(progress = { goal.progress }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
+            goal.daysLeft?.let { days ->
+                Text(
+                    when {
+                        days < 0 -> pluralStringResource(R.plurals.feature_dashboard_goal_overdue, (-days).toInt(), -days)
+                        else -> pluralStringResource(R.plurals.feature_dashboard_goal_days_left, days.toInt(), days)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (days < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }

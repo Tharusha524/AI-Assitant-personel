@@ -2,8 +2,14 @@ package com.lifepilot.data.di
 
 import com.lifepilot.core.common.SystemTimeSource
 import com.lifepilot.core.common.TimeSource
+import com.lifepilot.data.repository.DefaultFocusRepository
+import com.lifepilot.data.repository.DefaultGoalRepository
+import com.lifepilot.data.repository.DefaultHabitRepository
 import com.lifepilot.data.repository.DefaultTaskRepository
 import com.lifepilot.data.repository.DefaultUserPreferencesRepository
+import com.lifepilot.domain.repository.FocusRepository
+import com.lifepilot.domain.repository.GoalRepository
+import com.lifepilot.domain.repository.HabitRepository
 import com.lifepilot.domain.repository.TaskRepository
 import com.lifepilot.domain.repository.UserPreferencesRepository
 import dagger.Binds
@@ -23,6 +29,15 @@ internal abstract class RepositoryModule {
 
     @Binds
     abstract fun bindTaskRepository(impl: DefaultTaskRepository): TaskRepository
+
+    @Binds
+    abstract fun bindGoalRepository(impl: DefaultGoalRepository): GoalRepository
+
+    @Binds
+    abstract fun bindHabitRepository(impl: DefaultHabitRepository): HabitRepository
+
+    @Binds
+    abstract fun bindFocusRepository(impl: DefaultFocusRepository): FocusRepository
 }
 
 @Module

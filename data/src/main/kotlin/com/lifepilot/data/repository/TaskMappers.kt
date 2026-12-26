@@ -41,6 +41,7 @@ internal fun TaskWithDetails.toDomain(): Task = Task(
     tags = tags.sortedBy { it.name.lowercase() }.map { Tag(it.id, it.name) },
     snoozedUntil = task.snoozedUntil?.let(Instant::ofEpochMilli),
     lastReminderAt = task.lastReminderAt?.let(Instant::ofEpochMilli),
+    goalId = task.goalId,
 )
 
 internal fun CategoryEntity.toDomain() = Category(id = id, name = name, colorArgb = colorArgb)
@@ -98,6 +99,7 @@ internal fun TaskDraft.toEntity(existing: TaskEntity?, nowMillis: Long): TaskEnt
         postponedCount = postponed,
         snoozedUntil = if (keepSnooze) existing?.snoozedUntil else null,
         lastReminderAt = existing?.lastReminderAt,
+        goalId = goalId,
     )
 }
 

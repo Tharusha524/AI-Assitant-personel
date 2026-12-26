@@ -5,6 +5,9 @@ import androidx.room.Room
 import com.lifepilot.core.database.ALL_MIGRATIONS
 import com.lifepilot.core.database.LifePilotDatabase
 import com.lifepilot.core.database.dao.CategoryDao
+import com.lifepilot.core.database.dao.FocusDao
+import com.lifepilot.core.database.dao.GoalDao
+import com.lifepilot.core.database.dao.HabitDao
 import com.lifepilot.core.database.dao.TaskDao
 import dagger.Module
 import dagger.Provides
@@ -29,4 +32,13 @@ object DatabaseModule {
 
     @Provides
     fun provideCategoryDao(database: LifePilotDatabase): CategoryDao = database.categoryDao()
+
+    @Provides
+    fun provideGoalDao(database: LifePilotDatabase): GoalDao = database.goalDao()
+
+    @Provides
+    fun provideHabitDao(database: LifePilotDatabase): HabitDao = database.habitDao()
+
+    @Provides
+    fun provideFocusDao(database: LifePilotDatabase): FocusDao = database.focusDao()
 }

@@ -27,8 +27,10 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -66,10 +68,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -85,6 +87,7 @@ import com.lifepilot.core.designsystem.util.currentLocale
 import com.lifepilot.core.designsystem.util.formatTime
 import com.lifepilot.core.designsystem.util.is24Hour
 import com.lifepilot.domain.model.Category
+import com.lifepilot.domain.model.Goal
 import com.lifepilot.domain.model.Priority
 import com.lifepilot.domain.model.RecurrenceFrequency
 import com.lifepilot.domain.model.TaskDraftError
@@ -103,10 +106,12 @@ import java.time.temporal.TemporalAdjusters
 fun TaskEditorScreen(
     onClose: () -> Unit,
     onOpenTask: (Long) -> Unit,
+    onStartFocus: (Long) -> Unit = {},
     viewModel: TaskEditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val goals by viewModel.goals.collectAsStateWithLifecycle()
     val timeFormat by viewModel.timeFormat.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel) {
@@ -130,6 +135,8 @@ fun TaskEditorScreen(
         onDuplicate = viewModel::duplicate,
         onToggleComplete = viewModel::toggleComplete,
         onCreateCategory = viewModel::createCategory,
+        goals = goals,
+        onStartFocus = viewModel.taskId.takeIf { it != 0L }?.let { id -> { onStartFocus(id) } },
     )
 }
 
@@ -147,6 +154,9 @@ fun TaskEditorContent(
     onDuplicate: () -> Unit,
     onToggleComplete: () -> Unit,
     onCreateCategory: (String, Int?) -> Unit,
+    goals: List<Goal> = emptyList(),
+    /** Null hides the focus button (new tasks). */
+    onStartFocus: (() -> Unit)? = null,
 ) {
     var showDiscard by rememberSaveable { mutableStateOf(false) }
     var showDelete by rememberSaveable { mutableStateOf(false) }
@@ -172,6 +182,11 @@ fun TaskEditorContent(
                         enabled = !state.loading && !state.saving && !state.missing,
                         modifier = Modifier.testTag("editor_save"),
                     ) { Text(stringResource(R.string.feature_tasks_save)) }
+                    if (onStartFocus != null && !state.isNew && !state.missing) {
+                        IconButton(onClick = onStartFocus, modifier = Modifier.testTag("editor_focus")) {
+                            Icon(Icons.Outlined.Timer, contentDescription = stringResource(R.string.feature_tasks_start_focus))
+                        }
+                    }
                     if (!state.isNew && !state.missing) {
                         Box {
                             IconButton(onClick = { showMenu = true }) {
@@ -210,6 +225,7 @@ fun TaskEditorContent(
                     onEdit = onEdit,
                     onToggleComplete = onToggleComplete,
                     onCreateCategory = onCreateCategory,
+                    goals = goals,
                 )
             }
         }
@@ -257,6 +273,7 @@ private fun EditorForm(
     onEdit: ((EditorDraft) -> EditorDraft) -> Unit,
     onToggleComplete: () -> Unit,
     onCreateCategory: (String, Int?) -> Unit,
+    goals: List<Goal>,
 ) {
     val draft = state.draft
     val errors = state.errors
@@ -441,6 +458,26 @@ private fun EditorForm(
                 leadingIcon = { Icon(Icons.Outlined.Add, null, Modifier.size(18.dp)) },
                 label = { Text(stringResource(R.string.feature_tasks_new_category)) },
             )
+        }
+
+        // ---- Goal ----
+        if (goals.isNotEmpty()) {
+            FieldTitle(stringResource(R.string.feature_tasks_goal))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(LpSpacing.s)) {
+                FilterChip(
+                    selected = draft.goalId == null,
+                    onClick = { onEdit { it.copy(goalId = null) } },
+                    label = { Text(stringResource(R.string.feature_tasks_none)) },
+                )
+                goals.forEach { goal ->
+                    FilterChip(
+                        selected = draft.goalId == goal.id,
+                        onClick = { onEdit { it.copy(goalId = goal.id) } },
+                        leadingIcon = { Icon(Icons.Outlined.Flag, null, Modifier.size(18.dp)) },
+                        label = { Text(goal.title, maxLines = 1) },
+                    )
+                }
+            }
         }
 
         // ---- Tags ----

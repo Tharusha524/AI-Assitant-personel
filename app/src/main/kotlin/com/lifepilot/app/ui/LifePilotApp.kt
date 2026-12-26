@@ -8,7 +8,6 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
-import androidx.window.core.layout.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,14 +20,33 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.window.core.layout.WindowSizeClass
 import com.lifepilot.app.navigation.TopLevelDestination
+import com.lifepilot.core.notifications.ReminderIntents
 import com.lifepilot.feature.assistant.navigation.assistantScreen
 import com.lifepilot.feature.calendar.navigation.PlanRoute
 import com.lifepilot.feature.calendar.navigation.calendarScreen
 import com.lifepilot.feature.calendar.navigation.navigateToPlan
 import com.lifepilot.feature.calendar.navigation.planScreen
+import com.lifepilot.feature.dashboard.HomeGrowthActions
 import com.lifepilot.feature.dashboard.navigation.HomeRoute
 import com.lifepilot.feature.dashboard.navigation.homeScreen
+import com.lifepilot.feature.focus.navigation.FocusRoute
+import com.lifepilot.feature.focus.navigation.focusScreen
+import com.lifepilot.feature.focus.navigation.navigateToFocus
+import com.lifepilot.feature.goals.navigation.GoalDetailRoute
+import com.lifepilot.feature.goals.navigation.GoalEditorRoute
+import com.lifepilot.feature.goals.navigation.GoalsRoute
+import com.lifepilot.feature.goals.navigation.goalScreens
+import com.lifepilot.feature.goals.navigation.navigateToGoal
+import com.lifepilot.feature.goals.navigation.navigateToGoalEditor
+import com.lifepilot.feature.goals.navigation.navigateToGoals
+import com.lifepilot.feature.habits.navigation.HabitEditorRoute
+import com.lifepilot.feature.habits.navigation.HabitsRoute
+import com.lifepilot.feature.habits.navigation.habitScreens
+import com.lifepilot.feature.habits.navigation.navigateToHabitEditor
+import com.lifepilot.feature.habits.navigation.navigateToHabits
+import com.lifepilot.feature.settings.MoreTools
 import com.lifepilot.feature.settings.navigation.settingsScreen
 import com.lifepilot.feature.tasks.navigation.TaskEditorRoute
 import com.lifepilot.feature.tasks.navigation.navigateToTaskEditor
@@ -44,6 +62,8 @@ import kotlin.reflect.KClass
 fun LifePilotApp(
     openTaskId: Long? = null,
     onTaskOpened: () -> Unit = {},
+    openScreen: String? = null,
+    onScreenOpened: () -> Unit = {},
     navController: NavHostController = rememberNavController(),
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -55,14 +75,21 @@ fun LifePilotApp(
             onTaskOpened()
         }
     }
+    // A tapped habit or focus notification opens that screen.
+    LaunchedEffect(openScreen) {
+        when (openScreen) {
+            ReminderIntents.SCREEN_HABITS -> navController.navigateToHabits()
+            ReminderIntents.SCREEN_FOCUS -> navController.navigateToFocus()
+        }
+        if (openScreen != null) onScreenOpened()
+    }
     val currentDestination = backStackEntry?.destination
 
     // A phone held sideways has little height: use a side rail instead of a bottom bar.
     val adaptiveInfo = currentWindowAdaptiveInfo()
-    val onFullScreenPage = currentDestination.isInHierarchy(TaskEditorRoute::class) ||
-        currentDestination.isInHierarchy(PlanRoute::class)
+    val onFullScreenPage = FULL_SCREEN_ROUTES.any { currentDestination.isInHierarchy(it) }
     val layoutType = when {
-        // The task editor and Plan my day use the whole screen.
+        // Editors, Plan my day and the tool pages use the whole screen.
         onFullScreenPage -> NavigationSuiteType.None
         !adaptiveInfo.windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND) ->
             NavigationSuiteType.NavigationRail
@@ -100,6 +127,14 @@ fun LifePilotApp(
                 onSeeAllTasks = { navController.navigateToTopLevel(TopLevelDestination.TASKS) },
                 onPlanDay = { navController.navigateToPlan() },
                 onAddReminder = { navController.navigateToTaskEditor(withReminder = true) },
+                growth = HomeGrowthActions(
+                    onStartFocus = { navController.navigateToFocus() },
+                    onOpenHabits = { navController.navigateToHabits() },
+                    onAddHabit = { navController.navigateToHabitEditor() },
+                    onOpenGoals = { navController.navigateToGoals() },
+                    onOpenGoal = { navController.navigateToGoal(it) },
+                    onAddGoal = { navController.navigateToGoalEditor() },
+                ),
             )
             tasksScreen(
                 onOpenTask = { navController.navigateToTaskEditor(it) },
@@ -112,6 +147,7 @@ fun LifePilotApp(
                     navController.popBackStack()
                     navController.navigateToTaskEditor(id)
                 },
+                onStartFocus = { navController.navigateToFocus(it) },
             )
             calendarScreen(
                 onOpenTask = { navController.navigateToTaskEditor(it) },
@@ -123,10 +159,42 @@ fun LifePilotApp(
                 onOpenTask = { navController.navigateToTaskEditor(it) },
             )
             assistantScreen()
-            settingsScreen()
+            settingsScreen(
+                MoreTools(
+                    onOpenGoals = { navController.navigateToGoals() },
+                    onOpenHabits = { navController.navigateToHabits() },
+                    onOpenFocus = { navController.navigateToFocus() },
+                ),
+            )
+            goalScreens(
+                onBack = { navController.popBackStack() },
+                onOpenGoal = { navController.navigateToGoal(it) },
+                onEditGoal = { navController.navigateToGoalEditor(it) },
+                onOpenTask = { navController.navigateToTaskEditor(it) },
+                onAddTask = { goalId -> navController.navigateToTaskEditor(goalId = goalId) },
+            )
+            habitScreens(
+                onBack = { navController.popBackStack() },
+                onEditHabit = { navController.navigateToHabitEditor(it) },
+            )
+            focusScreen(
+                onBack = { navController.popBackStack() },
+                onOpenTask = { navController.navigateToTaskEditor(it) },
+            )
         }
     }
 }
+
+private val FULL_SCREEN_ROUTES: List<KClass<*>> = listOf(
+    TaskEditorRoute::class,
+    PlanRoute::class,
+    GoalsRoute::class,
+    GoalDetailRoute::class,
+    GoalEditorRoute::class,
+    HabitsRoute::class,
+    HabitEditorRoute::class,
+    FocusRoute::class,
+)
 
 private fun NavDestination?.isInHierarchy(route: KClass<*>): Boolean =
     this?.hierarchy?.any { it.hasRoute(route) } ?: false

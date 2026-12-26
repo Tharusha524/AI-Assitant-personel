@@ -5,12 +5,17 @@ import androidx.lifecycle.viewModelScope
 import com.lifepilot.core.common.TimeSource
 import com.lifepilot.domain.model.DailySummary
 import com.lifepilot.domain.model.DayRhythm
+import com.lifepilot.domain.model.Goal
+import com.lifepilot.domain.model.GoalProgress
+import com.lifepilot.domain.model.HabitStats
 import com.lifepilot.domain.model.HomeSection
 import com.lifepilot.domain.model.Task
 import com.lifepilot.domain.model.TaskDraft
 import com.lifepilot.domain.model.TaskStatus
 import com.lifepilot.domain.model.TimeFormat
 import com.lifepilot.domain.repository.CompletionResult
+import com.lifepilot.domain.repository.GoalRepository
+import com.lifepilot.domain.repository.HabitRepository
 import com.lifepilot.domain.repository.TaskRepository
 import com.lifepilot.domain.repository.UserPreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -44,7 +49,17 @@ data class HomeUiState(
     val rhythm: DayRhythm,
     val timeFormat: TimeFormat,
     val hiddenSections: Set<HomeSection>,
+    /** Habits still wanted today (done ones stay, ticked). */
+    val habits: List<HomeHabit> = emptyList(),
+    /** True when the user has no habits at all, to show a "start one" hint. */
+    val noHabits: Boolean = true,
+    /** Active goals, soonest target first. */
+    val goals: List<HomeGoal> = emptyList(),
 )
+
+data class HomeHabit(val id: Long, val title: String, val doneToday: Boolean, val streak: Int)
+
+data class HomeGoal(val id: Long, val title: String, val progress: Float, val daysLeft: Long?)
 
 sealed interface HomeEvent {
     data class Completed(val result: CompletionResult, val title: String) : HomeEvent
@@ -55,6 +70,8 @@ sealed interface HomeEvent {
 class HomeViewModel @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
     private val taskRepository: TaskRepository,
+    private val habitRepository: HabitRepository,
+    goalRepository: GoalRepository,
     private val timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -69,8 +86,12 @@ class HomeViewModel @Inject constructor(
         preferencesRepository.preferences,
         taskRepository.observeTasks(),
         clockTick,
-    ) { prefs, tasks, _ ->
+        habitRepository.observeHabits(),
+        goalRepository.observeGoals(),
+    ) { prefs, tasks, _, habits, goals ->
         val now = timeSource.zonedNow()
+        val today = now.toLocalDate()
+        val activeHabits = habits.filterNot { it.archived }
         HomeUiState(
             greeting = greetingFor(now.toLocalTime()),
             today = now.toLocalDate(),
@@ -79,6 +100,17 @@ class HomeViewModel @Inject constructor(
             rhythm = prefs.dayRhythm,
             timeFormat = prefs.timeFormat,
             hiddenSections = prefs.hiddenHomeSections,
+            habits = activeHabits
+                .filter { it.schedule.isScheduledOn(today) }
+                .map { habit ->
+                    val stats = HabitStats.of(habit, today, habit.createdAt.atZone(timeSource.zone()).toLocalDate(), prefs.firstDayOfWeek)
+                    HomeHabit(habit.id, habit.title, stats.doneToday, stats.currentStreak)
+                }
+                .sortedBy { it.doneToday },
+            noHabits = activeHabits.isEmpty(),
+            goals = goals.filter { it.isActive }
+                .sortedWith(compareBy<Goal, LocalDate?>(nullsLast()) { it.targetDate }.thenBy { it.createdAt })
+                .map { HomeGoal(it.id, it.title, GoalProgress.of(it, tasks).fraction, it.daysLeft(today)) },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -106,6 +138,10 @@ class HomeViewModel @Inject constructor(
 
     fun undoComplete(result: CompletionResult) {
         viewModelScope.launch { taskRepository.undoComplete(result) }
+    }
+
+    fun setHabitDone(habitId: Long, done: Boolean) {
+        viewModelScope.launch { habitRepository.setDone(habitId, timeSource.today(), done) }
     }
 
     fun setSectionVisible(section: HomeSection, visible: Boolean) {

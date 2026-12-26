@@ -36,3 +36,12 @@
 - The phone was detected again over USB; Phase 3 was tested on it (Samsung SM-A217F, Android 11). Found and fixed on the phone: 30-minute calendar blocks hid their time; the week strip had no weekday letters; battery hint was too long.
 - Final run: 78 JVM tests and 34 instrumented tests on the phone, all passed.
 
+## 2026-12-26 — Phase 4: Goals and habits
+
+- Domain: `Goal`, `Milestone`, `GoalProgress` (milestones and linked tasks count as steps; cancelled tasks left out), `GoalDraft` validation; `Habit`, `HabitSchedule` (every day, some days, times per week), `HabitStats` (current and best streak, 30-day rate, this week), `Habit.nextReminder`; `FocusSession`, `FocusStats`; `FocusTimer` interface. Tasks gained `goalId`. 20 new unit tests.
+- Database v4: tables `goals`, `milestones`, `habits`, `habit_checks`, `focus_sessions`, and `tasks.goal_id` (deleting a goal keeps its tasks; deleting a task keeps its focus history). `MIGRATION_3_4`, migration tests 3→4 and 1→4. Repositories for goals, habits and focus with 14 instrumented tests.
+- `:core:notifications`: shared `Alarms` helper; `HabitReminderSync` (one alarm per habit, "Done" button, missed reminder after restart within 2 hours); `FocusTimerController` (no service: saved session, system-drawn countdown in an ongoing silent notification, exact end alarm, "finished" alert with "start break/focus"). Reboot/update/clock/zone receiver now also resyncs habits and the timer.
+- New modules `:feature:goals`, `:feature:habits`, `:feature:focus`. Task editor: goal picker and a focus button. Home: Focus/Habit/Goal quick actions (scrolling row) and Habits/Goals sections. More tab: Tools list (Habits, Goals, Focus timer) and focus/break lengths; its title is now "More". Tapping a habit or focus notification opens that screen.
+- Tested on the phone. Found and fixed: tapping "Add milestone" left the cursor in the previous field; "0 of 1 steps".
+- Final run: 100 JVM tests and 63 instrumented tests on the phone, all passed.
+

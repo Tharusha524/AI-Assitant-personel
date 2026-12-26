@@ -6,8 +6,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import com.lifepilot.domain.model.HomeSection
 import com.lifepilot.domain.model.DayRhythm
+import com.lifepilot.domain.model.HomeSection
 import com.lifepilot.domain.model.UserPreferences
 import com.lifepilot.domain.model.minuteOfDayToLocalTime
 import com.lifepilot.domain.model.toMinuteOfDay
@@ -29,10 +29,15 @@ internal object PreferenceKeys {
     val SCHEDULING_STRATEGY = stringPreferencesKey("scheduling_strategy")
     val BREAKS_ENABLED = booleanPreferencesKey("breaks_enabled")
     val HIDDEN_HOME_SECTIONS = stringSetPreferencesKey("hidden_home_sections")
+    val FOCUS_MINUTES = intPreferencesKey("focus_minutes")
+    val BREAK_MINUTES = intPreferencesKey("break_minutes")
 }
 
 /** Stored in place of a null reminder ("no default reminder"). */
 private const val NO_REMINDER = -1
+
+/** Stored timer lengths outside 1..this are ignored (the default is used). */
+private const val MAX_TIMER_MINUTES = 240
 
 internal fun Preferences.toUserPreferences(): UserPreferences {
     val d = UserPreferences()
@@ -61,6 +66,8 @@ internal fun Preferences.toUserPreferences(): UserPreferences {
             ?.mapNotNull { stored -> HomeSection.entries.firstOrNull { it.name == stored } }
             ?.toSet()
             ?: d.hiddenHomeSections,
+        focusMinutes = this[k.FOCUS_MINUTES]?.takeIf { it in 1..MAX_TIMER_MINUTES } ?: d.focusMinutes,
+        breakMinutes = this[k.BREAK_MINUTES]?.takeIf { it in 1..MAX_TIMER_MINUTES } ?: d.breakMinutes,
     )
 }
 
@@ -80,6 +87,8 @@ internal fun MutablePreferences.writeUserPreferences(p: UserPreferences) {
     this[k.SCHEDULING_STRATEGY] = p.schedulingStrategy.name
     this[k.BREAKS_ENABLED] = p.breaksEnabled
     this[k.HIDDEN_HOME_SECTIONS] = p.hiddenHomeSections.map { it.name }.toSet()
+    this[k.FOCUS_MINUTES] = p.focusMinutes
+    this[k.BREAK_MINUTES] = p.breakMinutes
 }
 
 private inline fun <reified E : Enum<E>> enumOrDefault(name: String?, default: E): E =

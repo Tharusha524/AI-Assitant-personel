@@ -1,8 +1,13 @@
 package com.lifepilot.app
 
 import android.app.Application
+import com.lifepilot.core.notifications.ApplicationScope
+import com.lifepilot.core.notifications.FocusTimerController
+import com.lifepilot.core.notifications.HabitReminderSync
 import com.lifepilot.core.notifications.ReminderSync
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -10,9 +15,21 @@ class LifePilotApplication : Application() {
 
     @Inject lateinit var reminderSync: ReminderSync
 
+    @Inject lateinit var habitReminderSync: HabitReminderSync
+
+    @Inject lateinit var focusTimer: FocusTimerController
+
+    @Inject
+    @field:ApplicationScope
+    lateinit var scope: CoroutineScope
+
     override fun onCreate() {
         super.onCreate()
-        // Keeps reminder alarms in step with the tasks for as long as the process runs.
+        // Keeps reminder alarms in step with tasks and habits for as long as the process runs.
         reminderSync.start()
+        habitReminderSync.start()
+        focusTimer.createChannels()
+        // A focus session may have ended, or its notification been lost, while the app was closed.
+        scope.launch { focusTimer.restore() }
     }
 }

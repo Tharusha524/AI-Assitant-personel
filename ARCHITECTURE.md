@@ -17,15 +17,18 @@ MVVM with Clean Architecture layers:
 :feature:dashboard        Home dashboard (progress, quick add, today, next 7 days)
 :feature:tasks            Task list, filters, task editor, categories
 :feature:calendar         Calendar (day/week/month/agenda) and Plan my day
+:feature:goals            Goals list, goal detail, goal editor
+:feature:habits           Habits list with check-ins, habit editor
+:feature:focus            Focus timer screen
 :feature:assistant        (Phase 6)
-:feature:settings         "More" tab: all user preferences
+:feature:settings         "More" tab: tools list and all user preferences
 :data                     Repository implementations + Hilt bindings
-:domain                   Pure Kotlin: models, repository interfaces, rules (DayRhythm, Recurrence, TaskDraft validation, TaskQuery, ReminderPlanner, DayPlanner, calendar entries)
+:domain                   Pure Kotlin: models, repository interfaces, rules (DayRhythm, Recurrence, TaskDraft validation, TaskQuery, ReminderPlanner, DayPlanner, calendar entries, GoalProgress, HabitStats, FocusStats)
 :core:common              Pure Kotlin: TimeSource (testable clock)
 :core:designsystem        Colours, type, shapes, shared components
 :core:database            Room database, entities, DAOs
 :core:datastore           Preferences DataStore and mapping
-:core:notifications       Reminder alarms, notifications, snooze, rescheduling receivers
+:core:notifications       Task and habit reminders, focus timer, snooze, rescheduling receivers
 build-logic/convention    Gradle convention plugins (one place for shared build settings)
 ```
 
@@ -36,7 +39,7 @@ app ──> feature:* ──> domain, core:designsystem, core:common
 app ──> data ──> domain, core:database, core:datastore, core:common
 core:datastore ──> domain
 core:notifications ──> domain, core:common
-feature:tasks, feature:settings ──> core:notifications   (only to check and request reminder permissions)
+feature:tasks, feature:settings, feature:habits ──> core:notifications   (only to check and request reminder permissions)
 core:designsystem ──> domain   (models only: enums and DayRhythm, to label them)
 ```
 
@@ -49,7 +52,8 @@ core:designsystem ──> domain   (models only: enums and DayRhythm, to label t
 | Data | Where | Notes |
 |---|---|---|
 | Preferences (theme, day rhythm, planning) | Preferences DataStore file `user_preferences` | Written atomically; unknown or broken values fall back to defaults |
-| Tasks, subtasks, tags, categories | Room database `lifepilot.db` (version 3) | Foreign keys on; deleting a task removes its subtasks and tag links; deleting a category keeps its tasks; schema exported to `core/database/schemas` |
+| Tasks, subtasks, tags, categories | Room database `lifepilot.db` (version 4) | Foreign keys on; deleting a task removes its subtasks and tag links; deleting a category keeps its tasks; schema exported to `core/database/schemas` |
+| Goals, milestones, habits, habit check-ins, focus sessions | Same database (version 4) | Deleting a goal removes its milestones and keeps its tasks (`goal_id` set to null); deleting a habit removes its check-ins; deleting a task keeps its focus sessions (`task_id` set to null) |
 
 Database rules: every version bump has a migration and a migration test. Destructive migration is never used.
 
@@ -66,7 +70,7 @@ Type-safe Navigation Compose routes (`@Serializable` objects). `NavigationSuiteS
 
 ## Battery rules
 
-- No services, WorkManager jobs, wake locks or polling. The only background work is one alarm per upcoming reminder (at most 100) and three broadcast receivers that run for milliseconds.
+- No services, WorkManager jobs, wake locks or polling. The only background work is one alarm per upcoming task reminder (at most 100), one per habit with a reminder, one for a running focus timer, and broadcast receivers that run for milliseconds.
 - Flows are shared with `WhileSubscribed(5_000)`: they stop 5 seconds after the screen goes away.
 - The Home greeting refreshes when the screen resumes, not on a timer.
 
@@ -95,3 +99,12 @@ Type-safe Navigation Compose routes (`@Serializable` objects). `NavigationSuiteS
 ## Calendar (Phase 3)
 
 The calendar reads the same task list. `calendarEntries(from, to, today)` adds future occurrences of open repeating tasks for display only (at most 400 per task, only after today, matching how completion creates the next copy). Mode and selected day are kept in `SavedStateHandle`.
+
+## Goals, habits and focus (Phase 4)
+
+- **Goals.** A goal has milestones and may have linked tasks (`tasks.goal_id`). Progress = (done milestones + completed linked tasks) / (milestones + linked tasks that are not cancelled); a completed goal shows 100 %. The editor replaces the milestone list in one transaction.
+- **Habits.** One row per check-in day (`habit_checks`, primary key habit + day), so a double tap is harmless. Streaks: for "every day" and "some days", consecutive scheduled days done, where today still counts as open until it ends; for "times per week", consecutive weeks that met the target. Check-ins for the last seven days can be fixed from the list.
+- **Habit reminders.** `Habit.nextReminder` (domain) gives the next day the habit is still wanted at its reminder time, skipping done days and weeks whose target is met. `HabitReminderSync` keeps one alarm per habit like `ReminderSync` does for tasks; the alarm checks again before showing, and "Done" ticks today and moves the alarm on. Notifications use the tag `habit`, so their ids never clash with task reminders.
+- **Focus timer.** No foreground service. `FocusTimerController` (implements the domain `FocusTimer`) saves the session, sets an exact alarm at the planned end and posts a silent ongoing notification whose countdown the system draws (`setChronometerCountDown`), so the app does not need to run. The end alarm closes the session (capped at the planned end) and posts the finished alert with a button for the next break or focus. On app start, reboot or clock change, `restore()` closes a session whose time passed (announcing it only if it ended in the last 10 minutes) or puts back its notification and alarm. The timer screen ticks once a second only while visible.
+- Feature modules never depend on each other: Home, the task editor and the More tab get callbacks (`HomeGrowthActions`, `onStartFocus`, `MoreTools`) that the app wires to the goal, habit and focus routes.
+

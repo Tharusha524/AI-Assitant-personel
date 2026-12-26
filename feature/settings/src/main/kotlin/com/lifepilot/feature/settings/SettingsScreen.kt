@@ -1,14 +1,24 @@
 package com.lifepilot.feature.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.EventRepeat
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -22,8 +32,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -33,6 +45,7 @@ import com.lifepilot.core.designsystem.component.LpAccentPicker
 import com.lifepilot.core.designsystem.component.LpSectionHeader
 import com.lifepilot.core.designsystem.component.LpSegmentedChoice
 import com.lifepilot.core.designsystem.component.description
+import com.lifepilot.core.designsystem.component.durationLabel
 import com.lifepilot.core.designsystem.component.label
 import com.lifepilot.core.designsystem.component.reminderLabel
 import com.lifepilot.core.designsystem.theme.LpSpacing
@@ -47,10 +60,17 @@ import java.time.DayOfWeek
 import java.time.format.TextStyle
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(tools: MoreTools = MoreTools(), viewModel: SettingsViewModel = hiltViewModel()) {
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
-    preferences?.let { SettingsContent(it, onUpdate = viewModel::update) }
+    preferences?.let { SettingsContent(it, onUpdate = viewModel::update, tools = tools) }
 }
+
+/** The tool pages listed at the top of the More tab. The app wires where they lead. */
+data class MoreTools(
+    val onOpenGoals: () -> Unit = {},
+    val onOpenHabits: () -> Unit = {},
+    val onOpenFocus: () -> Unit = {},
+)
 
 private val FIRST_DAY_CHOICES = listOf(DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
 
@@ -60,6 +80,7 @@ fun SettingsContent(
     prefs: UserPreferences,
     onUpdate: ((UserPreferences) -> UserPreferences) -> Unit,
     modifier: Modifier = Modifier,
+    tools: MoreTools = MoreTools(),
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val locale = currentLocale()
@@ -78,6 +99,17 @@ fun SettingsContent(
             LazyColumn(
                 modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = LpSpacing.l),
             ) {
+                item { LpSectionHeader(stringResource(R.string.feature_settings_tools)) }
+                item {
+                    ToolRow(Icons.Outlined.EventRepeat, stringResource(R.string.feature_settings_tool_habits), stringResource(R.string.feature_settings_tool_habits_desc), tools.onOpenHabits, "more_habits")
+                }
+                item {
+                    ToolRow(Icons.Outlined.Flag, stringResource(R.string.feature_settings_tool_goals), stringResource(R.string.feature_settings_tool_goals_desc), tools.onOpenGoals, "more_goals")
+                }
+                item {
+                    ToolRow(Icons.Outlined.Timer, stringResource(R.string.feature_settings_tool_focus), stringResource(R.string.feature_settings_tool_focus_desc), tools.onOpenFocus, "more_focus")
+                }
+
                 item { LpSectionHeader(stringResource(R.string.feature_settings_appearance)) }
                 item {
                     Setting(stringResource(R.string.feature_settings_theme)) {
@@ -175,6 +207,18 @@ fun SettingsContent(
                     )
                 }
 
+                item { LpSectionHeader(stringResource(R.string.feature_settings_focus)) }
+                item {
+                    Setting(stringResource(R.string.feature_settings_focus_length)) {
+                        MinuteChips(UserPreferences.FOCUS_CHOICES, prefs.focusMinutes) { m -> onUpdate { it.copy(focusMinutes = m) } }
+                    }
+                }
+                item {
+                    Setting(stringResource(R.string.feature_settings_break_length)) {
+                        MinuteChips(UserPreferences.BREAK_CHOICES, prefs.breakMinutes) { m -> onUpdate { it.copy(breakMinutes = m) } }
+                    }
+                }
+
                 item { LpSectionHeader(stringResource(R.string.feature_settings_reminders)) }
                 item { ReminderSettingsRows() }
 
@@ -194,6 +238,28 @@ fun SettingsContent(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ToolRow(icon: ImageVector, title: String, description: String, onClick: () -> Unit, tag: String) {
+    ListItem(
+        leadingContent = { Icon(icon, contentDescription = null) },
+        headlineContent = { Text(title) },
+        supportingContent = { Text(description) },
+        trailingContent = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null) },
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.clickable(onClick = onClick).testTag(tag),
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MinuteChips(choices: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(LpSpacing.s)) {
+        choices.forEach { minutes ->
+            FilterChip(selected = minutes == selected, onClick = { onSelect(minutes) }, label = { Text(durationLabel(minutes)) })
         }
     }
 }

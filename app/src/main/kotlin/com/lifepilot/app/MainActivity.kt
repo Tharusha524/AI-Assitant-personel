@@ -29,6 +29,9 @@ class MainActivity : ComponentActivity() {
     /** A task to open, from a tapped reminder. Cleared once the editor is shown. */
     private val taskToOpen = MutableStateFlow<Long?>(null)
 
+    /** A screen to open ("habits" or "focus"), from a tapped habit or focus notification. */
+    private val screenToOpen = MutableStateFlow<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -55,9 +58,15 @@ class MainActivity : ComponentActivity() {
                 dynamicColor = prefs.dynamicColor,
             ) {
                 val openTaskId by taskToOpen.collectAsStateWithLifecycle()
+                val openScreen by screenToOpen.collectAsStateWithLifecycle()
                 Crossfade(targetState = prefs.onboardingCompleted, label = "onboarding") { done ->
                     if (done) {
-                        LifePilotApp(openTaskId = openTaskId, onTaskOpened = { taskToOpen.value = null })
+                        LifePilotApp(
+                            openTaskId = openTaskId,
+                            onTaskOpened = { taskToOpen.value = null },
+                            openScreen = openScreen,
+                            onScreenOpened = { screenToOpen.value = null },
+                        )
                     } else {
                         OnboardingScreen()
                     }
@@ -74,5 +83,6 @@ class MainActivity : ComponentActivity() {
     private fun readTaskToOpen(intent: Intent?) {
         val id = intent?.getLongExtra(ReminderIntents.EXTRA_OPEN_TASK_ID, -1L) ?: -1L
         if (id > 0) taskToOpen.value = id
+        intent?.getStringExtra(ReminderIntents.EXTRA_OPEN_SCREEN)?.let { screenToOpen.value = it }
     }
 }

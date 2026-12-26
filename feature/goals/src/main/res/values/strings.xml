@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_goals_title">Goals</string>
+    <string name="feature_goals_back">Back</string>
+    <string name="feature_goals_close">Close</string>
+    <string name="feature_goals_new">New goal</string>
+    <string name="feature_goals_edit">Edit goal</string>
+    <string name="feature_goals_more">More actions</string>
+    <string name="feature_goals_save">Save</string>
+    <string name="feature_goals_cancel">Cancel</string>
+    <string name="feature_goals_ok">OK</string>
+    <string name="feature_goals_empty_title">No goals yet</string>
+    <string name="feature_goals_empty_body">Set a goal, break it into milestones, and link tasks to it to see your progress.</string>
+    <string name="feature_goals_no_active">No active goals.</string>
+    <string name="feature_goals_finished">Completed and archived</string>
+    <plurals name="feature_goals_steps">
+        <item quantity="one">%1$d of %2$d step</item>
+        <item quantity="other">%1$d of %2$d steps</item>
+    </plurals>
+    <string name="feature_goals_no_steps">No steps yet</string>
+    <string name="feature_goals_completed">Completed</string>
+    <string name="feature_goals_archived">Archived</string>
+    <string name="feature_goals_due_today">Target is today</string>
+    <plurals name="feature_goals_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <plurals name="feature_goals_days_overdue">
+        <item quantity="one">%d day past target</item>
+        <item quantity="other">%d days past target</item>
+    </plurals>
+    <string name="feature_goals_target_on">Target: %1$s</string>
+    <string name="feature_goals_mark_complete">Mark goal complete</string>
+    <string name="feature_goals_reopen">Make active again</string>
+    <string name="feature_goals_archive">Archive</string>
+    <string name="feature_goals_delete">Delete</string>
+    <string name="feature_goals_delete_title">Delete this goal?</string>
+    <string name="feature_goals_delete_body">“%1$s” and its milestones will be deleted. Linked tasks are kept.</string>
+    <string name="feature_goals_missing">This goal no longer exists.</string>
+    <string name="feature_goals_milestones">Milestones</string>
+    <string name="feature_goals_no_milestones">No milestones. Edit the goal to add some.</string>
+    <string name="feature_goals_tasks">Linked tasks</string>
+    <string name="feature_goals_no_tasks">No tasks linked yet.</string>
+    <string name="feature_goals_add_task">Add task</string>
+    <string name="feature_goals_title_hint">What do you want to achieve?</string>
+    <string name="feature_goals_why_hint">Why it matters (optional)</string>
+    <string name="feature_goals_target_date">Target date</string>
+    <string name="feature_goals_pick_date">Pick a date</string>
+    <string name="feature_goals_clear_date">Remove date</string>
+    <string name="feature_goals_milestones_hint">Steps along the way. Linked tasks count towards progress too.</string>
+    <string name="feature_goals_milestone_hint">Milestone %1$d</string>
+    <string name="feature_goals_milestone_date">Milestone date</string>
+    <string name="feature_goals_remove_milestone">Remove milestone</string>
+    <string name="feature_goals_add_milestone">Add milestone</string>
+    <string name="feature_goals_error_title_blank">Give the goal a name</string>
+    <string name="feature_goals_error_too_long">That is too long</string>
+    <string name="feature_goals_error_milestones">Up to %1$d milestones, each with a short title</string>
+    <string name="feature_goals_discard_title">Discard changes?</string>
+    <string name="feature_goals_discard">Discard</string>
+    <string name="feature_goals_keep_editing">Keep editing</string>
+</resources>

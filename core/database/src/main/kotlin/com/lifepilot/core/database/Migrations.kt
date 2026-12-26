@@ -83,4 +83,48 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
-val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+/**
+ * v3 -> v4: goals, milestones, habits, habit check-ins and focus sessions; tasks get an optional
+ * goal link. New tables only, plus one nullable column, so every existing row stays as it was.
+ * CREATE statements match the exported schema (schemas/.../4.json).
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `goals` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, " +
+                "`description` TEXT NOT NULL, `target_date` INTEGER, `color_argb` INTEGER, `status` TEXT NOT NULL, " +
+                "`created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `completed_at` INTEGER)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_goals_status` ON `goals` (`status`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `milestones` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `goal_id` INTEGER NOT NULL, " +
+                "`title` TEXT NOT NULL, `target_date` INTEGER, `is_done` INTEGER NOT NULL, `position` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`goal_id`) REFERENCES `goals`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_milestones_goal_id` ON `milestones` (`goal_id`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `habits` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, " +
+                "`frequency` TEXT NOT NULL, `days` INTEGER NOT NULL DEFAULT 0, `times_per_week` INTEGER NOT NULL DEFAULT 1, " +
+                "`reminder_minute` INTEGER, `color_argb` INTEGER, `created_at` INTEGER NOT NULL, " +
+                "`archived` INTEGER NOT NULL DEFAULT 0, `last_reminder_at` INTEGER)",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `habit_checks` (`habit_id` INTEGER NOT NULL, `date` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`habit_id`, `date`), FOREIGN KEY(`habit_id`) REFERENCES `habits`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE CASCADE )",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `focus_sessions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kind` TEXT NOT NULL, " +
+                "`task_id` INTEGER, `started_at` INTEGER NOT NULL, `planned_minutes` INTEGER NOT NULL, `ended_at` INTEGER, " +
+                "`completed` INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(`task_id`) REFERENCES `tasks`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE SET NULL )",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_focus_sessions_task_id` ON `focus_sessions` (`task_id`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_focus_sessions_started_at` ON `focus_sessions` (`started_at`)")
+        // SQLite allows a REFERENCES clause on an added column when its default is NULL.
+        db.execSQL("ALTER TABLE `tasks` ADD COLUMN `goal_id` INTEGER REFERENCES `goals`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_tasks_goal_id` ON `tasks` (`goal_id`)")
+    }
+}
+
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)

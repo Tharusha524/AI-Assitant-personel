@@ -12,7 +12,7 @@ Last updated: 2026-12-26
 | 1 — Project foundation | Verified on physical device |
 | 2 — Core productivity | Tested on emulator; partly re-checked on the physical phone (see below) |
 | 3 — Scheduling and reminders | Verified on physical device (Samsung SM-A217F, Android 11) |
-| 4 — Goals and habits | Not started |
+| 4 — Goals and habits | Verified on physical device (Samsung SM-A217F, Android 11) |
 | 5 — Projects and notes | Not started |
 | 6 — AI Brain | Not started |
 | 7 — Analytics | Not started |
@@ -28,7 +28,8 @@ Last updated: 2026-12-26
 | Room database foundation (tasks, categories, foreign keys, exported schema) | 1 | Verified on physical device |
 | Home dashboard (greeting, date, daily progress ring, quick add, Today list, next 7 days, day rhythm, customizable sections) | 2 | Tested |
 | Home quick actions: Plan my day, Reminder | 3 | Verified on physical device |
-| Home quick actions: goal, habit, Ask AI | 4–6 | Not started (each arrives with its feature) |
+| Home quick actions: Focus, Habit, Goal; Home sections Habits and Goals (can be hidden) | 4 | Verified on physical device |
+| Home quick action: Ask AI | 6 | Not started |
 | Tasks: create, edit, delete, duplicate, complete, reopen, undo | 2 | Tested |
 | Task fields: priority, status, due date/time, estimate, category, tags, subtasks | 2 | Tested |
 | Recurring tasks (daily, weekly, monthly, yearly, custom interval and days) | 2 | Tested |
@@ -42,16 +43,19 @@ Last updated: 2026-12-26
 | Calendar (day timeline, week, month, agenda; future repeats shown) | 3 | Verified on physical device |
 | Reminders and notifications (exact alarms, tap opens task, rescheduled after reboot/update/clock/zone change) | 3 | Verified on physical device (Android 11; see gaps) |
 | **Snooze reminders from notification** (added) | 3 | Verified on physical device |
-| Goals and milestones | 4 | Not started |
-| Habit tracking | 4 | Not started |
-| **Focus timer (Pomodoro)** (added) | 4 | Not started |
+| Goals and milestones (target date, milestones with dates, linked tasks, progress, complete/archive/delete) | 4 | Verified on physical device |
+| Link a task to a goal (task editor; "Add task" from a goal) | 4 | Verified on physical device |
+| Habit tracking (every day / some days / times per week, check-in, fix the last 7 days, streaks, 30-day rate, archive) | 4 | Verified on physical device |
+| Habit reminders (daily time, only when still to do, "Done" button, rescheduled after reboot/update/clock/zone change) | 4 | Verified on physical device (Android 11; see gaps) |
+| **Focus timer (Pomodoro)** (added): focus/break, lengths, optional task, countdown notification, end alarm, "start break/focus" from the notification, stats | 4 | Verified on physical device |
+| Database v4 (goals, milestones, habits, habit check-ins, focus sessions, task goal link) with migration from v3 and v1 | 4 | Verified on physical device (migration tests on the phone; phone app upgraded from v3) |
 | Projects | 5 | Not started |
 | Notes and quick capture | 5 | Not started |
 | **Home screen widgets** (added) | 5 | Not started |
 | AI Brain (llama.cpp, tools, memory) | 6 | Not started |
 | Personalization | 6 | Not started |
 | Analytics | 7 | Not started |
-| Settings (appearance, date/time, day rhythm, planning, reminders status, about done; AI, data, licences not yet) | 1–9 | In progress |
+| Settings / More (tools list, appearance, date/time, day rhythm, planning, focus lengths, reminders status, about done; AI, data, licences not yet) | 1–9 | In progress |
 | Backup / restore / export / delete all data | 5 | Not started |
 | **App lock (PIN / fingerprint)** (added) | 5 | Not started |
 | Localization (all text in string resources; Sinhala/Tamil files not yet) | 1–9 | In progress |
@@ -62,6 +66,14 @@ Last updated: 2026-12-26
 2. **Focus timer:** Pomodoro-style timer tied to a task, with configurable lengths. It shows an ongoing notification only while a timer runs, and logs focus time for analytics. No permanent service.
 3. **Home screen widgets:** "Today" widget listing tasks, with tap to complete. Built with Jetpack Glance (Apache 2.0). Updates on data change, no polling.
 4. **App lock:** optional PIN or fingerprint via AndroidX Biometric (Apache 2.0). Locks on app open and after a configurable time in background.
+
+## Known gaps after Phase 4
+
+- **Phase 4 on the phone, not tried:** the Stop button on the running focus notification (the in-app Stop and the "Focus 25 min" button on the finished notification were tried; both go through the same receiver), habit "times per week" and "some days" reminders on the device (unit-tested), archive/unarchive of a habit, goal archive and reopen.
+- **Habit reminder after a restart:** if the phone is off at reminder time, the reminder is shown when the phone starts again only if that was in the last 2 hours. Not tried on the device (no reboot was done).
+- **Focus timer without the exact-alarm permission** (Android 12+): the end alert may come a few minutes late, while the countdown in the notification is exact. Opening the app ends a session whose time is up at once.
+- **Focus notification on Android 14+** can be swiped away by the user (Android rule for apps without a foreground service). The timer keeps running and ends on time.
+- The habit reminder banner in the habit editor is a smaller copy of the task editor's banner (notifications only), to keep feature modules independent.
 
 ## Known gaps after Phase 3
 

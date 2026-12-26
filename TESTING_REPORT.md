@@ -166,3 +166,67 @@ Command: `.\build.ps1 testDebugUnitTest :domain:test :core:database:connectedDeb
 - Remaining Phase 2 manual checks on the phone (see DEVELOPMENT_STATUS.md).
 - TalkBack walk-through of the calendar.
 
+## Phase 4 — 2026-12-26
+
+Tested on the **physical phone** (Samsung SM-A217F, Android 11).
+
+### Unit tests (JVM) — 100 passed, 0 failed
+
+| Suite | Tests | Result |
+|---|---|---|
+| `domain` HabitStatsTest (days in a row, today still open does not break the streak, a missed day ends it, best streak, some-days habits skip days off, times-per-week streaks including this week, 30-day rate since creation, new habit rate 0 %, next reminder skips done days and days off, met weekly target, schedule validation) | 12 | Passed |
+| `domain` GoalAndFocusTest (progress from milestones and linked tasks, empty goal 0 % and completed goal 100 %, overdue and days left, draft validation, running session counts down, a session past its end counts as finished, stopped early counts only the time spent, stats count focus not breaks) | 8 | Passed |
+| `feature:focus` CountdownTextTest (rounding up, hours) | 2 | Passed |
+| `core:datastore` PreferencesMapperTest (now round-trips focus and break lengths and the new Home sections) | 5 | Passed |
+| Earlier suites | 73 | Passed |
+
+### Instrumented tests on the phone — 63 passed, 0 failed
+
+| Suite | Tests | Result |
+|---|---|---|
+| `core:database` MigrationTest (adds **3→4** and **1→4**) and TaskDaoTest | 9 | Passed |
+| `data` GrowthRepositoriesTest (goal with milestones in order, update keeps done state, invalid goal refused, complete/reopen, linked tasks count and survive goal deletion, task edit keeps the goal; habit schedule and reminder round-trip, double check-in harmless, invalid schedule refused, archive and delete; focus start/stop early, late finish capped at planned end, starting again closes the running session, deleting the task keeps history) | 14 | Passed |
+| `data` DefaultTaskRepositoryTest | 18 | Passed |
+| `feature:goals` GoalScreensTest (empty state, card progress and days left, singular "step", milestone toggle, new milestone gets the cursor) | 5 | Passed |
+| `feature:habits` HabitScreensTest (streak and today check, fixing yesterday from the week strip, some-days chips and reminder time) | 3 | Passed |
+| `feature:focus` FocusContentTest (idle length and start, countdown and stop, time up asks to finish) | 3 | Passed |
+| `feature:dashboard` (adds HomeGrowthSectionsTest: habit check, goal row, empty sections, Goal chip in the scrolling row) | 5 | Passed |
+| `feature:onboarding`, `feature:tasks` | 6 | Passed |
+
+Command: `.\build.ps1 assembleDebug testDebugUnitTest :domain:test :core:database:connectedDebugAndroidTest :data:connectedDebugAndroidTest :feature:dashboard:connectedDebugAndroidTest :feature:onboarding:connectedDebugAndroidTest :feature:tasks:connectedDebugAndroidTest :feature:goals:connectedDebugAndroidTest :feature:habits:connectedDebugAndroidTest :feature:focus:connectedDebugAndroidTest`
+
+### Manual checks on the phone
+
+| Check | Result |
+|---|---|
+| Upgrade over the Phase 3 install (database v3 → v4); all tasks kept | Passed |
+| More tab: Tools list opens Habits, Goals, Focus timer; tool pages hide the bottom bar | Passed |
+| New habit with a daily reminder; alarm registered for exactly that time | Passed |
+| **Habit reminder with the app process killed**: alarm delivered at 09:35:00.006, notification "Read 10 pages · Time for this habit" with a Done button | Passed |
+| "Done" on the notification: notification removed, today ticked, next alarm moved to tomorrow 09:35 | Passed |
+| Habits list after the app process was killed: navigation restored, 1-day streak; ticking yesterday in the week strip makes it 2 | Passed |
+| Habit editor: stats tiles; "Some days" with no day picked blocks saving with "Pick at least one day"; discard dialog | Passed |
+| Home: Habits section shows the habit ticked with its streak; Goals section empty hint with "Add" | Passed |
+| New goal with a milestone and a target date; Home shows 0 % and "5 days left" | Passed |
+| Goal "Add task" opens the task editor with the goal already picked; task appears under Linked tasks; ticking the milestone gives 50 % | Passed |
+| Task editor focus button opens the timer with the task picked | Passed |
+| Start focus: countdown on screen, timer icon in the status bar, silent ongoing notification, end alarm at the planned end | Passed |
+| App process killed during focus: notification stays; reopening shows the right time left and 1 min logged | Passed |
+| Stop: notification and end alarm removed; next suggestion stays "Focus" | Passed |
+| **5-minute break with the app process killed**: end alarm delivered 4 ms after the planned end; "Break over" alert with "Focus 25 min"; ongoing notification removed | Passed |
+| "Focus 25 min" on the alert starts a new 25-minute session on the same task (new end alarm, ongoing notification back) | Passed |
+| Delete goal (tasks kept), delete habit (its alarm cancelled), delete task | Passed |
+
+### Bugs found and fixed during Phase 4 testing
+
+1. Goal editor: after "Add milestone", typing still went into the previous field. The new milestone now gets the cursor and keyboard; the keyboard's Next key moves between fields.
+2. Goal progress read "0 of 1 steps"; now a plural ("0 of 1 step").
+
+### Not tested yet
+
+- The Stop button on the running focus notification (could not be read with UI Automator while the countdown ticks; the same receiver handled "Focus 25 min").
+- Habit and focus rescheduling after a phone restart or time-zone change on the device.
+- Android 13+ notification permission banner in the habit editor (the phone runs Android 11).
+- "Some days" and "times per week" reminders on the device (unit-tested), habit archive/unarchive, goal archive and reopen.
+- TalkBack walk-through of the new screens.
+

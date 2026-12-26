@@ -22,6 +22,8 @@ data class TaskDraft(
     val recurrence: Recurrence? = null,
     val subtasks: List<SubtaskDraft> = emptyList(),
     val tags: List<String> = emptyList(),
+    /** The goal this task moves forward, if any. */
+    val goalId: Long? = null,
 ) {
     /** Trims text, drops empty subtasks and duplicate tags (ignoring case). */
     fun normalized(): TaskDraft = copy(

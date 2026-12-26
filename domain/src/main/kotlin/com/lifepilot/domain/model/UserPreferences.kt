@@ -11,7 +11,7 @@ enum class TimeFormat { SYSTEM, TWELVE_HOUR, TWENTY_FOUR_HOUR }
 enum class SchedulingStrategy { PRIORITY, DEADLINE, BALANCED }
 
 /** Sections of the Home screen the user can hide. */
-enum class HomeSection { PROGRESS, TODAY, UPCOMING, DAY_RHYTHM }
+enum class HomeSection { PROGRESS, TODAY, UPCOMING, HABITS, GOALS, DAY_RHYTHM }
 
 /**
  * Everything the user chose during onboarding or in settings. Stored only on the device.
@@ -30,9 +30,15 @@ data class UserPreferences(
     val schedulingStrategy: SchedulingStrategy = SchedulingStrategy.BALANCED,
     val breaksEnabled: Boolean = true,
     val hiddenHomeSections: Set<HomeSection> = emptySet(),
+    val focusMinutes: Int = DEFAULT_FOCUS_MINUTES,
+    val breakMinutes: Int = DEFAULT_BREAK_MINUTES,
 ) {
     companion object {
         const val DEFAULT_REMINDER_MINUTES = 10
+        const val DEFAULT_FOCUS_MINUTES = 25
+        const val DEFAULT_BREAK_MINUTES = 5
+        val FOCUS_CHOICES = listOf(15, 25, 45, 60, 90)
+        val BREAK_CHOICES = listOf(5, 10, 15, 20)
         val REMINDER_CHOICES: List<Int?> = listOf(null, 5, 10, 15, 30, 60)
     }
 }
