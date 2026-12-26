@@ -13,11 +13,15 @@ Last updated: 2026-12-26
 | 2 — Core productivity | Tested on emulator; partly re-checked on the physical phone (see below) |
 | 3 — Scheduling and reminders | Verified on physical device (Samsung SM-A217F, Android 11) |
 | 4 — Goals and habits | Verified on physical device (Samsung SM-A217F, Android 11) |
-| 5 — Projects and notes | Not started |
-| 6 — AI Brain | Not started |
-| 7 — Analytics | Not started |
-| 8 — Optimization | Not started |
-| 9 — Final testing and release | Not started |
+| 5 — Projects, notes, widgets, app lock, backup | In progress |
+| 6 — AI Brain (English first, tool calls, memory, model manager, Sinhala text) | Verified on physical device (Samsung SM-A217F); Sinhala/Singlish free answers weak |
+| 7 — Finance and lifestyle | Not started |
+| 8 — Analytics | Not started |
+| 9 — Documents, knowledge search, study and developer helpers | Not started |
+| 10 — Voice (English first; Sinhala experimental) | Not started |
+| 10.5 — RoboFace companion (animated face, speaks reminders) | Not started |
+| 11 — Optimization | Not started |
+| 12 — Final testing and release | Not started |
 
 ## Features
 
@@ -29,7 +33,7 @@ Last updated: 2026-12-26
 | Home dashboard (greeting, date, daily progress ring, quick add, Today list, next 7 days, day rhythm, customizable sections) | 2 | Tested |
 | Home quick actions: Plan my day, Reminder | 3 | Verified on physical device |
 | Home quick actions: Focus, Habit, Goal; Home sections Habits and Goals (can be hidden) | 4 | Verified on physical device |
-| Home quick action: Ask AI | 6 | Not started |
+| Home quick action: Ask AI | 6 | Tested on physical device |
 | Tasks: create, edit, delete, duplicate, complete, reopen, undo | 2 | Tested |
 | Task fields: priority, status, due date/time, estimate, category, tags, subtasks | 2 | Tested |
 | Recurring tasks (daily, weekly, monthly, yearly, custom interval and days) | 2 | Tested |
@@ -38,7 +42,7 @@ Last updated: 2026-12-26
 | Database v2 with migration from v1 | 2 | Tested |
 | Database v3 (snooze, last reminder) with migration from v2 and v1 | 3 | Verified on physical device (migration tests on the phone; phone app upgraded from v1) |
 | Task reminder in the editor (none, at due time, 5 min – 1 day before; default from settings) | 3 | Verified on physical device |
-| Pagination of long task history | 8 | Not started |
+| Pagination of long task history | 11 | Not started |
 | Scheduling engine: Plan my day (strategy, work hours, breaks, skip, apply, undo) | 3 | Verified on physical device |
 | Calendar (day timeline, week, month, agenda; future repeats shown) | 3 | Verified on physical device |
 | Reminders and notifications (exact alarms, tap opens task, rescheduled after reboot/update/clock/zone change) | 3 | Verified on physical device (Android 11; see gaps) |
@@ -49,16 +53,29 @@ Last updated: 2026-12-26
 | Habit reminders (daily time, only when still to do, "Done" button, rescheduled after reboot/update/clock/zone change) | 4 | Verified on physical device (Android 11; see gaps) |
 | **Focus timer (Pomodoro)** (added): focus/break, lengths, optional task, countdown notification, end alarm, "start break/focus" from the notification, stats | 4 | Verified on physical device |
 | Database v4 (goals, milestones, habits, habit check-ins, focus sessions, task goal link) with migration from v3 and v1 | 4 | Verified on physical device (migration tests on the phone; phone app upgraded from v3) |
-| Projects | 5 | Not started |
-| Notes and quick capture | 5 | Not started |
-| **Home screen widgets** (added) | 5 | Not started |
-| AI Brain (llama.cpp, tools, memory) | 6 | Not started |
-| Personalization | 6 | Not started |
-| Analytics | 7 | Not started |
-| Settings / More (tools list, appearance, date/time, day rhythm, planning, focus lengths, reminders status, about done; AI, data, licences not yet) | 1–9 | In progress |
-| Backup / restore / export / delete all data | 5 | Not started |
-| **App lock (PIN / fingerprint)** (added) | 5 | Not started |
-| Localization (all text in string resources; Sinhala/Tamil files not yet) | 1–9 | In progress |
+| Projects (milestones, linked tasks and notes) | 5 | Verified on physical device |
+| Notes and quick capture (Home quick note, link to task or project) | 5 | Verified on physical device |
+| **Home screen widget** (added): today's tasks, tick to complete, + to add; hides titles when app lock is on | 5 | Implemented |
+| AI Brain (llama.cpp, tools, memory) | 6 | Tested on physical device (Qwen3.5 0.8B and Qwen3 0.6B, Q4_0) |
+| **AI actions through tools** (added): create/find tasks, reminders, habits, notes from chat, confirmation before delete or other sensitive actions | 6 | Tested on physical device (add task with date, delete with confirmation, note, habit, focus, remember) |
+| **Personal memory** (added): save, view, edit and delete what the AI remembers | 6 | Tested on physical device |
+| **Conversation history** (added): list, search, delete chats | 6 | Tested on physical device |
+| **AI model manager** (added): import GGUF, size/RAM/CPU check, activate, delete, storage use; download only with approval | 6 | Tested on physical device (add from file picker, header info, activate, delete) |
+| **Sinhala and Singlish text input** (added): best effort with small models; tested and reported honestly | 6 | Tested: weak (see below) |
+| Personalization (reply language, memory, context size, unload time, battery saver) | 6 | Tested on physical device (reply language, memory) |
+| **Finance manager** (added): income, expenses, categories, budgets, savings, monthly report, charts, unusual spending | 7 | Not started |
+| **Lifestyle tracker** (added): water, exercise, sleep schedule, medication reminders (not medical advice) | 7 | Not started |
+| Analytics (tasks, habits, focus, spending, weekly report) | 8 | Not started |
+| **Documents** (added): import PDF, TXT (DOCX if practical), summarize, ask questions, study notes | 9 | Not started |
+| **Knowledge search** (added): local embeddings and vector search over notes, memory and documents | 9 | Not started |
+| **Study helper** (added): explain topics, quizzes, multiple choice, flashcards, revision plans | 9 | Not started |
+| **Developer helper** (added): explain code and errors, SQL, Git, code snippets | 9 | Not started |
+| **Voice** (added): microphone button, offline speech recognition (whisper.cpp), spoken replies (Android TTS), voice history; English first, Sinhala/Singlish experimental | 10 | Not started |
+| **RoboFace** (added): animated robot face with expressions driven by the assistant's real state, own screen (opened from Home and from reminders), speaks reminders, optional morning/evening check-ins, optional floating bubble, settings (name, voice, speed, quiet hours) | 10.5 | Not started |
+| Settings / More (tools list, appearance, date/time, day rhythm, planning, focus lengths, reminders status, about done; AI, data, licences not yet) | 1–12 | In progress |
+| Backup / restore / export / delete all data (optional AES-256 password) | 5 | Tested (backup and delete on phone; restore by device test) |
+| **App lock (PIN / fingerprint)** (added) | 5 | Verified on physical device (PIN; fingerprint not tried) |
+| Localization (all text in string resources; Sinhala/Tamil files not yet) | 1–12 | In progress |
 
 ## Added features — scope
 
@@ -66,6 +83,24 @@ Last updated: 2026-12-26
 2. **Focus timer:** Pomodoro-style timer tied to a task, with configurable lengths. It shows an ongoing notification only while a timer runs, and logs focus time for analytics. No permanent service.
 3. **Home screen widgets:** "Today" widget listing tasks, with tap to complete. Built with Jetpack Glance (Apache 2.0). Updates on data change, no polling.
 4. **App lock:** optional PIN or fingerprint via AndroidX Biometric (Apache 2.0). Locks on app open and after a configurable time in background.
+
+### Added on 2026-12-26 from the extended feature list
+
+5. **AI actions, memory, conversation history, model manager** (Phase 6). Every action the AI offers calls real app code; no faked results. Simple things (lists, counts, dates) use normal code, not the model.
+6. **Finance and lifestyle** (Phase 7). Normal app code; all data stays on the phone. Lifestyle reuses the habit and reminder system.
+7. **Documents, knowledge search, study and developer helpers** (Phase 9). Same model, different prompts and tools. Quality is limited by the small models a 3.6 GB phone can run.
+8. **Voice** (Phase 10). English first. Sinhala speech recognition and Singlish are experimental: offline Sinhala recognition is weak, and Sinhala spoken replies need an offline Sinhala voice on the phone. Each is tested separately on the device and reported as found.
+9. **RoboFace** (Phase 10.5, added 2026-12-26). Comes after Voice because it speaks and listens through it. It adds no AI, voice or reminder code of its own: the assistant publishes one shared state (idle, listening, thinking, speaking, success, error) and RoboFace only draws it; voice comes from the Phase 10 module; reminders open its screen through the existing notification path. The face is layered 2D with lighting (drawn in Compose), not real-time 3D, so it stays light on a 3.6 GB phone. Check-ins use scheduled notifications, never a running AI. The floating bubble is optional and the app works fully without overlay permission. Checked for speed and battery in Phase 11.
+10. Extra screens go into the More tab, so the bottom bar stays simple.
+
+## Known gaps in Phase 6 so far
+
+- **Speed on the test phone** (3.9 GB, no fast AI maths): the model loads in 5–8 s. Opening the chat reads the fixed start of the prompt in advance (about 25 s, while the user types); after that a reply takes about 7–15 s. Without that head start the first reply takes about 35–45 s.
+- **Sinhala and Singlish:** commands the app understands itself (tasks, reminders) work. Free questions in Singlish get confused or off-topic replies from the 0.8B model, and its Sinhala script output is often garbled. Recorded as weak; a bigger model would need more memory than this phone has.
+- **Dates from the model:** the model sometimes gives a date the user never said. The app keeps the model's date only if all its words are in the user's message; otherwise it reads the date from the user's own message, or sets none.
+- **Sinhala reply setting:** app messages (confirmations, errors) now follow it, tested on the phone. Long Sinhala answers could loop on one sentence; a loop guard now stops them (tested on the phone).
+- **Two items with the same name:** "Which one?" now shows a button per item, with dates for tasks with the same name. Tested on the phone (tap a button, then confirm).
+- **File picker and other apps' floating icons:** Android's file picker ignores taps while another app draws a floating icon on screen (a system safety rule). Seen on the test phone; not a LifePilot bug.
 
 ## Known gaps after Phase 4
 
@@ -80,9 +115,9 @@ Last updated: 2026-12-26
 - **Phase 2 on the phone:** re-checked on the phone so far: quick add, creating and editing a task with a time, marking done from the editor, Home progress, and all instrumented UI tests (Home, onboarding, editor). Not yet repeated on the phone: search, filters, sort, repeating-task completion, categories, tags, subtasks, delete, duplicate, rotation and process death. These stay "Tested" until then.
 - **Android 12+ and 13+ permission flows** (exact-alarm permission page, notification permission dialog) are written and compile, but the phone runs Android 11, which needs neither. To be tried on the Android 15 emulator or a newer phone.
 - **Reboot and time-zone change** rescheduling is implemented (receiver tested by code review only). The phone was not rebooted and its time zone not changed during testing. App-update rescheduling was tested on the phone.
-- **Samsung "sleeping apps"**: reminders arrived on time with the default battery setting during a short test; a multi-day test is planned for Phase 8.
+- **Samsung "sleeping apps"**: reminders arrived on time with the default battery setting during a short test; a multi-day test is planned for Phase 11.
 - The notification has the three snooze buttons from the scope (Android shows at most three actions); to complete the task, tap the notification and mark it done.
-- The task list loads all tasks at once. Fine for hundreds of tasks; paging comes in Phase 8.
+- The task list loads all tasks at once. Fine for hundreds of tasks; paging comes in Phase 11.
 - Language choice in onboarding shows English only; Sinhala and Tamil are not translated yet.
 - The Assistant tab shows an honest "being built" message.
 - Startup times so far are from debug builds only (see PERFORMANCE_REPORT.md).

@@ -23,10 +23,12 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material.icons.outlined.EventRepeat
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.NotificationsNone
@@ -62,6 +64,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -86,6 +90,7 @@ import com.lifepilot.core.designsystem.util.formatLongDate
 import com.lifepilot.core.designsystem.util.formatTime
 import com.lifepilot.core.designsystem.util.is24Hour
 import com.lifepilot.domain.model.HomeSection
+import com.lifepilot.domain.model.NoteDraft
 import com.lifepilot.domain.model.Task
 import java.time.LocalTime
 
@@ -106,6 +111,8 @@ fun HomeScreen(
     val completedText = stringResource(R.string.feature_dashboard_completed_snack)
     val addedText = stringResource(R.string.feature_dashboard_added_snack)
     val undoText = stringResource(R.string.feature_dashboard_undo)
+    val noteSavedText = stringResource(R.string.feature_dashboard_note_saved)
+    val openText = stringResource(R.string.feature_dashboard_open)
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshClock() }
     LaunchedEffect(viewModel) {
@@ -116,6 +123,10 @@ fun HomeScreen(
                     if (result == SnackbarResult.ActionPerformed) viewModel.undoComplete(event.result)
                 }
                 is HomeEvent.Added -> snackbar.showSnackbar(addedText.format(event.title), duration = SnackbarDuration.Short)
+                is HomeEvent.NoteSaved -> {
+                    val result = snackbar.showSnackbar(noteSavedText, openText, duration = SnackbarDuration.Short)
+                    if (result == SnackbarResult.ActionPerformed) growth.onOpenNote(event.noteId)
+                }
             }
         }
     }
@@ -134,6 +145,7 @@ fun HomeScreen(
                 onSectionVisible = viewModel::setSectionVisible,
                 growth = growth,
                 onHabitDone = viewModel::setHabitDone,
+                onQuickNote = viewModel::quickNote,
             )
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
@@ -154,11 +166,13 @@ fun HomeContent(
     onAddReminder: () -> Unit = {},
     growth: HomeGrowthActions = HomeGrowthActions(),
     onHabitDone: (Long, Boolean) -> Unit = { _, _ -> },
+    onQuickNote: (String) -> Unit = {},
 ) {
     val locale = currentLocale()
     val is24 = state.timeFormat.is24Hour()
     val visible = { section: HomeSection -> section !in state.hiddenSections }
     var showCustomize by rememberSaveable { mutableStateOf(false) }
+    var showQuickNote by rememberSaveable { mutableStateOf(false) }
 
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
@@ -203,8 +217,14 @@ fun HomeContent(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                 ) {
                     AssistChip(
-                        onClick = onPlanDay,
+                        onClick = growth.onAskAssistant,
                         leadingIcon = { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp)) },
+                        label = { Text(stringResource(R.string.feature_dashboard_ask_ai)) },
+                        modifier = Modifier.testTag("home_ask_ai"),
+                    )
+                    AssistChip(
+                        onClick = onPlanDay,
+                        leadingIcon = { Icon(Icons.Outlined.EditCalendar, null, Modifier.size(18.dp)) },
                         label = { Text(stringResource(R.string.feature_dashboard_plan_day)) },
                         modifier = Modifier.testTag("home_plan_day"),
                     )
@@ -213,6 +233,12 @@ fun HomeContent(
                         leadingIcon = { Icon(Icons.Outlined.NotificationsNone, null, Modifier.size(18.dp)) },
                         label = { Text(stringResource(R.string.feature_dashboard_reminder)) },
                         modifier = Modifier.testTag("home_reminder"),
+                    )
+                    AssistChip(
+                        onClick = { showQuickNote = true },
+                        leadingIcon = { Icon(Icons.AutoMirrored.Outlined.StickyNote2, null, Modifier.size(18.dp)) },
+                        label = { Text(stringResource(R.string.feature_dashboard_note)) },
+                        modifier = Modifier.testTag("home_note"),
                     )
                     AssistChip(
                         onClick = growth.onStartFocus,
@@ -312,6 +338,15 @@ fun HomeContent(
         }
     }
 
+    if (showQuickNote) {
+        QuickNoteDialog(
+            onSave = { text ->
+                showQuickNote = false
+                onQuickNote(text)
+            },
+            onDismiss = { showQuickNote = false },
+        )
+    }
     if (showCustomize) {
         AlertDialog(
             onDismissRequest = { showCustomize = false },
@@ -489,8 +524,8 @@ private fun HomeSection.labelRes(): Int = when (this) {
 }
 
 /**
- * Where Home's habit, goal and focus actions lead. The app wires them; this module does not
- * depend on the habits, goals or focus screens.
+ * Where Home's habit, goal, focus, note and assistant actions lead. The app wires them; this
+ * module does not depend on those screens.
  */
 data class HomeGrowthActions(
     val onStartFocus: () -> Unit = {},
@@ -499,7 +534,40 @@ data class HomeGrowthActions(
     val onOpenGoals: () -> Unit = {},
     val onOpenGoal: (Long) -> Unit = {},
     val onAddGoal: () -> Unit = {},
+    val onOpenNote: (Long) -> Unit = {},
+    val onAskAssistant: () -> Unit = {},
 )
+
+/** Two taps from Home to a saved idea: type and save, no other screen. */
+@Composable
+private fun QuickNoteDialog(onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.feature_dashboard_quick_note_title)) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it.take(NoteDraft.MAX_BODY) },
+                placeholder = { Text(stringResource(R.string.feature_dashboard_quick_note_hint)) },
+                minLines = 3,
+                maxLines = 8,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("home_note_field"),
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onSave(text) },
+                enabled = text.isNotBlank(),
+                modifier = Modifier.testTag("home_note_save"),
+            ) { Text(stringResource(R.string.feature_dashboard_save_note)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.feature_dashboard_cancel_note)) } },
+    )
+}
 
 private const val MAX_GOALS = 3
 

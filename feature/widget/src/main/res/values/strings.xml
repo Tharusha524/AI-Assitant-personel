@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_label">LifePilot Today</string>
+    <string name="widget_today_description">Today\'s tasks. Tick one to complete it.</string>
+    <string name="widget_today_title">Today</string>
+    <string name="widget_today_progress">%1$d of %2$d done</string>
+    <string name="widget_today_empty">Nothing due today</string>
+    <string name="widget_today_all_done">All done for today</string>
+    <string name="widget_today_more">+%1$d more in the app</string>
+    <string name="widget_today_overdue">Overdue</string>
+    <string name="widget_today_locked">LifePilot is locked. Open the app to see today\'s tasks.</string>
+    <string name="widget_today_add">Add task</string>
+    <string name="widget_today_complete">Complete %1$s</string>
+</resources>

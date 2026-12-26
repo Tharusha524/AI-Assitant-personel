@@ -5,6 +5,10 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.lifepilot.core.datastore.AiSettingsDataSource
+import com.lifepilot.core.datastore.AiStore
+import com.lifepilot.core.datastore.SecurityStore
+import com.lifepilot.domain.ai.AiSettingsRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -26,4 +30,25 @@ object DataStoreModule {
             scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
             produceFile = { context.preferencesDataStoreFile("user_preferences") },
         )
+
+    @Provides
+    @Singleton
+    @SecurityStore
+    fun provideSecurityDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create(
+            scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+            produceFile = { context.preferencesDataStoreFile("app_lock") },
+        )
+
+    @Provides
+    @Singleton
+    @AiStore
+    fun provideAiDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create(
+            scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+            produceFile = { context.preferencesDataStoreFile("ai_settings") },
+        )
+
+    @Provides
+    fun provideAiSettingsRepository(source: AiSettingsDataSource): AiSettingsRepository = source
 }

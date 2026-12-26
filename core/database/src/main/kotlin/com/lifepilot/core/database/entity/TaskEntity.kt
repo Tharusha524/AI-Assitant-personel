@@ -28,8 +28,15 @@ import androidx.room.PrimaryKey
             // Deleting a goal keeps its tasks.
             onDelete = ForeignKey.SET_NULL,
         ),
+        ForeignKey(
+            entity = ProjectEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["project_id"],
+            // Deleting a project keeps its tasks.
+            onDelete = ForeignKey.SET_NULL,
+        ),
     ],
-    indices = [Index("category_id"), Index("status"), Index("due_date"), Index("goal_id")],
+    indices = [Index("category_id"), Index("status"), Index("due_date"), Index("goal_id"), Index("project_id")],
 )
 data class TaskEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -56,4 +63,5 @@ data class TaskEntity(
     /** Epoch ms of the reminder that was last shown, so it is never shown twice. */
     @ColumnInfo(name = "last_reminder_at") val lastReminderAt: Long? = null,
     @ColumnInfo(name = "goal_id") val goalId: Long? = null,
+    @ColumnInfo(name = "project_id") val projectId: Long? = null,
 )

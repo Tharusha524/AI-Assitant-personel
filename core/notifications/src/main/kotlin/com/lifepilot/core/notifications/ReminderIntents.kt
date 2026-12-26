@@ -14,6 +14,9 @@ object ReminderIntents {
     const val SCREEN_HABITS = "habits"
     const val SCREEN_FOCUS = "focus"
 
+    /** Put on the launch intent by the home screen widget's "+" button: the app opens a new task. */
+    const val SCREEN_NEW_TASK = "new_task"
+
     internal const val EXTRA_TASK_ID = "com.lifepilot.extra.TASK_ID"
     internal const val EXTRA_TRIGGER_AT = "com.lifepilot.extra.TRIGGER_AT"
     internal const val EXTRA_SNOOZE = "com.lifepilot.extra.SNOOZE"

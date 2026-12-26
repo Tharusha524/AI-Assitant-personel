@@ -3,16 +3,26 @@ package com.lifepilot.core.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.lifepilot.core.database.dao.CategoryDao
+import com.lifepilot.core.database.dao.ConversationDao
+import com.lifepilot.core.database.dao.MemoryDao
 import com.lifepilot.core.database.dao.FocusDao
 import com.lifepilot.core.database.dao.GoalDao
 import com.lifepilot.core.database.dao.HabitDao
+import com.lifepilot.core.database.dao.NoteDao
+import com.lifepilot.core.database.dao.ProjectDao
 import com.lifepilot.core.database.dao.TaskDao
 import com.lifepilot.core.database.entity.CategoryEntity
+import com.lifepilot.core.database.entity.ConversationEntity
+import com.lifepilot.core.database.entity.MemoryEntity
+import com.lifepilot.core.database.entity.MessageEntity
 import com.lifepilot.core.database.entity.FocusSessionEntity
 import com.lifepilot.core.database.entity.GoalEntity
 import com.lifepilot.core.database.entity.HabitCheckEntity
 import com.lifepilot.core.database.entity.HabitEntity
 import com.lifepilot.core.database.entity.MilestoneEntity
+import com.lifepilot.core.database.entity.NoteEntity
+import com.lifepilot.core.database.entity.ProjectEntity
+import com.lifepilot.core.database.entity.ProjectMilestoneEntity
 import com.lifepilot.core.database.entity.SubtaskEntity
 import com.lifepilot.core.database.entity.TagEntity
 import com.lifepilot.core.database.entity.TaskEntity
@@ -34,8 +44,14 @@ import com.lifepilot.core.database.entity.TaskTagCrossRef
         HabitEntity::class,
         HabitCheckEntity::class,
         FocusSessionEntity::class,
+        ProjectEntity::class,
+        ProjectMilestoneEntity::class,
+        NoteEntity::class,
+        MemoryEntity::class,
+        ConversationEntity::class,
+        MessageEntity::class,
     ],
-    version = 4,
+    version = 6,
     exportSchema = true,
 )
 abstract class LifePilotDatabase : RoomDatabase() {
@@ -44,6 +60,10 @@ abstract class LifePilotDatabase : RoomDatabase() {
     abstract fun goalDao(): GoalDao
     abstract fun habitDao(): HabitDao
     abstract fun focusDao(): FocusDao
+    abstract fun projectDao(): ProjectDao
+    abstract fun noteDao(): NoteDao
+    abstract fun memoryDao(): MemoryDao
+    abstract fun conversationDao(): ConversationDao
 
     companion object {
         const val NAME = "lifepilot.db"

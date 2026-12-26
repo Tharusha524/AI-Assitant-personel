@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_notes_title">Notes</string>
+    <string name="feature_notes_back">Back</string>
+    <string name="feature_notes_close">Close</string>
+    <string name="feature_notes_new">New note</string>
+    <string name="feature_notes_edit">Edit note</string>
+    <string name="feature_notes_save">Save</string>
+    <string name="feature_notes_cancel">Cancel</string>
+    <string name="feature_notes_more">More actions</string>
+    <string name="feature_notes_search">Search notes</string>
+    <string name="feature_notes_clear_search">Clear search</string>
+    <string name="feature_notes_all">All</string>
+    <string name="feature_notes_empty_title">No notes yet</string>
+    <string name="feature_notes_empty_body">Write down ideas, lecture points or anything else. Link a note to a task or a project to find it there too.</string>
+    <string name="feature_notes_no_results">No notes match.</string>
+    <string name="feature_notes_pinned">Pinned</string>
+    <string name="feature_notes_pin">Pin</string>
+    <string name="feature_notes_unpin">Unpin</string>
+    <string name="feature_notes_title_hint">Title</string>
+    <string name="feature_notes_body_hint">Note</string>
+    <string name="feature_notes_category">Category</string>
+    <string name="feature_notes_none">None</string>
+    <string name="feature_notes_project">Project</string>
+    <string name="feature_notes_task">Task</string>
+    <string name="feature_notes_pick_task">Link a task</string>
+    <string name="feature_notes_remove_link">Remove link</string>
+    <string name="feature_notes_delete">Delete</string>
+    <string name="feature_notes_delete_title">Delete this note?</string>
+    <string name="feature_notes_missing">This note no longer exists.</string>
+    <string name="feature_notes_error_empty">Write something first</string>
+    <string name="feature_notes_error_too_long">That is too long</string>
+    <string name="feature_notes_discard_title">Discard changes?</string>
+    <string name="feature_notes_discard">Discard</string>
+    <string name="feature_notes_keep_editing">Keep editing</string>
+    <string name="feature_notes_edited">Edited %1$s</string>
+    <string name="feature_notes_quick_title">Quick note</string>
+    <string name="feature_notes_quick_hint">Write an idea…</string>
+    <string name="feature_notes_quick_saved">Note saved</string>
+    <string name="feature_notes_open">Open</string>
+</resources>

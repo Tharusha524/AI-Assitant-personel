@@ -23,7 +23,12 @@ import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowSizeClass
 import com.lifepilot.app.navigation.TopLevelDestination
 import com.lifepilot.core.notifications.ReminderIntents
-import com.lifepilot.feature.assistant.navigation.assistantScreen
+import com.lifepilot.feature.assistant.navigation.AssistantHistoryRoute
+import com.lifepilot.feature.assistant.navigation.AssistantMemoryRoute
+import com.lifepilot.feature.assistant.navigation.AssistantModelsRoute
+import com.lifepilot.feature.assistant.navigation.assistantScreens
+import com.lifepilot.feature.assistant.navigation.navigateToAssistantMemory
+import com.lifepilot.feature.assistant.navigation.navigateToAssistantModels
 import com.lifepilot.feature.calendar.navigation.PlanRoute
 import com.lifepilot.feature.calendar.navigation.calendarScreen
 import com.lifepilot.feature.calendar.navigation.navigateToPlan
@@ -46,6 +51,18 @@ import com.lifepilot.feature.habits.navigation.HabitsRoute
 import com.lifepilot.feature.habits.navigation.habitScreens
 import com.lifepilot.feature.habits.navigation.navigateToHabitEditor
 import com.lifepilot.feature.habits.navigation.navigateToHabits
+import com.lifepilot.feature.notes.navigation.NoteEditorRoute
+import com.lifepilot.feature.notes.navigation.NotesRoute
+import com.lifepilot.feature.notes.navigation.navigateToNoteEditor
+import com.lifepilot.feature.notes.navigation.navigateToNotes
+import com.lifepilot.feature.notes.navigation.noteScreens
+import com.lifepilot.feature.projects.navigation.ProjectDetailRoute
+import com.lifepilot.feature.projects.navigation.ProjectEditorRoute
+import com.lifepilot.feature.projects.navigation.ProjectsRoute
+import com.lifepilot.feature.projects.navigation.navigateToProject
+import com.lifepilot.feature.projects.navigation.navigateToProjectEditor
+import com.lifepilot.feature.projects.navigation.navigateToProjects
+import com.lifepilot.feature.projects.navigation.projectScreens
 import com.lifepilot.feature.settings.MoreTools
 import com.lifepilot.feature.settings.navigation.settingsScreen
 import com.lifepilot.feature.tasks.navigation.TaskEditorRoute
@@ -80,6 +97,7 @@ fun LifePilotApp(
         when (openScreen) {
             ReminderIntents.SCREEN_HABITS -> navController.navigateToHabits()
             ReminderIntents.SCREEN_FOCUS -> navController.navigateToFocus()
+            ReminderIntents.SCREEN_NEW_TASK -> navController.navigateToTaskEditor(dueToday = true)
         }
         if (openScreen != null) onScreenOpened()
     }
@@ -134,6 +152,8 @@ fun LifePilotApp(
                     onOpenGoals = { navController.navigateToGoals() },
                     onOpenGoal = { navController.navigateToGoal(it) },
                     onAddGoal = { navController.navigateToGoalEditor() },
+                    onOpenNote = { navController.navigateToNoteEditor(it) },
+                    onAskAssistant = { navController.navigateToTopLevel(TopLevelDestination.ASSISTANT) },
                 ),
             )
             tasksScreen(
@@ -148,6 +168,8 @@ fun LifePilotApp(
                     navController.navigateToTaskEditor(id)
                 },
                 onStartFocus = { navController.navigateToFocus(it) },
+                onOpenNote = { navController.navigateToNoteEditor(it) },
+                onAddNote = { taskId -> navController.navigateToNoteEditor(taskId = taskId) },
             )
             calendarScreen(
                 onOpenTask = { navController.navigateToTaskEditor(it) },
@@ -158,12 +180,16 @@ fun LifePilotApp(
                 onBack = { navController.popBackStack() },
                 onOpenTask = { navController.navigateToTaskEditor(it) },
             )
-            assistantScreen()
+            assistantScreens(navController)
             settingsScreen(
                 MoreTools(
                     onOpenGoals = { navController.navigateToGoals() },
                     onOpenHabits = { navController.navigateToHabits() },
                     onOpenFocus = { navController.navigateToFocus() },
+                    onOpenProjects = { navController.navigateToProjects() },
+                    onOpenNotes = { navController.navigateToNotes() },
+                    onOpenAiModels = { navController.navigateToAssistantModels() },
+                    onOpenAiMemory = { navController.navigateToAssistantMemory() },
                 ),
             )
             goalScreens(
@@ -181,6 +207,20 @@ fun LifePilotApp(
                 onBack = { navController.popBackStack() },
                 onOpenTask = { navController.navigateToTaskEditor(it) },
             )
+            projectScreens(
+                onBack = { navController.popBackStack() },
+                onOpenProject = { navController.navigateToProject(it) },
+                onEditProject = { navController.navigateToProjectEditor(it) },
+                onOpenTask = { navController.navigateToTaskEditor(it) },
+                onAddTask = { projectId -> navController.navigateToTaskEditor(projectId = projectId) },
+                onOpenNote = { navController.navigateToNoteEditor(it) },
+                onAddNote = { projectId -> navController.navigateToNoteEditor(projectId = projectId) },
+            )
+            noteScreens(
+                onBack = { navController.popBackStack() },
+                onOpenNote = { navController.navigateToNoteEditor(it) },
+                onNewNote = { navController.navigateToNoteEditor() },
+            )
         }
     }
 }
@@ -194,6 +234,14 @@ private val FULL_SCREEN_ROUTES: List<KClass<*>> = listOf(
     HabitsRoute::class,
     HabitEditorRoute::class,
     FocusRoute::class,
+    ProjectsRoute::class,
+    ProjectDetailRoute::class,
+    ProjectEditorRoute::class,
+    NotesRoute::class,
+    NoteEditorRoute::class,
+    AssistantHistoryRoute::class,
+    AssistantMemoryRoute::class,
+    AssistantModelsRoute::class,
 )
 
 private fun NavDestination?.isInHierarchy(route: KClass<*>): Boolean =

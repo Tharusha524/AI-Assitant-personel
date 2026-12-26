@@ -22,12 +22,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Label
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Timer
@@ -73,6 +75,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -88,7 +91,9 @@ import com.lifepilot.core.designsystem.util.formatTime
 import com.lifepilot.core.designsystem.util.is24Hour
 import com.lifepilot.domain.model.Category
 import com.lifepilot.domain.model.Goal
+import com.lifepilot.domain.model.Note
 import com.lifepilot.domain.model.Priority
+import com.lifepilot.domain.model.Project
 import com.lifepilot.domain.model.RecurrenceFrequency
 import com.lifepilot.domain.model.TaskDraftError
 import com.lifepilot.domain.model.TaskStatus
@@ -107,11 +112,15 @@ fun TaskEditorScreen(
     onClose: () -> Unit,
     onOpenTask: (Long) -> Unit,
     onStartFocus: (Long) -> Unit = {},
+    onOpenNote: (Long) -> Unit = {},
+    onAddNote: (Long) -> Unit = {},
     viewModel: TaskEditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val goals by viewModel.goals.collectAsStateWithLifecycle()
+    val projects by viewModel.projects.collectAsStateWithLifecycle()
+    val notes by viewModel.notes.collectAsStateWithLifecycle()
     val timeFormat by viewModel.timeFormat.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel) {
@@ -137,6 +146,10 @@ fun TaskEditorScreen(
         onCreateCategory = viewModel::createCategory,
         goals = goals,
         onStartFocus = viewModel.taskId.takeIf { it != 0L }?.let { id -> { onStartFocus(id) } },
+        projects = projects,
+        notes = notes,
+        onOpenNote = onOpenNote,
+        onAddNote = viewModel.taskId.takeIf { it != 0L }?.let { id -> { onAddNote(id) } },
     )
 }
 
@@ -157,6 +170,11 @@ fun TaskEditorContent(
     goals: List<Goal> = emptyList(),
     /** Null hides the focus button (new tasks). */
     onStartFocus: (() -> Unit)? = null,
+    projects: List<Project> = emptyList(),
+    notes: List<Note> = emptyList(),
+    onOpenNote: (Long) -> Unit = {},
+    /** Null hides "Add note" (new tasks). */
+    onAddNote: (() -> Unit)? = null,
 ) {
     var showDiscard by rememberSaveable { mutableStateOf(false) }
     var showDelete by rememberSaveable { mutableStateOf(false) }
@@ -226,6 +244,10 @@ fun TaskEditorContent(
                     onToggleComplete = onToggleComplete,
                     onCreateCategory = onCreateCategory,
                     goals = goals,
+                    projects = projects,
+                    notes = notes,
+                    onOpenNote = onOpenNote,
+                    onAddNote = onAddNote,
                 )
             }
         }
@@ -274,6 +296,10 @@ private fun EditorForm(
     onToggleComplete: () -> Unit,
     onCreateCategory: (String, Int?) -> Unit,
     goals: List<Goal>,
+    projects: List<Project>,
+    notes: List<Note>,
+    onOpenNote: (Long) -> Unit,
+    onAddNote: (() -> Unit)?,
 ) {
     val draft = state.draft
     val errors = state.errors
@@ -328,6 +354,34 @@ private fun EditorForm(
         )
 
         // ---- Status (existing tasks) ----
+        // ---- Notes ----
+        if (onAddNote != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { FieldTitle(stringResource(R.string.feature_tasks_notes)) }
+                TextButton(onClick = onAddNote, modifier = Modifier.padding(top = LpSpacing.m).testTag("editor_add_note")) {
+                    Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
+                    Text(stringResource(R.string.feature_tasks_add_note), Modifier.padding(start = LpSpacing.xs))
+                }
+            }
+            notes.forEach { note ->
+                Surface(
+                    onClick = { onOpenNote(note.id) },
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxWidth().testTag("editor_note_${note.id}"),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(LpSpacing.m),
+                        modifier = Modifier.padding(LpSpacing.m),
+                    ) {
+                        Icon(Icons.AutoMirrored.Outlined.StickyNote2, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(note.displayTitle, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+
         if (!state.isNew) {
             FieldTitle(stringResource(R.string.feature_tasks_status))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(LpSpacing.s)) {
@@ -475,6 +529,27 @@ private fun EditorForm(
                         onClick = { onEdit { it.copy(goalId = goal.id) } },
                         leadingIcon = { Icon(Icons.Outlined.Flag, null, Modifier.size(18.dp)) },
                         label = { Text(goal.title, maxLines = 1) },
+                    )
+                }
+            }
+        }
+
+        // ---- Project ----
+        if (projects.isNotEmpty()) {
+            FieldTitle(stringResource(R.string.feature_tasks_project))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(LpSpacing.s)) {
+                FilterChip(
+                    selected = draft.projectId == null,
+                    onClick = { onEdit { it.copy(projectId = null) } },
+                    label = { Text(stringResource(R.string.feature_tasks_none)) },
+                )
+                projects.forEach { project ->
+                    FilterChip(
+                        selected = draft.projectId == project.id,
+                        onClick = { onEdit { it.copy(projectId = project.id) } },
+                        leadingIcon = { Icon(Icons.Outlined.Folder, null, Modifier.size(18.dp)) },
+                        label = { Text(project.name, maxLines = 1) },
+                        modifier = Modifier.testTag("editor_project_${project.id}"),
                     )
                 }
             }

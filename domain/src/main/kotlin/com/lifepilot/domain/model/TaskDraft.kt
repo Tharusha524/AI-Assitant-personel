@@ -24,6 +24,7 @@ data class TaskDraft(
     val tags: List<String> = emptyList(),
     /** The goal this task moves forward, if any. */
     val goalId: Long? = null,
+    val projectId: Long? = null,
 ) {
     /** Trims text, drops empty subtasks and duplicate tags (ignoring case). */
     fun normalized(): TaskDraft = copy(

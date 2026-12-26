@@ -27,12 +27,15 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Signing is set up in Phase 9; until then the release build is unsigned.
+            // Signing is set up in Phase 12; until then the release build is unsigned.
         }
     }
 
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        // llama.cpp picks its CPU code from separate .so files at run time, so they must be
+        // unpacked to the app's native library folder.
+        jniLibs.useLegacyPackaging = true
     }
 }
 
@@ -40,8 +43,10 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:notifications"))
+    implementation(project(":core:llm"))
     implementation(project(":data"))
     implementation(project(":domain"))
+    implementation(project(":agent"))
 
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:dashboard"))
@@ -50,6 +55,11 @@ dependencies {
     implementation(project(":feature:goals"))
     implementation(project(":feature:habits"))
     implementation(project(":feature:focus"))
+    implementation(project(":feature:projects"))
+    implementation(project(":feature:notes"))
+    implementation(project(":feature:widget"))
+    // FragmentActivity, for the fingerprint prompt of the app lock.
+    implementation(libs.androidx.biometric)
     implementation(project(":feature:assistant"))
     implementation(project(":feature:settings"))
 

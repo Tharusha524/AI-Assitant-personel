@@ -42,6 +42,7 @@ internal fun TaskWithDetails.toDomain(): Task = Task(
     snoozedUntil = task.snoozedUntil?.let(Instant::ofEpochMilli),
     lastReminderAt = task.lastReminderAt?.let(Instant::ofEpochMilli),
     goalId = task.goalId,
+    projectId = task.projectId,
 )
 
 internal fun CategoryEntity.toDomain() = Category(id = id, name = name, colorArgb = colorArgb)
@@ -100,6 +101,7 @@ internal fun TaskDraft.toEntity(existing: TaskEntity?, nowMillis: Long): TaskEnt
         snoozedUntil = if (keepSnooze) existing?.snoozedUntil else null,
         lastReminderAt = existing?.lastReminderAt,
         goalId = goalId,
+        projectId = projectId,
     )
 }
 

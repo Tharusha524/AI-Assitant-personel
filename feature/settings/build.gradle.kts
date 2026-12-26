@@ -7,6 +7,7 @@ android {
 }
 
 dependencies {
-    // Only to show and fix the reminder permissions.
+    // Reminder permissions, and keeping alarms right after a restore or delete.
     implementation(project(":core:notifications"))
+    implementation(libs.androidx.biometric)
 }

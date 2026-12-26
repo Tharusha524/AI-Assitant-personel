@@ -31,6 +31,15 @@ internal object PreferenceKeys {
     val HIDDEN_HOME_SECTIONS = stringSetPreferencesKey("hidden_home_sections")
     val FOCUS_MINUTES = intPreferencesKey("focus_minutes")
     val BREAK_MINUTES = intPreferencesKey("break_minutes")
+
+    // Every key by type, for backup and restore. A new key must be added to one of these.
+    val BOOLEANS = listOf(ONBOARDING_COMPLETED, DYNAMIC_COLOR, BREAKS_ENABLED)
+    val INTS = listOf(
+        WAKE_MINUTE, SLEEP_MINUTE, WORK_START_MINUTE, WORK_END_MINUTE, DEFAULT_REMINDER_MINUTES, FOCUS_MINUTES, BREAK_MINUTES,
+    )
+    val STRINGS = listOf(THEME_MODE, ACCENT, TIME_FORMAT, FIRST_DAY_OF_WEEK, SCHEDULING_STRATEGY)
+    val STRING_SETS = listOf(HIDDEN_HOME_SECTIONS)
+    val ALL: List<Preferences.Key<*>> = BOOLEANS + INTS + STRINGS + STRING_SETS
 }
 
 /** Stored in place of a null reminder ("no default reminder"). */

@@ -8,10 +8,14 @@ import com.lifepilot.core.common.TimeSource
 import com.lifepilot.domain.model.Category
 import com.lifepilot.domain.model.Goal
 import com.lifepilot.domain.model.InvalidTaskException
+import com.lifepilot.domain.model.Note
+import com.lifepilot.domain.model.Project
 import com.lifepilot.domain.model.TaskDraftError
 import com.lifepilot.domain.model.TaskStatus
 import com.lifepilot.domain.model.TimeFormat
 import com.lifepilot.domain.repository.GoalRepository
+import com.lifepilot.domain.repository.NoteRepository
+import com.lifepilot.domain.repository.ProjectRepository
 import com.lifepilot.domain.repository.TaskRepository
 import com.lifepilot.domain.repository.UserPreferencesRepository
 import com.lifepilot.feature.tasks.navigation.TaskEditorRoute
@@ -56,6 +60,8 @@ class TaskEditorViewModel @Inject constructor(
     private val repository: TaskRepository,
     private val preferencesRepository: UserPreferencesRepository,
     goalRepository: GoalRepository,
+    projectRepository: ProjectRepository,
+    noteRepository: NoteRepository,
     private val time: TimeSource,
 ) : ViewModel() {
 
@@ -72,6 +78,15 @@ class TaskEditorViewModel @Inject constructor(
     val goals: StateFlow<List<Goal>> = combine(goalRepository.observeGoals(), _state) { goals, state ->
         goals.filter { it.isActive || it.id == state.draft.goalId }
     }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Projects a task can belong to: the open ones, plus the one it already belongs to. */
+    val projects: StateFlow<List<Project>> = combine(projectRepository.observeProjects(), _state) { projects, state ->
+        projects.filter { it.status.isOpen || it.id == state.draft.projectId }
+    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Notes linked to this task (none for a new task: a note needs the task to exist). */
+    val notes: StateFlow<List<Note>> = noteRepository.observeNotes().map { all -> all.filter { taskId != 0L && it.taskId == taskId } }
+        .distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val timeFormat: StateFlow<TimeFormat> = preferencesRepository.preferences.map { it.timeFormat }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TimeFormat.SYSTEM)
@@ -122,6 +137,7 @@ class TaskEditorViewModel @Inject constructor(
                 dueMinute = minute,
                 reminderMinutes = defaultReminder ?: 0,
                 goalId = route.goalId,
+                projectId = route.projectId,
             )
         }
         val day = when {
@@ -129,7 +145,7 @@ class TaskEditorViewModel @Inject constructor(
             route.dueToday -> now.toLocalDate().toEpochDay()
             else -> null
         }
-        return EditorDraft(dueEpochDay = day, reminderMinutes = defaultReminder, goalId = route.goalId)
+        return EditorDraft(dueEpochDay = day, reminderMinutes = defaultReminder, goalId = route.goalId, projectId = route.projectId)
     }
 
     fun edit(transform: (EditorDraft) -> EditorDraft) {

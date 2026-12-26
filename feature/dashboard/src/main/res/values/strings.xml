@@ -36,6 +36,7 @@
     <string name="feature_dashboard_sleep">Sleep</string>
     <string name="feature_dashboard_range">%1$s – %2$s</string>
     <string name="feature_dashboard_plan_day">Plan my day</string>
+    <string name="feature_dashboard_ask_ai">Ask AI</string>
     <string name="feature_dashboard_reminder">Reminder</string>
     <string name="feature_dashboard_focus">Focus</string>
     <string name="feature_dashboard_habit">Habit</string>
@@ -58,4 +59,11 @@
         <item quantity="one">%d day past target</item>
         <item quantity="other">%d days past target</item>
     </plurals>
+    <string name="feature_dashboard_note">Note</string>
+    <string name="feature_dashboard_quick_note_title">Quick note</string>
+    <string name="feature_dashboard_quick_note_hint">Write an idea…</string>
+    <string name="feature_dashboard_save_note">Save</string>
+    <string name="feature_dashboard_cancel_note">Cancel</string>
+    <string name="feature_dashboard_note_saved">Note saved</string>
+    <string name="feature_dashboard_open">Open</string>
 </resources>

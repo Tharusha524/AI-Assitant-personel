@@ -80,7 +80,7 @@ Type-safe Navigation Compose routes (`@Serializable` objects). `NavigationSuiteS
 - **Repeating tasks** keep one row per occurrence. Completing one creates the next (date worked out by `Recurrence.nextOccurrence`, never later than needed, always after today). Undo deletes that copy again. Reopening a completed one makes it a one-off, because the series has moved to the next copy.
 - **All multi-step writes are single Room transactions** (task + subtasks + tags; complete + next occurrence).
 - **The editor draft** is kept in `SavedStateHandle` as JSON, so typing survives rotation and Android killing the app.
-- **Lists** are filtered and sorted in memory from one observed query. Paging is planned for Phase 8.
+- **Lists** are filtered and sorted in memory from one observed query. Paging is planned for Phase 11.
 
 ## Reminders (Phase 3)
 

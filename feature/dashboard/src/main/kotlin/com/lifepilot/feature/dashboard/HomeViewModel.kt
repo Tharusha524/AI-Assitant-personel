@@ -9,6 +9,7 @@ import com.lifepilot.domain.model.Goal
 import com.lifepilot.domain.model.GoalProgress
 import com.lifepilot.domain.model.HabitStats
 import com.lifepilot.domain.model.HomeSection
+import com.lifepilot.domain.model.NoteDraft
 import com.lifepilot.domain.model.Task
 import com.lifepilot.domain.model.TaskDraft
 import com.lifepilot.domain.model.TaskStatus
@@ -16,6 +17,7 @@ import com.lifepilot.domain.model.TimeFormat
 import com.lifepilot.domain.repository.CompletionResult
 import com.lifepilot.domain.repository.GoalRepository
 import com.lifepilot.domain.repository.HabitRepository
+import com.lifepilot.domain.repository.NoteRepository
 import com.lifepilot.domain.repository.TaskRepository
 import com.lifepilot.domain.repository.UserPreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -64,6 +66,7 @@ data class HomeGoal(val id: Long, val title: String, val progress: Float, val da
 sealed interface HomeEvent {
     data class Completed(val result: CompletionResult, val title: String) : HomeEvent
     data class Added(val title: String) : HomeEvent
+    data class NoteSaved(val noteId: Long) : HomeEvent
 }
 
 @HiltViewModel
@@ -72,6 +75,7 @@ class HomeViewModel @Inject constructor(
     private val taskRepository: TaskRepository,
     private val habitRepository: HabitRepository,
     goalRepository: GoalRepository,
+    private val noteRepository: NoteRepository,
     private val timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -123,6 +127,16 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             taskRepository.create(TaskDraft(title = clean.take(TaskDraft.MAX_TITLE), dueDate = timeSource.today()))
             _events.send(HomeEvent.Added(clean))
+        }
+    }
+
+    /** Quick capture: the text becomes a note right away; the first line shows as its title. */
+    fun quickNote(text: String) {
+        val clean = text.trim().take(NoteDraft.MAX_BODY)
+        if (clean.isEmpty()) return
+        viewModelScope.launch {
+            val id = noteRepository.create(NoteDraft(body = clean))
+            _events.send(HomeEvent.NoteSaved(id))
         }
     }
 

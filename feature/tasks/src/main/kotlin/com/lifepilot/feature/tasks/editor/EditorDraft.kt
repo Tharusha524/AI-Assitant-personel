@@ -35,6 +35,7 @@ data class EditorDraft(
     val subtasks: List<SubtaskItem> = emptyList(),
     val tags: List<String> = emptyList(),
     val goalId: Long? = null,
+    val projectId: Long? = null,
 ) {
     val dueDate: LocalDate? get() = dueEpochDay?.let(LocalDate::ofEpochDay)
     val dueTime: LocalTime? get() = dueMinute?.let(::minuteOfDayToLocalTime)
@@ -63,6 +64,7 @@ data class EditorDraft(
         subtasks = subtasks.map { SubtaskDraft(it.title, it.isDone) },
         tags = tags,
         goalId = goalId,
+        projectId = projectId,
     )
 
     fun encode(): String = json.encodeToString(serializer(), this)
@@ -86,6 +88,7 @@ data class EditorDraft(
             subtasks = task.subtasks.mapIndexed { i, s -> SubtaskItem(key = i.toLong(), title = s.title, isDone = s.isDone) },
             tags = task.tags.map { it.name },
             goalId = task.goalId,
+            projectId = task.projectId,
         )
     }
 }

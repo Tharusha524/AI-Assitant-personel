@@ -131,12 +131,84 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate4To5KeepsTasksAndAddsProjectsAndNotes() {
+        helper.createDatabase(dbName, 4).apply {
+            execSQL("INSERT INTO goals (id, title, description, status, created_at, updated_at) VALUES (1, 'Graduate', '', 'ACTIVE', 1, 1)")
+            execSQL(
+                "INSERT INTO tasks (id, title, description, priority, status, created_at, updated_at, goal_id) " +
+                    "VALUES (4, 'Write chapter', '', 'HIGH', 'NOT_STARTED', 1, 1, 1)",
+            )
+            execSQL("INSERT INTO categories (id, name, sort_order, created_at) VALUES (2, 'University', 0, 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 5, true, MIGRATION_4_5)
+
+        db.query("SELECT title, goal_id, project_id FROM tasks").use { c ->
+            c.moveToFirst()
+            assertEquals("Write chapter", c.getString(0))
+            assertEquals(1L, c.getLong(1))
+            assertTrue(c.isNull(2))
+        }
+        db.execSQL("PRAGMA foreign_keys = ON")
+        db.execSQL("INSERT INTO projects (id, name, description, status, created_at, updated_at) VALUES (1, 'Thesis', '', 'ACTIVE', 1, 1)")
+        db.execSQL("INSERT INTO project_milestones (project_id, title, is_done, position) VALUES (1, 'Outline', 0, 0)")
+        db.execSQL("UPDATE tasks SET project_id = 1 WHERE id = 4")
+        db.execSQL("INSERT INTO notes (id, title, body, category_id, task_id, project_id, created_at, updated_at) VALUES (1, 'Idea', 'text', 2, 4, 1, 1, 1)")
+        db.query("PRAGMA foreign_key_check").use { assertEquals(0, it.count) }
+        // Deleting the project keeps the task (goal link too) and the note; milestones go with it.
+        db.execSQL("DELETE FROM projects WHERE id = 1")
+        db.query("SELECT project_id, goal_id FROM tasks WHERE id = 4").use {
+            it.moveToFirst(); assertTrue(it.isNull(0)); assertEquals(1L, it.getLong(1))
+        }
+        db.query("SELECT COUNT(*) FROM project_milestones").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+        // Deleting the task keeps the note.
+        db.execSQL("DELETE FROM tasks WHERE id = 4")
+        db.query("SELECT title, task_id, project_id, category_id FROM notes").use {
+            it.moveToFirst(); assertEquals("Idea", it.getString(0)); assertTrue(it.isNull(1)); assertTrue(it.isNull(2)); assertEquals(2L, it.getLong(3))
+        }
+    }
+
+    @Test
+    fun migrate5To6KeepsDataAndAddsAssistantTables() {
+        helper.createDatabase(dbName, 5).apply {
+            execSQL("INSERT INTO projects (id, name, description, status, created_at, updated_at) VALUES (1, 'Thesis', '', 'ACTIVE', 1, 1)")
+            execSQL("INSERT INTO notes (id, title, body, project_id, created_at, updated_at) VALUES (1, 'Idea', 'text', 1, 1, 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 6, true, MIGRATION_5_6)
+
+        db.query("SELECT title FROM notes").use { it.moveToFirst(); assertEquals("Idea", it.getString(0)) }
+        db.execSQL("PRAGMA foreign_keys = ON")
+        db.execSQL("INSERT INTO memories (text, created_at, updated_at) VALUES ('Studies at SLIIT', 1, 1)")
+        db.execSQL("INSERT INTO conversations (id, title, created_at, updated_at) VALUES (1, 'Hello', 1, 1)")
+        db.execSQL("INSERT INTO messages (conversation_id, role, text, created_at) VALUES (1, 'user', 'hi', 1)")
+        db.query("PRAGMA foreign_key_check").use { assertEquals(0, it.count) }
+        // Deleting a conversation deletes its messages; memories are separate.
+        db.execSQL("DELETE FROM conversations WHERE id = 1")
+        db.query("SELECT COUNT(*) FROM messages").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+        db.query("SELECT COUNT(*) FROM memories").use { it.moveToFirst(); assertEquals(1, it.getInt(0)) }
+    }
+
+    @Test
+    fun migrate1To6InOneGo() {
+        helper.createDatabase(dbName, 1).apply {
+            insert("tasks", SQLiteDatabase.CONFLICT_ABORT, v1Task(1, "Old task", null, hasTime = false))
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 6, true, *ALL_MIGRATIONS)
+        db.query("SELECT title FROM tasks").use { c ->
+            c.moveToFirst()
+            assertEquals("Old task", c.getString(0))
+        }
+    }
+
+    @Test
     fun migrate1To4InOneGo() {
         helper.createDatabase(dbName, 1).apply {
             insert("tasks", SQLiteDatabase.CONFLICT_ABORT, v1Task(1, "Old task", null, hasTime = false))
             close()
         }
-        val db = helper.runMigrationsAndValidate(dbName, 4, true, *ALL_MIGRATIONS)
+        val db = helper.runMigrationsAndValidate(dbName, 4, true, MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
         db.query("SELECT title FROM tasks").use { c ->
             c.moveToFirst()
             assertEquals("Old task", c.getString(0))

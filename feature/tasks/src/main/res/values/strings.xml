@@ -106,5 +106,8 @@
     <string name="feature_tasks_allow">Allow</string>
     <string name="feature_tasks_open_settings">Open settings</string>
     <string name="feature_tasks_goal">Goal</string>
+    <string name="feature_tasks_project">Project</string>
+    <string name="feature_tasks_notes">Notes</string>
+    <string name="feature_tasks_add_note">Add note</string>
     <string name="feature_tasks_start_focus">Start focus timer</string>
 </resources>

@@ -1,5 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feature_assistant_title">AI assistant</string>
-    <string name="feature_assistant_coming">The on-device assistant is being built. It will run on your phone, with no internet needed.</string>
+    <string name="feature_assistant_title">Assistant</string>
+    <string name="feature_assistant_new_chat">New chat</string>
+    <string name="feature_assistant_history">Chat history</string>
+    <string name="feature_assistant_memory">What the assistant remembers</string>
+    <string name="feature_assistant_models">AI models and settings</string>
+    <string name="feature_assistant_hint">Ask or tell me to do something…</string>
+    <string name="feature_assistant_send">Send</string>
+    <string name="feature_assistant_stop">Stop</string>
+    <string name="feature_assistant_thinking">Thinking…</string>
+    <string name="feature_assistant_confirm">Yes, do it</string>
+    <string name="feature_assistant_cancel">Cancel</string>
+    <string name="feature_assistant_no_model">No AI model yet. Simple commands still work.</string>
+    <string name="feature_assistant_loading">Loading the AI model…</string>
+    <string name="feature_assistant_set_up">Set up</string>
+    <string name="feature_assistant_welcome_title">How can I help?</string>
+    <string name="feature_assistant_welcome">Everything runs on this phone. Ask a question, or tell me to add a task, set a reminder, save a note or remember something.</string>
+    <string name="feature_assistant_welcome_no_model">Commands like the ones below work now. For questions and conversation, add an AI model.</string>
+    <string name="feature_assistant_try_1">Remind me to call Amma tomorrow at 6 pm</string>
+    <string name="feature_assistant_try_2">What are my tasks today?</string>
+    <string name="feature_assistant_try_3">heta ude 8ta gym yanna mathak karanna</string>
+    <string name="feature_assistant_try_4">අද මගේ වැඩ මොනවාද?</string>
+
+    <string name="feature_assistant_label_task_added">Task added</string>
+    <string name="feature_assistant_label_reminder_added">Reminder set</string>
+    <string name="feature_assistant_label_task_done">Task completed</string>
+    <string name="feature_assistant_label_task_deleted">Task deleted</string>
+    <string name="feature_assistant_label_note_saved">Note saved</string>
+    <string name="feature_assistant_label_memory_saved">Remembered</string>
+    <string name="feature_assistant_label_memory_deleted">Forgotten</string>
+    <string name="feature_assistant_label_habit_done">Habit checked</string>
+    <string name="feature_assistant_label_focus_started">Focus timer started</string>
+
+    <string name="feature_assistant_back">Back</string>
+    <string name="feature_assistant_history_empty">No chats yet</string>
+    <string name="feature_assistant_history_empty_desc">Your conversations with the assistant are kept here, on this phone only.</string>
+    <string name="feature_assistant_search">Search chats</string>
+    <string name="feature_assistant_delete">Delete</string>
+    <string name="feature_assistant_delete_chat_title">Delete this chat?</string>
+    <string name="feature_assistant_delete_chat_desc">The messages are removed. Tasks, notes and memories it created stay.</string>
+    <string name="feature_assistant_delete_all_chats">Delete all chats</string>
+    <string name="feature_assistant_delete_all_chats_desc">Every conversation will be removed from this phone. Tasks, notes and memories stay.</string>
+    <plurals name="feature_assistant_messages">
+        <item quantity="one">%d message</item>
+        <item quantity="other">%d messages</item>
+    </plurals>
+
+    <string name="feature_assistant_memory_title">AI memory</string>
+    <string name="feature_assistant_memory_empty">Nothing remembered yet</string>
+    <string name="feature_assistant_memory_empty_desc">Say “remember that…” and the assistant will keep it here. Only what you see here is used, and only on this phone.</string>
+    <string name="feature_assistant_memory_add">Add memory</string>
+    <string name="feature_assistant_memory_edit">Edit memory</string>
+    <string name="feature_assistant_memory_text">What should I remember?</string>
+    <string name="feature_assistant_save">Save</string>
+    <string name="feature_assistant_delete_memory_title">Forget this?</string>
+    <string name="feature_assistant_forget_all">Forget everything</string>
+    <string name="feature_assistant_forget_all_desc">All memories will be deleted. This cannot be undone.</string>
+
+    <string name="feature_assistant_models_title">AI models</string>
+    <string name="feature_assistant_phone">This phone</string>
+    <string name="feature_assistant_phone_ram">Memory: %1$s total, %2$s free now</string>
+    <string name="feature_assistant_phone_storage">Free storage: %1$s</string>
+    <string name="feature_assistant_phone_cpu">Processor: %1$d cores%2$s</string>
+    <string name="feature_assistant_phone_dotprod">, fast AI maths supported</string>
+    <string name="feature_assistant_phone_no_dotprod">, no fast AI maths (models run, but slower)</string>
+    <string name="feature_assistant_phone_not_64">This phone is not 64-bit ARM. The AI engine cannot run on it; simple commands still work.</string>
+    <string name="feature_assistant_installed">Installed models</string>
+    <string name="feature_assistant_none_installed">No model added yet. Add a GGUF file you downloaded, or download one below.</string>
+    <string name="feature_assistant_import">Add a model file (.gguf)</string>
+    <string name="feature_assistant_importing">Copying %1$s… %2$d%%</string>
+    <string name="feature_assistant_import_done">Added %1$s</string>
+    <string name="feature_assistant_active">Active</string>
+    <string name="feature_assistant_use">Use</string>
+    <string name="feature_assistant_model_details">%1$s · %2$s · needs about %3$s of memory</string>
+    <string name="feature_assistant_model_too_big">May not fit in this phone\'s free memory</string>
+    <string name="feature_assistant_delete_model_title">Delete %1$s?</string>
+    <string name="feature_assistant_delete_model_desc">The file (%1$s) is removed from this phone. You can add it again later.</string>
+    <string name="feature_assistant_unknown">unknown</string>
+
+    <string name="feature_assistant_settings">Settings</string>
+    <string name="feature_assistant_reply_language">Reply language</string>
+    <string name="feature_assistant_lang_same">Same as my message</string>
+    <string name="feature_assistant_lang_en">English</string>
+    <string name="feature_assistant_lang_si">සිංහල</string>
+    <string name="feature_assistant_context">Context size</string>
+    <string name="feature_assistant_context_desc">How much of the chat the model can see at once. Bigger needs more memory.</string>
+    <string name="feature_assistant_unload">Free memory after</string>
+    <string name="feature_assistant_unload_desc">The model leaves memory when not used for this long.</string>
+    <string name="feature_assistant_minutes">%d min</string>
+    <string name="feature_assistant_battery">Battery saver</string>
+    <string name="feature_assistant_battery_desc">Fewer CPU threads, shorter answers, model freed after 1 minute.</string>
+    <string name="feature_assistant_status">Engine</string>
+    <string name="feature_assistant_status_idle">Not in memory (loads when you ask something)</string>
+    <string name="feature_assistant_status_ready">In memory: %1$s</string>
+    <string name="feature_assistant_unload_now">Free memory now</string>
+    <string name="feature_assistant_privacy">Models run on this phone. Nothing you type is sent anywhere.</string>
 </resources>

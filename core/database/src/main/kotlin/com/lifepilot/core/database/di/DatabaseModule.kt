@@ -8,6 +8,10 @@ import com.lifepilot.core.database.dao.CategoryDao
 import com.lifepilot.core.database.dao.FocusDao
 import com.lifepilot.core.database.dao.GoalDao
 import com.lifepilot.core.database.dao.HabitDao
+import com.lifepilot.core.database.dao.NoteDao
+import com.lifepilot.core.database.dao.ConversationDao
+import com.lifepilot.core.database.dao.MemoryDao
+import com.lifepilot.core.database.dao.ProjectDao
 import com.lifepilot.core.database.dao.TaskDao
 import dagger.Module
 import dagger.Provides
@@ -41,4 +45,16 @@ object DatabaseModule {
 
     @Provides
     fun provideFocusDao(database: LifePilotDatabase): FocusDao = database.focusDao()
+
+    @Provides
+    fun provideProjectDao(database: LifePilotDatabase): ProjectDao = database.projectDao()
+
+    @Provides
+    fun provideNoteDao(database: LifePilotDatabase): NoteDao = database.noteDao()
+
+    @Provides
+    fun provideMemoryDao(database: LifePilotDatabase): MemoryDao = database.memoryDao()
+
+    @Provides
+    fun provideConversationDao(database: LifePilotDatabase): ConversationDao = database.conversationDao()
 }

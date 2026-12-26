@@ -1,6 +1,6 @@
 # LifePilot — Third-Party Licences
 
-Audited 2026-12-25 against `gradle/libs.versions.toml`. No GPL, AGPL or commercial-only code is used.
+Audited 2026-12-26 against `gradle/libs.versions.toml`. No GPL, AGPL or commercial-only code is used.
 
 ## Shipped in the app
 
@@ -19,6 +19,11 @@ Audited 2026-12-25 against `gradle/libs.versions.toml`. No GPL, AGPL or commerci
 | Dagger / Hilt | 2.57.2 | Apache 2.0 |
 | AndroidX Hilt Navigation Compose | 1.2.0 | Apache 2.0 |
 | javax.inject | 1 | Apache 2.0 |
+| AndroidX Biometric | 1.1.0 | Apache 2.0 |
+| Jetpack Glance (app widgets) | 1.1.1 | Apache 2.0 |
+| llama.cpp and ggml (native AI engine, built from source) | tag b13721 | MIT |
+
+llama.cpp is a git submodule in `third_party/llama.cpp`. Its MIT licence notice (`third_party/llama.cpp/LICENSE`) must be shown in the app's open-source notices.
 
 ## Build and test only (not shipped)
 

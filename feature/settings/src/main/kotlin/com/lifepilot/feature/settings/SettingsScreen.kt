@@ -1,5 +1,9 @@
 package com.lifepilot.feature.settings
 
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,8 +17,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.outlined.EventRepeat
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -49,6 +55,7 @@ import com.lifepilot.core.designsystem.component.durationLabel
 import com.lifepilot.core.designsystem.component.label
 import com.lifepilot.core.designsystem.component.reminderLabel
 import com.lifepilot.core.designsystem.theme.LpSpacing
+import com.lifepilot.feature.settings.lock.SecuritySettingsRows
 import com.lifepilot.core.designsystem.theme.supportsDynamicColor
 import com.lifepilot.core.designsystem.util.currentLocale
 import com.lifepilot.core.designsystem.util.is24Hour
@@ -62,7 +69,15 @@ import java.time.format.TextStyle
 @Composable
 fun SettingsScreen(tools: MoreTools = MoreTools(), viewModel: SettingsViewModel = hiltViewModel()) {
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
-    preferences?.let { SettingsContent(it, onUpdate = viewModel::update, tools = tools) }
+    preferences?.let {
+        SettingsContent(
+            it,
+            onUpdate = viewModel::update,
+            tools = tools,
+            securitySection = { SecuritySettingsRows() },
+            dataSection = { DataSettingsRows() },
+        )
+    }
 }
 
 /** The tool pages listed at the top of the More tab. The app wires where they lead. */
@@ -70,6 +85,10 @@ data class MoreTools(
     val onOpenGoals: () -> Unit = {},
     val onOpenHabits: () -> Unit = {},
     val onOpenFocus: () -> Unit = {},
+    val onOpenProjects: () -> Unit = {},
+    val onOpenNotes: () -> Unit = {},
+    val onOpenAiModels: () -> Unit = {},
+    val onOpenAiMemory: () -> Unit = {},
 )
 
 private val FIRST_DAY_CHOICES = listOf(DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
@@ -81,6 +100,9 @@ fun SettingsContent(
     onUpdate: ((UserPreferences) -> UserPreferences) -> Unit,
     modifier: Modifier = Modifier,
     tools: MoreTools = MoreTools(),
+    /** Backup, restore and delete; a slot so this screen can be shown without Hilt in tests. */
+    dataSection: @Composable () -> Unit = {},
+    securitySection: @Composable () -> Unit = {},
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val locale = currentLocale()
@@ -105,6 +127,14 @@ fun SettingsContent(
                 }
                 item {
                     ToolRow(Icons.Outlined.Flag, stringResource(R.string.feature_settings_tool_goals), stringResource(R.string.feature_settings_tool_goals_desc), tools.onOpenGoals, "more_goals")
+                }
+                item {
+                    ToolRow(Icons.Outlined.Folder, stringResource(R.string.feature_settings_tool_projects), stringResource(R.string.feature_settings_tool_projects_desc), tools.onOpenProjects, "more_projects")
+                }
+                item {
+                    ToolRow(Icons.AutoMirrored.Outlined.StickyNote2, stringResource(R.string.feature_settings_tool_notes), stringResource(R.string.feature_settings_tool_notes_desc), tools.onOpenNotes, "more_notes")
+                    ToolRow(Icons.Outlined.Memory, stringResource(R.string.feature_settings_tool_ai_models), stringResource(R.string.feature_settings_tool_ai_models_desc), tools.onOpenAiModels, "more_ai_models")
+                    ToolRow(Icons.Outlined.Psychology, stringResource(R.string.feature_settings_tool_ai_memory), stringResource(R.string.feature_settings_tool_ai_memory_desc), tools.onOpenAiMemory, "more_ai_memory")
                 }
                 item {
                     ToolRow(Icons.Outlined.Timer, stringResource(R.string.feature_settings_tool_focus), stringResource(R.string.feature_settings_tool_focus_desc), tools.onOpenFocus, "more_focus")
@@ -222,6 +252,12 @@ fun SettingsContent(
                 item { LpSectionHeader(stringResource(R.string.feature_settings_reminders)) }
                 item { ReminderSettingsRows() }
 
+                item { LpSectionHeader(stringResource(R.string.feature_settings_security)) }
+                item { securitySection() }
+
+                item { LpSectionHeader(stringResource(R.string.feature_settings_your_data)) }
+                item { dataSection() }
+
                 item { LpSectionHeader(stringResource(R.string.feature_settings_about)) }
                 item {
                     ListItem(
@@ -285,9 +321,10 @@ private fun SwitchSetting(
     ListItem(
         headlineContent = { Text(title) },
         supportingContent = { Text(description) },
-        trailingContent = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
+        // The whole row toggles, not only the small switch.
+        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.padding(horizontal = 0.dp),
+        modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange).padding(horizontal = 0.dp),
     )
 }
 

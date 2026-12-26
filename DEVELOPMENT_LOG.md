@@ -45,3 +45,21 @@
 - Tested on the phone. Found and fixed: tapping "Add milestone" left the cursor in the previous field; "0 of 1 steps".
 - Final run: 100 JVM tests and 63 instrumented tests on the phone, all passed.
 
+
+## 2026-12-26 — Plan extended
+
+- Added from the extended feature list: AI actions through tools, personal memory, conversation history, AI model manager, Sinhala/Singlish text (Phase 6); finance and lifestyle (Phase 7); documents, knowledge search, study and developer helpers (Phase 9); voice with English first and Sinhala experimental (Phase 10).
+- Phases renumbered: Analytics is now 8, Optimization 11, Final testing and release 12.
+
+## 2026-12-26 — Plan extended: RoboFace
+
+- Added Phase 10.5, RoboFace companion, after Voice (it needs voice to speak and listen). It reuses the assistant, voice and reminder modules rather than adding its own copies; see DEVELOPMENT_STATUS.md, added features item 9.
+
+## 2026-12-26 — Phase 6: device testing and fixes
+
+- Tested on the phone: remember, memory edit and delete, delete task with confirmation (reminder alarm removed), note, habit (honest "couldn't find"), focus timer, chat history list/search/delete, model delete, prompt warm-up with Qwen3.5 0.8B (state snapshot for recurrent models).
+- Fixed: model unloaded while chatting on "running low" memory signals (now only in background); memory edit put the cursor at the start; chat search results kept a deleted chat; model's invented or missing dates (now checked against the user's own words).
+- Added: "Ask AI" on Home. "Plan my day" now uses a calendar icon, so the sparkle icon only means the AI.
+- 199 JVM tests pass.
+- Then: in-app model import tested; reply language setting now also sets the language of app messages; loop guard for replies that repeat a sentence (Sinhala); "which one?" answers are buttons (tasks, memories, habits) and same-named tasks show their dates; follow-up date words are kept when the model drops them. 204 JVM tests pass.
+- Choice buttons tested on the phone. Test tasks, note, memory and this session's test chats removed from the phone. Phase 6 done.

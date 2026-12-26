@@ -12,7 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -115,7 +115,7 @@ fun CalendarContent(
                 title = { Text(stringResource(R.string.feature_calendar_title)) },
                 actions = {
                     IconButton(onClick = onPlanDay, modifier = Modifier.testTag("calendar_plan")) {
-                        Icon(Icons.Outlined.AutoAwesome, contentDescription = stringResource(R.string.feature_calendar_plan_day))
+                        Icon(Icons.Outlined.EditCalendar, contentDescription = stringResource(R.string.feature_calendar_plan_day))
                     }
                     IconButton(onClick = onToday) {
                         Icon(Icons.Outlined.Today, contentDescription = stringResource(R.string.feature_calendar_today))
