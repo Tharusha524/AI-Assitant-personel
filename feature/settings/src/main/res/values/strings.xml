@@ -53,7 +53,7 @@
     <string name="feature_settings_your_data">Your data</string>
     <string name="feature_settings_backup">Back up</string>
     <string name="feature_settings_backup_desc">Save everything to a file you choose</string>
-    <string name="feature_settings_backup_explain">The backup holds your tasks, projects, notes, goals, habits, focus history and settings. You choose where it is saved. LifePilot never uploads it.</string>
+    <string name="feature_settings_backup_explain">The backup holds your tasks, projects, notes, goals, habits, focus history, assistant chats, AI memory and settings (not the AI model files). You choose where it is saved. LifePilot never uploads it.</string>
     <string name="feature_settings_backup_encrypt">Protect with a password</string>
     <string name="feature_settings_password">Password</string>
     <string name="feature_settings_password_repeat">Repeat password</string>
@@ -80,7 +80,7 @@
     <string name="feature_settings_delete_all">Delete all data</string>
     <string name="feature_settings_delete_all_desc">Remove every task, note and setting from this phone</string>
     <string name="feature_settings_delete_all_title">Delete all data?</string>
-    <string name="feature_settings_delete_all_body">All tasks, projects, notes, goals, habits, focus history and settings will be deleted from this phone and all reminders stopped. Make a backup first if you may want them back. This cannot be undone.</string>
+    <string name="feature_settings_delete_all_body">All tasks, projects, notes, goals, habits, focus history, assistant chats, AI memory and settings will be deleted from this phone and all reminders stopped. AI model files stay; remove them in AI models. Make a backup first if you may want them back. This cannot be undone.</string>
     <string name="feature_settings_delete_all_confirm">Delete everything</string>
     <string name="feature_settings_delete_done">All data deleted</string>
     <string name="feature_settings_cancel">Cancel</string>
@@ -150,4 +150,6 @@
     <string name="feature_settings_tool_ai_models_desc">Add, choose and manage the on-device AI</string>
     <string name="feature_settings_tool_ai_memory">AI memory</string>
     <string name="feature_settings_tool_ai_memory_desc">See, edit or delete what the assistant remembers</string>
+    <string name="feature_settings_tool_widget">Add widget to Home screen</string>
+    <string name="feature_settings_tool_widget_desc">Today\'s tasks on your Home screen; tick them off there</string>
 </resources>

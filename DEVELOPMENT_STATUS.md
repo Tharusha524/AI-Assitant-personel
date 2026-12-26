@@ -13,7 +13,7 @@ Last updated: 2026-12-26
 | 2 — Core productivity | Tested on emulator; partly re-checked on the physical phone (see below) |
 | 3 — Scheduling and reminders | Verified on physical device (Samsung SM-A217F, Android 11) |
 | 4 — Goals and habits | Verified on physical device (Samsung SM-A217F, Android 11) |
-| 5 — Projects, notes, widgets, app lock, backup | In progress |
+| 5 — Projects, notes, widgets, app lock, backup | Verified on physical device (Samsung SM-A217F); fingerprint not tried |
 | 6 — AI Brain (English first, tool calls, memory, model manager, Sinhala text) | Verified on physical device (Samsung SM-A217F); Sinhala/Singlish free answers weak |
 | 7 — Finance and lifestyle | Not started |
 | 8 — Analytics | Not started |
@@ -55,7 +55,7 @@ Last updated: 2026-12-26
 | Database v4 (goals, milestones, habits, habit check-ins, focus sessions, task goal link) with migration from v3 and v1 | 4 | Verified on physical device (migration tests on the phone; phone app upgraded from v3) |
 | Projects (milestones, linked tasks and notes) | 5 | Verified on physical device |
 | Notes and quick capture (Home quick note, link to task or project) | 5 | Verified on physical device |
-| **Home screen widget** (added): today's tasks, tick to complete, + to add; hides titles when app lock is on | 5 | Implemented |
+| **Home screen widget** (added): today's tasks, tick to complete, + to add, "Add widget to Home screen" in More; hides titles when app lock is on | 5 | Verified on physical device (lock hiding unit-tested only) |
 | AI Brain (llama.cpp, tools, memory) | 6 | Tested on physical device (Qwen3.5 0.8B and Qwen3 0.6B, Q4_0) |
 | **AI actions through tools** (added): create/find tasks, reminders, habits, notes from chat, confirmation before delete or other sensitive actions | 6 | Tested on physical device (add task with date, delete with confirmation, note, habit, focus, remember) |
 | **Personal memory** (added): save, view, edit and delete what the AI remembers | 6 | Tested on physical device |
@@ -73,7 +73,7 @@ Last updated: 2026-12-26
 | **Voice** (added): microphone button, offline speech recognition (whisper.cpp), spoken replies (Android TTS), voice history; English first, Sinhala/Singlish experimental | 10 | Not started |
 | **RoboFace** (added): animated robot face with expressions driven by the assistant's real state, own screen (opened from Home and from reminders), speaks reminders, optional morning/evening check-ins, optional floating bubble, settings (name, voice, speed, quiet hours) | 10.5 | Not started |
 | Settings / More (tools list, appearance, date/time, day rhythm, planning, focus lengths, reminders status, about done; AI, data, licences not yet) | 1–12 | In progress |
-| Backup / restore / export / delete all data (optional AES-256 password) | 5 | Tested (backup and delete on phone; restore by device test) |
+| Backup / restore / export / delete all data (optional AES-256 password) | 5 | Verified on physical device (encrypted backup and restore, wrong password) |
 | **App lock (PIN / fingerprint)** (added) | 5 | Verified on physical device (PIN; fingerprint not tried) |
 | Localization (all text in string resources; Sinhala/Tamil files not yet) | 1–12 | In progress |
 
@@ -92,6 +92,13 @@ Last updated: 2026-12-26
 8. **Voice** (Phase 10). English first. Sinhala speech recognition and Singlish are experimental: offline Sinhala recognition is weak, and Sinhala spoken replies need an offline Sinhala voice on the phone. Each is tested separately on the device and reported as found.
 9. **RoboFace** (Phase 10.5, added 2026-12-26). Comes after Voice because it speaks and listens through it. It adds no AI, voice or reminder code of its own: the assistant publishes one shared state (idle, listening, thinking, speaking, success, error) and RoboFace only draws it; voice comes from the Phase 10 module; reminders open its screen through the existing notification path. The face is layered 2D with lighting (drawn in Compose), not real-time 3D, so it stays light on a 3.6 GB phone. Check-ins use scheduled notifications, never a running AI. The floating bubble is optional and the app works fully without overlay permission. Checked for speed and battery in Phase 11.
 10. Extra screens go into the More tab, so the bottom bar stays simple.
+
+## Known gaps after Phase 5
+
+- **Fingerprint unlock** was not tried (it needs the owner's finger); PIN unlock is verified.
+- **Widget while app lock is on** (titles hidden) is unit-tested, not tried on the phone.
+- **Widget row count** follows the widget's size; rows that do not fit are counted in "+N more in the app".
+- **File picker taps** can be blocked by another app's floating icon (Android safety rule); keyboard or removing the floating icon works.
 
 ## Known gaps in Phase 6 so far
 

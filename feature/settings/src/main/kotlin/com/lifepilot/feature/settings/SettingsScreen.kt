@@ -1,9 +1,5 @@
 package com.lifepilot.feature.settings
 
-import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.Memory
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,13 +11,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.outlined.EventRepeat
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -43,6 +43,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,7 +56,6 @@ import com.lifepilot.core.designsystem.component.durationLabel
 import com.lifepilot.core.designsystem.component.label
 import com.lifepilot.core.designsystem.component.reminderLabel
 import com.lifepilot.core.designsystem.theme.LpSpacing
-import com.lifepilot.feature.settings.lock.SecuritySettingsRows
 import com.lifepilot.core.designsystem.theme.supportsDynamicColor
 import com.lifepilot.core.designsystem.util.currentLocale
 import com.lifepilot.core.designsystem.util.is24Hour
@@ -63,6 +63,7 @@ import com.lifepilot.domain.model.SchedulingStrategy
 import com.lifepilot.domain.model.ThemeMode
 import com.lifepilot.domain.model.TimeFormat
 import com.lifepilot.domain.model.UserPreferences
+import com.lifepilot.feature.settings.lock.SecuritySettingsRows
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 
@@ -89,6 +90,8 @@ data class MoreTools(
     val onOpenNotes: () -> Unit = {},
     val onOpenAiModels: () -> Unit = {},
     val onOpenAiMemory: () -> Unit = {},
+    /** Adds the Today widget to the Home screen; null when the Home screen app cannot. */
+    val onAddWidget: (() -> Unit)? = null,
 )
 
 private val FIRST_DAY_CHOICES = listOf(DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
@@ -138,6 +141,11 @@ fun SettingsContent(
                 }
                 item {
                     ToolRow(Icons.Outlined.Timer, stringResource(R.string.feature_settings_tool_focus), stringResource(R.string.feature_settings_tool_focus_desc), tools.onOpenFocus, "more_focus")
+                }
+                tools.onAddWidget?.let { addWidget ->
+                    item {
+                        ToolRow(Icons.Outlined.Widgets, stringResource(R.string.feature_settings_tool_widget), stringResource(R.string.feature_settings_tool_widget_desc), addWidget, "more_add_widget")
+                    }
                 }
 
                 item { LpSectionHeader(stringResource(R.string.feature_settings_appearance)) }

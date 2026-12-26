@@ -25,7 +25,7 @@ sealed interface TodayWidgetState {
     data class Row(val taskId: Long, val title: String, val time: LocalTime?, val overdue: Boolean, val priority: Priority)
 
     companion object {
-        /** A 4×2 widget fits about five rows; a list longer than that is better read in the app. */
+        /** At most this many rows; the widget shows as many as fit its size and counts the rest. */
         const val MAX_ROWS = 8
 
         fun from(tasks: List<Task>, lockEnabled: Boolean, now: Instant, zone: ZoneId): TodayWidgetState {

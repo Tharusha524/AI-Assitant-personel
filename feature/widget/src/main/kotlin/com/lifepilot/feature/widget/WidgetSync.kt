@@ -19,10 +19,13 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -41,15 +44,24 @@ class WidgetSync @Inject constructor(
 ) {
     private var started = false
 
+    /** Bumped at midnight and on clock changes: "today" may be a different day. */
+    private val dayChanges = MutableStateFlow(0)
+
+    /**
+     * What the widget shows, kept current. The widget watches this while it is drawn, so a
+     * change made while it is still on screen (a tick, a new task) appears at once.
+     */
+    fun states(): Flow<TodayWidgetState> =
+        combine(tasks.observeTasks(), appLock.settings.map { it.enabled }.distinctUntilChanged(), dayChanges) { all, locked, _ ->
+            TodayWidgetState.from(all, locked, time.now(), time.zone())
+        }.distinctUntilChanged()
+
     fun start() {
         if (started) return
         started = true
+        // Wakes the widget up when it is not being drawn right now.
         scope.launch {
-            combine(tasks.observeTasks(), appLock.settings.map { it.enabled }.distinctUntilChanged()) { all, locked ->
-                TodayWidgetState.from(all, locked, time.now(), time.zone())
-            }
-                .distinctUntilChanged()
-                .collect { if (hasWidgets()) runCatching { TodayWidget().updateAll(context) } }
+            states().collect { if (hasWidgets()) runCatching { TodayWidget().updateAll(context) } }
         }
     }
 
@@ -57,6 +69,7 @@ class WidgetSync @Inject constructor(
         TodayWidgetState.from(tasks.observeTasks().first(), appLock.settings.first().enabled, time.now(), time.zone())
 
     suspend fun refreshNow() {
+        dayChanges.update { it + 1 }
         if (!hasWidgets()) return
         runCatching { TodayWidget().updateAll(context) }
         MidnightRefresh.schedule(context)

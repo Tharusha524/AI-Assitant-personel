@@ -11,6 +11,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -69,6 +70,7 @@ import com.lifepilot.feature.tasks.navigation.TaskEditorRoute
 import com.lifepilot.feature.tasks.navigation.navigateToTaskEditor
 import com.lifepilot.feature.tasks.navigation.taskEditorScreen
 import com.lifepilot.feature.tasks.navigation.tasksScreen
+import com.lifepilot.feature.widget.TodayWidgetPin
 import kotlin.reflect.KClass
 
 /**
@@ -84,6 +86,7 @@ fun LifePilotApp(
     navController: NavHostController = rememberNavController(),
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
+    val context = LocalContext.current
 
     // A tapped reminder opens its task.
     LaunchedEffect(openTaskId) {
@@ -190,6 +193,11 @@ fun LifePilotApp(
                     onOpenNotes = { navController.navigateToNotes() },
                     onOpenAiModels = { navController.navigateToAssistantModels() },
                     onOpenAiMemory = { navController.navigateToAssistantMemory() },
+                    onAddWidget = if (TodayWidgetPin.isSupported(context)) {
+                        { TodayWidgetPin.request(context) }
+                    } else {
+                        null
+                    },
                 ),
             )
             goalScreens(

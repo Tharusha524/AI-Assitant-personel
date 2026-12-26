@@ -196,7 +196,9 @@ class BackupRepositoryTest {
 
     @Test
     fun newerSchemaIsRefused() = runTest {
-        val bytes = backup.export(null).toString(Charsets.UTF_8).replace("\"schemaVersion\":5", "\"schemaVersion\":99")
+        val bytes = backup.export(null).toString(Charsets.UTF_8)
+            .replace(Regex("\"schemaVersion\":\\d+"), "\"schemaVersion\":99")
+        assertTrue(bytes.contains("\"schemaVersion\":99"))
         try {
             backup.open(bytes.toByteArray(), null)
             fail("expected TOO_NEW")

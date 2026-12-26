@@ -4,24 +4,27 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.CheckBox
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
-import androidx.glance.appwidget.lazy.LazyColumn
-import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -46,9 +49,16 @@ import java.time.format.FormatStyle
 /** The "Today" home screen widget: today's and overdue tasks, tick to complete. */
 class TodayWidget : GlanceAppWidget() {
 
+    // Drawn for its real size, so it shows as many rows as fit.
+    override val sizeMode: SizeMode = SizeMode.Exact
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val state = WidgetEntryPoint.get(context).widgetSync().currentState()
+        val sync = WidgetEntryPoint.get(context).widgetSync()
+        val initial = sync.currentState()
         provideContent {
+            // Watched, not read once: Glance keeps drawing the same content for a while after
+            // a tap, and a one-time read would keep showing the old list.
+            val state by remember { sync.states() }.collectAsState(initial)
             GlanceTheme { Content(state) }
         }
     }
@@ -144,8 +154,14 @@ private fun TaskList(state: TodayWidgetState.Tasks) {
         return
     }
     val timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-    LazyColumn {
-        items(state.rows, itemId = { it.taskId }) { row ->
+    // A plain column, not a scrolling list: on Android 11 and older a tick box inside a widget
+    // list can lose which row it belongs to, so a tap did nothing. Rows that do not fit are
+    // counted in the "+N more" line instead.
+    val fit = maxOf(1, ((LocalSize.current.height - HEADER_HEIGHT) / ROW_HEIGHT).toInt())
+    val shown = if (state.rows.size > fit) state.rows.take(maxOf(1, fit - 1)) else state.rows
+    val more = state.rows.size - shown.size + state.moreCount
+    Column {
+        shown.forEach { row ->
             Row(
                 modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -180,14 +196,12 @@ private fun TaskList(state: TodayWidgetState.Tasks) {
                 }
             }
         }
-        if (state.moreCount > 0) {
-            item(itemId = MORE_ROW_ID) {
-                Text(
-                    text = context.getString(R.string.widget_today_more, state.moreCount),
-                    style = TextStyle(color = GlanceTheme.colors.primary, fontSize = 12.sp),
-                    modifier = GlanceModifier.padding(top = 4.dp).clickable(actionStartActivity(openApp(context, screen = null))),
-                )
-            }
+        if (more > 0) {
+            Text(
+                text = context.getString(R.string.widget_today_more, more),
+                style = TextStyle(color = GlanceTheme.colors.primary, fontSize = 12.sp),
+                modifier = GlanceModifier.padding(top = 4.dp).clickable(actionStartActivity(openApp(context, screen = null))),
+            )
         }
     }
 }
@@ -218,5 +232,6 @@ private fun openTask(context: Context, taskId: Long): Intent = launchIntent(cont
     putExtra(ReminderIntents.EXTRA_OPEN_TASK_ID, taskId)
 }
 
-/** Task ids are positive; Long.MIN_VALUE is Glance's "no id", so the extra row uses -1. */
-private const val MORE_ROW_ID = -1L
+/** Space taken by the title line and padding, and by one task row (a row with a time is taller). */
+private val HEADER_HEIGHT = 56.dp
+private val ROW_HEIGHT = 40.dp

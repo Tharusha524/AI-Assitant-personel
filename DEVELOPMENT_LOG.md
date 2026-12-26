@@ -63,3 +63,9 @@
 - 199 JVM tests pass.
 - Then: in-app model import tested; reply language setting now also sets the language of app messages; loop guard for replies that repeat a sentence (Sinhala); "which one?" answers are buttons (tasks, memories, habits) and same-named tasks show their dates; follow-up date words are kept when the model drops them. 204 JVM tests pass.
 - Choice buttons tested on the phone. Test tasks, note, memory and this session's test chats removed from the phone. Phase 6 done.
+
+## 2026-12-26 — Phase 5: finished and tested on the phone
+
+- Widget: "Add widget to Home screen" in More (Android's own add dialog). Fixed: the widget read the task list once per drawing session, so for about a minute after a tap it kept showing old data (a tick seemed to do nothing, a new task did not appear); it now watches the data live. Fixed: on Android 11 a tick box inside the scrolling widget list could lose its row; rows are now a plain column sized to the widget, with "+N more".
+- Backup and restore: encrypted backup saved, wrong password refused, right password shows the summary, restore put back the same data and reminder alarms. Backup and delete-all texts now mention assistant chats and AI memory (they were always included).
+- Fixed an out-of-date backup test (it assumed database version 5). Final run: 204 JVM tests and 79 instrumented tests on the phone, all passed. Phase 5 done.
