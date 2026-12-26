@@ -6,6 +6,9 @@ import com.lifepilot.domain.model.Task
 import com.lifepilot.domain.model.TaskDraft
 import com.lifepilot.domain.model.TaskStatus
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * Every write is one database transaction. Drafts are normalized and validated here as a
@@ -37,6 +40,30 @@ interface TaskRepository {
 
     suspend fun createCategory(name: String, colorArgb: Int?): Long
     suspend fun deleteCategory(id: Long)
+
+    /** Sets when the reminder fires next, instead of its normal time. */
+    suspend fun snooze(id: Long, until: Instant)
+
+    /** Records that the reminder for [at] was shown, so it is not shown again. */
+    suspend fun markReminderShown(id: Long, at: Instant)
+
+    /**
+     * Sets new due dates and times in one transaction (used by "Plan my day").
+     * Returns the previous values, which can be passed back in to undo.
+     */
+    suspend fun applyDueChanges(changes: List<DueChange>): List<DueChange>
 }
 
 data class CompletionResult(val taskId: Long, val nextOccurrenceId: Long?)
+
+data class DueChange(
+    val taskId: Long,
+    val date: LocalDate?,
+    val time: LocalTime?,
+    val reminderMinutesBefore: Int?,
+    /**
+     * Left null for a normal change, which counts as postponing when the date moves later.
+     * The values returned for undo carry the old count so undo restores it exactly.
+     */
+    val postponedCount: Int? = null,
+)

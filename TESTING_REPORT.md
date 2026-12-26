@@ -107,3 +107,62 @@ Command: `.\build.ps1 assembleDebug testDebugUnitTest :domain:test :core:databas
 
 - **All Phase 2 checks on the physical phone** (USB data connection lost; to be re-run).
 - Screen-reader (TalkBack) walk-through. Note: `uiautomator dump` does not list the Tasks "New task" button although it is visible and works; to be checked with TalkBack.
+
+## Phase 3 — 2026-12-26
+
+Tested on the **physical phone** (Samsung SM-A217F, Android 11, One UI) after it was detected over USB again.
+
+### Unit tests (JVM) — 78 passed, 0 failed
+
+| Suite | Tests | Result |
+|---|---|---|
+| `domain` RemindersTest (trigger time, no reminder without date/time/choice or when closed, snooze, time-zone change, daylight-saving gap, planner order, missed reminders, cap of 100, snooze options, "tomorrow" after midnight) | 10 | Passed |
+| `domain` DayPlannerTest (free time outside work hours, work hours on weekends, fixed tasks, gap filling, rounding "now", breaks, unplanned reasons, which tasks may move, three strategies, day crossing midnight, after bedtime, deterministic) | 15 | Passed |
+| `domain` CalendarEntriesTest (range, completed shown, repeats, overdue repeats only after today, cap, sort) | 7 | Passed |
+| `feature:calendar` CalendarRangeTest (week start, six-week month grid, stepping months, lanes for overlapping blocks) | 5 | Passed |
+| Earlier suites (domain 35, datastore 5, dashboard 1) | 41 | Passed |
+
+### Instrumented tests on the phone — 34 passed, 0 failed
+
+| Suite | Tests | Result |
+|---|---|---|
+| `core:database` MigrationTest (1→2, **2→3, 1→3**) and TaskDaoTest | 7 | Passed |
+| `data` DefaultTaskRepositoryTest (Phase 2 tests plus **snooze and shown marks stored, editing keeps or clears a snooze, next occurrence starts fresh, reopening drops a snooze, apply due changes and undo restores everything, deleted tasks skipped**) | 18 | Passed |
+| `feature:onboarding`, `feature:dashboard`, `feature:tasks` UI tests | 9 | Passed |
+
+Command: `.\build.ps1 testDebugUnitTest :domain:test :core:database:connectedDebugAndroidTest :data:connectedDebugAndroidTest :feature:dashboard:connectedDebugAndroidTest :feature:onboarding:connectedDebugAndroidTest :feature:tasks:connectedDebugAndroidTest`
+
+### Manual checks on the phone
+
+| Check | Result |
+|---|---|
+| Upgrade over the Phase 1 install (database v1 → v3); Home loads | Passed |
+| Home "Reminder": new task due at the next full hour with the default reminder; "You will be reminded at 08:50" | Passed |
+| Alarm registered as exact wake-up alarm for the chosen time (`dumpsys alarm`) | Passed |
+| **Reminder fires with the app process killed and the phone dozing, screen off**: posted 3.7 s after 08:20:00 | Passed |
+| Notification shows title, "Due at 08:20" and the buttons 10 min / 1 hour / Tomorrow | Passed |
+| Snooze 10 min: notification removed, new alarm exactly 10 minutes later; fired 2.6 s late with the screen off | Passed |
+| App update (reinstall) while a snooze is pending: alarm set again for the same time | Passed |
+| Tapping the reminder opens that task in the editor | Passed |
+| Marking the task done removes its notification; other alarms stay | Passed |
+| Plan my day: work hours on by default on Saturday, existing timed task kept fixed, three tasks suggested from 08:50, summary times correct | Passed |
+| Apply: tasks get their times and default 10-minute reminders (alarms at 08:40, 09:10, 09:40); the 08:40 one fired 1.6 s late | Passed |
+| Undo after apply: task back to unplanned, its alarm removed | Passed |
+| Calendar month (Monday first, dots, day list), week, day timeline (blocks at the right times, work shading, now line), agenda | Passed (2 layout fixes, below) |
+| Settings > Reminders on Android 11: notifications on, exact-alarm row hidden (not needed), battery "Optimized" with a working link to the system page | Passed |
+
+### Bugs found and fixed during Phase 3 testing
+
+1. Day view: 30-minute blocks were too short for the time line under the title. Short blocks now show "Title · 08:50" on one line.
+2. Week strip showed day numbers without weekday letters. Added.
+3. Battery hint in Settings was four lines long; shortened.
+4. A planner test of my own expected a block touching another to share its width; the code was right (touching is not overlapping) and the test was corrected.
+
+### Not tested yet
+
+- Android 12+ exact-alarm permission page and Android 13+ notification permission dialog (the phone runs Android 11).
+- Rescheduling after a phone restart or a time-zone change on the device.
+- "1 hour" and "Tomorrow" snooze on the device (covered by unit tests).
+- Remaining Phase 2 manual checks on the phone (see DEVELOPMENT_STATUS.md).
+- TalkBack walk-through of the calendar.
+

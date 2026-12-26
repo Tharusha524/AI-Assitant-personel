@@ -94,4 +94,15 @@
     <string name="feature_tasks_completed_snack">Completed “%1$s”</string>
     <string name="feature_tasks_undo">Undo</string>
     <string name="feature_tasks_subtask_done">Subtask %1$s done</string>
+    <!-- Reminders -->
+    <string name="feature_tasks_reminder">Reminder</string>
+    <string name="feature_tasks_reminder_needs_time">Add a time to get a reminder.</string>
+    <string name="feature_tasks_reminder_at_time">At due time</string>
+    <string name="feature_tasks_reminder_day_before">1 day before</string>
+    <string name="feature_tasks_reminder_at">You will be reminded at %1$s.</string>
+    <string name="feature_tasks_reminder_on_at">You will be reminded %1$s at %2$s.</string>
+    <string name="feature_tasks_reminder_notifications_off">Notifications are off for LifePilot, so this reminder cannot be shown.</string>
+    <string name="feature_tasks_reminder_may_be_late">Reminders may arrive a few minutes late until you allow exact alarms.</string>
+    <string name="feature_tasks_allow">Allow</string>
+    <string name="feature_tasks_open_settings">Open settings</string>
 </resources>

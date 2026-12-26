@@ -5,3 +5,8 @@ plugins {
 android {
     namespace = "com.lifepilot.feature.tasks"
 }
+
+dependencies {
+    // Only to check and request the reminder permissions.
+    implementation(project(":core:notifications"))
+}

@@ -13,11 +13,15 @@ import com.lifepilot.domain.model.Tag
 import com.lifepilot.domain.model.Task
 import com.lifepilot.domain.model.TaskDraft
 import com.lifepilot.domain.model.TaskStatus
+import com.lifepilot.domain.model.minuteOfDayToLocalTime
+import com.lifepilot.domain.model.toMinuteOfDay
 import com.lifepilot.domain.repository.CompletionResult
+import com.lifepilot.domain.repository.DueChange
 import com.lifepilot.domain.repository.TaskRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -98,7 +102,7 @@ internal class DefaultTaskRepository @Inject constructor(
         if (task.status == TaskStatus.COMPLETED.name) return null
 
         val now = nowMillis()
-        val completed = task.copy(status = TaskStatus.COMPLETED.name, completedAt = now, updatedAt = now)
+        val completed = task.copy(status = TaskStatus.COMPLETED.name, completedAt = now, updatedAt = now, snoozedUntil = null)
 
         val recurrence = task.toRecurrence()
         val dueDay = task.dueDate
@@ -112,6 +116,8 @@ internal class DefaultTaskRepository @Inject constructor(
                 updatedAt = now,
                 dueDate = nextDate.toEpochDay(),
                 postponedCount = 0,
+                snoozedUntil = null,
+                lastReminderAt = null,
             )
         } else {
             null
@@ -150,6 +156,41 @@ internal class DefaultTaskRepository @Inject constructor(
     }
 
     override suspend fun deleteCategory(id: Long) = categoryDao.deleteById(id)
+
+    override suspend fun snooze(id: Long, until: Instant) = taskDao.setSnoozedUntil(id, until.toEpochMilli())
+
+    override suspend fun markReminderShown(id: Long, at: Instant) = taskDao.setLastReminderAt(id, at.toEpochMilli())
+
+    override suspend fun applyDueChanges(changes: List<DueChange>): List<DueChange> {
+        val now = nowMillis()
+        val previous = mutableListOf<DueChange>()
+        val rows = changes.mapNotNull { change ->
+            val existing = taskDao.getById(change.taskId) ?: return@mapNotNull null
+            previous += DueChange(
+                taskId = existing.id,
+                date = existing.dueDate?.let(LocalDate::ofEpochDay),
+                time = existing.dueMinute?.takeIf { it in 0 until 24 * 60 }?.let(::minuteOfDayToLocalTime),
+                reminderMinutesBefore = existing.reminderMinutes,
+                postponedCount = existing.postponedCount,
+            )
+            val newDay = change.date?.toEpochDay()
+            val oldDay = existing.dueDate
+            val postponed = change.postponedCount
+                ?: if (oldDay != null && newDay != null && newDay > oldDay) existing.postponedCount + 1 else existing.postponedCount
+            existing.copy(
+                dueDate = newDay,
+                dueMinute = if (newDay == null) null else change.time?.toMinuteOfDay(),
+                // A reminder needs a date, and a repeat rule too (same rules as TaskDraft.validate).
+                reminderMinutes = if (newDay == null) null else change.reminderMinutesBefore,
+                recurrenceFrequency = if (newDay == null) null else existing.recurrenceFrequency,
+                postponedCount = postponed,
+                snoozedUntil = null,
+                updatedAt = now,
+            )
+        }
+        taskDao.updateAll(rows)
+        return previous
+    }
 
     private fun TaskDraft.checked(): TaskDraft {
         val clean = normalized()

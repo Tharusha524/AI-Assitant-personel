@@ -39,6 +39,10 @@ data class Task(
     val postponedCount: Int,
     val subtasks: List<Subtask>,
     val tags: List<Tag>,
+    /** Set when the user snoozed the reminder; it then fires at this time instead. */
+    val snoozedUntil: Instant? = null,
+    /** The reminder time that was last shown, so the same reminder is never shown twice. */
+    val lastReminderAt: Instant? = null,
 ) {
     val isOpen: Boolean get() = status.isOpen
 

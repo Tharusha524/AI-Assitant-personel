@@ -29,6 +29,7 @@ include(":core:common")
 include(":core:designsystem")
 include(":core:database")
 include(":core:datastore")
+include(":core:notifications")
 
 include(":domain")
 include(":data")

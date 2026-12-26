@@ -29,7 +29,7 @@ data class EditorDraft(
     val dueEpochDay: Long? = null,
     val dueMinute: Int? = null,
     val estimatedMinutes: Int? = null,
-    /** Kept as-is when editing; reminders get their own controls in Phase 3. */
+    /** Minutes before the due time. Only used once the task has a date and time. */
     val reminderMinutes: Int? = null,
     val repeat: RepeatDraft? = null,
     val subtasks: List<SubtaskItem> = emptyList(),
@@ -40,7 +40,8 @@ data class EditorDraft(
 
     fun withDueDate(date: LocalDate?): EditorDraft =
         if (date == null) {
-            copy(dueEpochDay = null, dueMinute = null, repeat = null, reminderMinutes = null)
+            // The reminder choice is kept, so it comes back if a date is picked again.
+            copy(dueEpochDay = null, dueMinute = null, repeat = null)
         } else {
             copy(dueEpochDay = date.toEpochDay())
         }
@@ -56,7 +57,7 @@ data class EditorDraft(
         dueDate = dueDate,
         dueTime = dueTime,
         estimatedMinutes = estimatedMinutes,
-        reminderMinutesBefore = reminderMinutes,
+        reminderMinutesBefore = reminderMinutes.takeIf { dueDate != null },
         recurrence = repeat?.toRecurrence(dueDate),
         subtasks = subtasks.map { SubtaskDraft(it.title, it.isDone) },
         tags = tags,

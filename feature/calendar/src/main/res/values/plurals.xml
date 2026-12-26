@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="feature_calendar_task_count">
+        <item quantity="one">%d task</item>
+        <item quantity="other">%d tasks</item>
+    </plurals>
+    <plurals name="feature_calendar_plan_apply">
+        <item quantity="one">Add %d task to my day</item>
+        <item quantity="other">Add %d tasks to my day</item>
+    </plurals>
+    <plurals name="feature_calendar_plan_summary_tasks">
+        <item quantity="one">%d task suggested</item>
+        <item quantity="other">%d tasks suggested</item>
+    </plurals>
+    <plurals name="feature_calendar_plan_skipped">
+        <item quantity="one">Bring back %d skipped task</item>
+        <item quantity="other">Bring back %d skipped tasks</item>
+    </plurals>
+    <plurals name="feature_calendar_plan_applied">
+        <item quantity="one">Planned %d task</item>
+        <item quantity="other">Planned %d tasks</item>
+    </plurals>
+</resources>

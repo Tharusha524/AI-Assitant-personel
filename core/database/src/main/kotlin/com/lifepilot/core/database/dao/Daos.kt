@@ -61,8 +61,15 @@ abstract class TaskDao {
     @Query("DELETE FROM tasks WHERE id = :id")
     abstract suspend fun deleteById(id: Long)
 
-    @Query("UPDATE tasks SET status = :status, completed_at = :completedAt, updated_at = :updatedAt WHERE id = :id")
+    /** Also drops any snooze: a snooze belongs to the reminder before the status changed. */
+    @Query("UPDATE tasks SET status = :status, completed_at = :completedAt, updated_at = :updatedAt, snoozed_until = NULL WHERE id = :id")
     abstract suspend fun setStatus(id: Long, status: String, completedAt: Long?, updatedAt: Long)
+
+    @Query("UPDATE tasks SET snoozed_until = :until WHERE id = :id")
+    abstract suspend fun setSnoozedUntil(id: Long, until: Long?)
+
+    @Query("UPDATE tasks SET last_reminder_at = :at WHERE id = :id")
+    abstract suspend fun setLastReminderAt(id: Long, at: Long)
 
     @Insert
     abstract suspend fun insertSubtasks(subtasks: List<SubtaskEntity>)
@@ -128,6 +135,12 @@ abstract class TaskDao {
     open suspend fun undoCompletion(taskId: Long, nextOccurrenceId: Long?, updatedAt: Long) {
         setStatus(taskId, status = "NOT_STARTED", completedAt = null, updatedAt = updatedAt)
         if (nextOccurrenceId != null) deleteWithCleanup(nextOccurrenceId)
+    }
+
+    /** Updates several tasks at once; all or none are saved. */
+    @Transaction
+    open suspend fun updateAll(tasks: List<TaskEntity>) {
+        tasks.forEach { update(it) }
     }
 
     open suspend fun writeChildren(taskId: Long, subtasks: List<SubtaskEntity>, tagNames: List<String>) {

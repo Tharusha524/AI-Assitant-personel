@@ -1,5 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="feature_calendar_title">Calendar</string>
-    <string name="feature_calendar_coming">Day, week, month and agenda views are being built and arrive in a later update.</string>
+    <string name="feature_calendar_mode_day">Day</string>
+    <string name="feature_calendar_mode_week">Week</string>
+    <string name="feature_calendar_mode_month">Month</string>
+    <string name="feature_calendar_mode_agenda">Agenda</string>
+    <string name="feature_calendar_today">Today</string>
+    <string name="feature_calendar_tomorrow">Tomorrow</string>
+    <string name="feature_calendar_previous_day">Previous day</string>
+    <string name="feature_calendar_next_day">Next day</string>
+    <string name="feature_calendar_previous_week">Previous week</string>
+    <string name="feature_calendar_next_week">Next week</string>
+    <string name="feature_calendar_previous_month">Previous month</string>
+    <string name="feature_calendar_next_month">Next month</string>
+    <string name="feature_calendar_add_task">Task</string>
+    <string name="feature_calendar_plan_day">Plan this day</string>
+    <string name="feature_calendar_open_day">Day view</string>
+    <string name="feature_calendar_nothing_on_day">Nothing planned for this day.</string>
+    <string name="feature_calendar_any_time">Any time</string>
+    <string name="feature_calendar_overdue">Overdue</string>
+    <string name="feature_calendar_repeat_occurrence">Repeats</string>
+    <string name="feature_calendar_agenda_empty_title">All clear</string>
+    <string name="feature_calendar_agenda_empty">No tasks in the next 60 days. Tasks with a due date show up here.</string>
+    <string name="feature_calendar_completed">Completed \u201c%1$s\u201d</string>
+    <string name="feature_calendar_undo">Undo</string>
+    <string name="feature_calendar_back">Back</string>
+    <string name="feature_calendar_ok">OK</string>
+    <string name="feature_calendar_cancel">Cancel</string>
+    <string name="feature_calendar_zero_minutes">0 min</string>
+
+    <!-- Plan my day -->
+    <string name="feature_calendar_plan_title">Plan my day</string>
+    <string name="feature_calendar_plan_use_work_hours">Use my work hours</string>
+    <string name="feature_calendar_plan_breaks">Add breaks</string>
+    <string name="feature_calendar_plan_timeline">Suggested plan</string>
+    <string name="feature_calendar_plan_nothing">Nothing to plan. Open tasks without a time that are due within a week, or have no date, show up here.</string>
+    <string name="feature_calendar_plan_no_free_time">No free time left on this day. Try tomorrow, or turn on work hours.</string>
+    <string name="feature_calendar_plan_did_not_fit">Did not fit</string>
+    <string name="feature_calendar_plan_too_long">Longer than any free gap this day.</string>
+    <string name="feature_calendar_plan_no_time_left">More important tasks used the free time.</string>
+    <string name="feature_calendar_plan_break">Break, %1$s</string>
+    <string name="feature_calendar_plan_skip">Skip \u201c%1$s\u201d</string>
+    <string name="feature_calendar_plan_already_set">already has this time</string>
+    <string name="feature_calendar_plan_summary_time">%1$s planned · %2$s free left</string>
+    <string name="feature_calendar_plan_nothing_to_add">Nothing to add</string>
 </resources>

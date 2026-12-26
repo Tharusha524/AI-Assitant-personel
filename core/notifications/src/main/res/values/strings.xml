@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_notifications_channel_reminders">Task reminders</string>
+    <string name="core_notifications_channel_reminders_desc">A notification when a task with a reminder is coming up.</string>
+    <string name="core_notifications_due_at">Due at %1$s</string>
+    <string name="core_notifications_due_on_at">Due %1$s at %2$s</string>
+    <string name="core_notifications_snooze_10">10 min</string>
+    <string name="core_notifications_snooze_hour">1 hour</string>
+    <string name="core_notifications_snooze_tomorrow">Tomorrow</string>
+    <string name="core_notifications_snoozed">Snoozed</string>
+</resources>

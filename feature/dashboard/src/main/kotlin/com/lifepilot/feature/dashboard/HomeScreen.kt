@@ -1,5 +1,9 @@
 package com.lifepilot.feature.dashboard
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material3.AssistChip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,6 +85,8 @@ fun HomeScreen(
     onOpenTask: (Long) -> Unit,
     onAddTask: () -> Unit,
     onSeeAllTasks: () -> Unit,
+    onPlanDay: () -> Unit,
+    onAddReminder: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -109,6 +115,8 @@ fun HomeScreen(
                 onOpenTask = onOpenTask,
                 onAddTask = onAddTask,
                 onSeeAllTasks = onSeeAllTasks,
+                onPlanDay = onPlanDay,
+                onAddReminder = onAddReminder,
                 onToggleDone = viewModel::toggleDone,
                 onQuickAdd = viewModel::quickAdd,
                 onSectionVisible = viewModel::setSectionVisible,
@@ -128,6 +136,8 @@ fun HomeContent(
     onQuickAdd: (String) -> Unit,
     onSectionVisible: (HomeSection, Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onPlanDay: () -> Unit = {},
+    onAddReminder: () -> Unit = {},
 ) {
     val locale = currentLocale()
     val is24 = state.timeFormat.is24Hour()
@@ -170,6 +180,22 @@ fun HomeContent(
             }
 
             item(key = "quick_add") { QuickAdd(onQuickAdd = onQuickAdd, onAddTask = onAddTask) }
+            item(key = "quick_actions") {
+                Row(horizontalArrangement = Arrangement.spacedBy(LpSpacing.s)) {
+                    AssistChip(
+                        onClick = onPlanDay,
+                        leadingIcon = { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp)) },
+                        label = { Text(stringResource(R.string.feature_dashboard_plan_day)) },
+                        modifier = Modifier.testTag("home_plan_day"),
+                    )
+                    AssistChip(
+                        onClick = onAddReminder,
+                        leadingIcon = { Icon(Icons.Outlined.NotificationsNone, null, Modifier.size(18.dp)) },
+                        label = { Text(stringResource(R.string.feature_dashboard_reminder)) },
+                        modifier = Modifier.testTag("home_reminder"),
+                    )
+                }
+            }
 
             if (visible(HomeSection.TODAY)) {
                 item(key = "today_header") {

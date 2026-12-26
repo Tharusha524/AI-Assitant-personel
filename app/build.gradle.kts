@@ -39,6 +39,7 @@ android {
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:notifications"))
     implementation(project(":data"))
     implementation(project(":domain"))
 

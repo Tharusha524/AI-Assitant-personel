@@ -73,6 +73,45 @@ class MigrationTest {
         db.query("PRAGMA foreign_key_check").use { assertEquals(0, it.count) }
     }
 
+    @Test
+    fun migrate2To3KeepsTasksAndAddsEmptyReminderState() {
+        helper.createDatabase(dbName, 2).apply {
+            execSQL(
+                "INSERT INTO tasks (id, title, description, priority, status, created_at, updated_at, " +
+                    "due_date, due_minute, reminder_minutes) VALUES (7, 'Dentist', '', 'HIGH', 'NOT_STARTED', 1, 1, 20000, 540, 10)",
+            )
+            execSQL("INSERT INTO subtasks (task_id, title, is_done, position) VALUES (7, 'Call', 0, 0)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 3, true, MIGRATION_2_3)
+
+        db.query("SELECT title, due_date, due_minute, reminder_minutes, snoozed_until, last_reminder_at FROM tasks").use { c ->
+            assertEquals(1, c.count)
+            c.moveToFirst()
+            assertEquals("Dentist", c.getString(0))
+            assertEquals(20000L, c.getLong(1))
+            assertEquals(540, c.getInt(2))
+            assertEquals(10, c.getInt(3))
+            assertTrue(c.isNull(4))
+            assertTrue(c.isNull(5))
+        }
+        db.query("SELECT COUNT(*) FROM subtasks WHERE task_id = 7").use { it.moveToFirst(); assertEquals(1, it.getInt(0)) }
+    }
+
+    @Test
+    fun migrate1To3InOneGo() {
+        helper.createDatabase(dbName, 1).apply {
+            insert("tasks", SQLiteDatabase.CONFLICT_ABORT, v1Task(1, "Old task", null, hasTime = false))
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 3, true, *ALL_MIGRATIONS)
+        db.query("SELECT title FROM tasks").use { c ->
+            c.moveToFirst()
+            assertEquals("Old task", c.getString(0))
+        }
+    }
+
     private fun v1Task(id: Long, title: String, dueAt: Long?, hasTime: Boolean, categoryId: Long? = null) =
         ContentValues().apply {
             put("id", id)

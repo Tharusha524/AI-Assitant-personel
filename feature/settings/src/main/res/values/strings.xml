@@ -24,4 +24,16 @@
     <string name="feature_settings_version">Version</string>
     <string name="feature_settings_privacy">Privacy</string>
     <string name="feature_settings_privacy_desc">Everything you add stays on this phone. LifePilot has no ads, no tracking and no account, and does not upload your data.</string>
+    <string name="feature_settings_reminders">Reminders</string>
+    <string name="feature_settings_notifications">Notifications</string>
+    <string name="feature_settings_notifications_on">On. Reminders can be shown.</string>
+    <string name="feature_settings_notifications_off">Off. Reminders cannot be shown.</string>
+    <string name="feature_settings_exact_alarms">Alarms and reminders</string>
+    <string name="feature_settings_exact_on">Allowed. Reminders arrive on time.</string>
+    <string name="feature_settings_exact_off">Not allowed. Reminders may be a few minutes late.</string>
+    <string name="feature_settings_battery">Battery</string>
+    <string name="feature_settings_battery_ok">Not restricted.</string>
+    <string name="feature_settings_battery_optimized">Optimized. If reminders arrive late, set LifePilot to “Don’t optimize”.</string>
+    <string name="feature_settings_allow">Allow</string>
+    <string name="feature_settings_open_settings">Open settings</string>
 </resources>

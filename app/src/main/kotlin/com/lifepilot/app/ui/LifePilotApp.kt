@@ -10,6 +10,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.window.core.layout.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination
@@ -22,7 +23,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.lifepilot.app.navigation.TopLevelDestination
 import com.lifepilot.feature.assistant.navigation.assistantScreen
+import com.lifepilot.feature.calendar.navigation.PlanRoute
 import com.lifepilot.feature.calendar.navigation.calendarScreen
+import com.lifepilot.feature.calendar.navigation.navigateToPlan
+import com.lifepilot.feature.calendar.navigation.planScreen
 import com.lifepilot.feature.dashboard.navigation.HomeRoute
 import com.lifepilot.feature.dashboard.navigation.homeScreen
 import com.lifepilot.feature.settings.navigation.settingsScreen
@@ -37,15 +41,28 @@ import kotlin.reflect.KClass
  * wider screens (tablets, landscape), so the layout adapts without extra code.
  */
 @Composable
-fun LifePilotApp(navController: NavHostController = rememberNavController()) {
+fun LifePilotApp(
+    openTaskId: Long? = null,
+    onTaskOpened: () -> Unit = {},
+    navController: NavHostController = rememberNavController(),
+) {
     val backStackEntry by navController.currentBackStackEntryAsState()
+
+    // A tapped reminder opens its task.
+    LaunchedEffect(openTaskId) {
+        if (openTaskId != null) {
+            navController.navigateToTaskEditor(openTaskId)
+            onTaskOpened()
+        }
+    }
     val currentDestination = backStackEntry?.destination
 
     // A phone held sideways has little height: use a side rail instead of a bottom bar.
     val adaptiveInfo = currentWindowAdaptiveInfo()
-    val onFullScreenPage = currentDestination.isInHierarchy(TaskEditorRoute::class)
+    val onFullScreenPage = currentDestination.isInHierarchy(TaskEditorRoute::class) ||
+        currentDestination.isInHierarchy(PlanRoute::class)
     val layoutType = when {
-        // The task editor uses the whole screen.
+        // The task editor and Plan my day use the whole screen.
         onFullScreenPage -> NavigationSuiteType.None
         !adaptiveInfo.windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND) ->
             NavigationSuiteType.NavigationRail
@@ -81,6 +98,8 @@ fun LifePilotApp(navController: NavHostController = rememberNavController()) {
                 onOpenTask = { navController.navigateToTaskEditor(it) },
                 onAddTask = { navController.navigateToTaskEditor(dueToday = true) },
                 onSeeAllTasks = { navController.navigateToTopLevel(TopLevelDestination.TASKS) },
+                onPlanDay = { navController.navigateToPlan() },
+                onAddReminder = { navController.navigateToTaskEditor(withReminder = true) },
             )
             tasksScreen(
                 onOpenTask = { navController.navigateToTaskEditor(it) },
@@ -94,7 +113,15 @@ fun LifePilotApp(navController: NavHostController = rememberNavController()) {
                     navController.navigateToTaskEditor(id)
                 },
             )
-            calendarScreen()
+            calendarScreen(
+                onOpenTask = { navController.navigateToTaskEditor(it) },
+                onAddTask = { date -> navController.navigateToTaskEditor(dueEpochDay = date.toEpochDay()) },
+                onPlanDay = { date -> navController.navigateToPlan(date) },
+            )
+            planScreen(
+                onBack = { navController.popBackStack() },
+                onOpenTask = { navController.navigateToTaskEditor(it) },
+            )
             assistantScreen()
             settingsScreen()
         }

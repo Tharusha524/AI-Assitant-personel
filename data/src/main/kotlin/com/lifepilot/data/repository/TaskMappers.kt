@@ -39,6 +39,8 @@ internal fun TaskWithDetails.toDomain(): Task = Task(
     postponedCount = task.postponedCount,
     subtasks = subtasks.sortedBy { it.position }.map { Subtask(it.id, it.title, it.isDone) },
     tags = tags.sortedBy { it.name.lowercase() }.map { Tag(it.id, it.name) },
+    snoozedUntil = task.snoozedUntil?.let(Instant::ofEpochMilli),
+    lastReminderAt = task.lastReminderAt?.let(Instant::ofEpochMilli),
 )
 
 internal fun CategoryEntity.toDomain() = Category(id = id, name = name, colorArgb = colorArgb)
@@ -64,6 +66,12 @@ internal fun TaskDraft.toEntity(existing: TaskEntity?, nowMillis: Long): TaskEnt
         val oldDue = it.dueDate
         if (oldDue != null && newDueDay != null && newDueDay > oldDue) it.postponedCount + 1 else it.postponedCount
     } ?: 0
+    val newDueMinute = dueTime?.toMinuteOfDay()
+    // A snooze is for the reminder as it was. Moving the task, changing the reminder or
+    // closing the task cancels it.
+    val keepSnooze = existing != null && status.isOpen &&
+        existing.dueDate == newDueDay && existing.dueMinute == newDueMinute &&
+        existing.reminderMinutes == reminderMinutesBefore
     val completedAt = when {
         status != TaskStatus.COMPLETED -> null
         existing?.completedAt != null -> existing.completedAt
@@ -79,7 +87,7 @@ internal fun TaskDraft.toEntity(existing: TaskEntity?, nowMillis: Long): TaskEnt
         createdAt = existing?.createdAt ?: nowMillis,
         updatedAt = nowMillis,
         dueDate = newDueDay,
-        dueMinute = dueTime?.toMinuteOfDay(),
+        dueMinute = newDueMinute,
         estimatedMinutes = estimatedMinutes,
         completedAt = completedAt,
         reminderMinutes = reminderMinutesBefore,
@@ -88,6 +96,8 @@ internal fun TaskDraft.toEntity(existing: TaskEntity?, nowMillis: Long): TaskEnt
         recurrenceDays = recurrence?.daysOfWeek?.fold(0) { bits, day -> bits or (1 shl (day.value - 1)) } ?: 0,
         recurrenceMonthDay = recurrence?.dayOfMonth,
         postponedCount = postponed,
+        snoozedUntil = if (keepSnooze) existing?.snoozedUntil else null,
+        lastReminderAt = existing?.lastReminderAt,
     )
 }
 

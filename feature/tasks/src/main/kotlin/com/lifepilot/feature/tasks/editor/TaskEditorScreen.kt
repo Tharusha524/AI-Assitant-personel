@@ -365,6 +365,10 @@ private fun EditorForm(
             }
         }
 
+        // ---- Reminder ----
+        FieldTitle(stringResource(R.string.feature_tasks_reminder))
+        ReminderSection(draft = draft, today = today, is24Hour = is24Hour, onEdit = onEdit)
+
         // ---- Repeat ----
         FieldTitle(stringResource(R.string.feature_tasks_repeat))
         if (draft.dueDate == null) {

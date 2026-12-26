@@ -72,4 +72,15 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
-val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2)
+/**
+ * v2 -> v3: reminder state on tasks. Both columns are nullable, so adding them keeps every row
+ * as it was; existing tasks simply have no snooze and no reminder shown yet.
+ */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `tasks` ADD COLUMN `snoozed_until` INTEGER")
+        db.execSQL("ALTER TABLE `tasks` ADD COLUMN `last_reminder_at` INTEGER")
+    }
+}
+
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)

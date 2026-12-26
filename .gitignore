@@ -5,6 +5,9 @@ build/
 .kotlin/
 local.properties
 
+# IDE build output (VS Code Java tooling)
+bin/
+
 # Android Studio
 .idea/
 *.iml

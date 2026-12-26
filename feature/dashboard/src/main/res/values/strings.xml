@@ -33,4 +33,6 @@
     <string name="feature_dashboard_work">Work</string>
     <string name="feature_dashboard_sleep">Sleep</string>
     <string name="feature_dashboard_range">%1$s – %2$s</string>
+    <string name="feature_dashboard_plan_day">Plan my day</string>
+    <string name="feature_dashboard_reminder">Reminder</string>
 </resources>

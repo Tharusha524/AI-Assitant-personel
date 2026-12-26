@@ -50,7 +50,7 @@ sealed interface EditorEvent {
 class TaskEditorViewModel @Inject constructor(
     private val savedState: SavedStateHandle,
     private val repository: TaskRepository,
-    preferencesRepository: UserPreferencesRepository,
+    private val preferencesRepository: UserPreferencesRepository,
     private val time: TimeSource,
 ) : ViewModel() {
 
@@ -83,7 +83,7 @@ class TaskEditorViewModel @Inject constructor(
             return
         }
         val original = if (taskId == 0L) {
-            EditorDraft(dueEpochDay = if (route.dueToday) time.today().toEpochDay() else null)
+            newTaskDraft(preferencesRepository.preferences.first().defaultReminderMinutes)
         } else {
             val task = repository.observeTask(taskId).first()
             if (task == null) {
@@ -95,6 +95,30 @@ class TaskEditorViewModel @Inject constructor(
         savedState[KEY_ORIGINAL] = original.encode()
         savedState[KEY_DRAFT] = original.encode()
         _state.update { it.copy(loading = false, draft = original, original = original) }
+    }
+
+    private fun newTaskDraft(defaultReminder: Int?): EditorDraft {
+        val now = time.zonedNow()
+        if (route.withReminder) {
+            // The next full hour; late at night, 9:00 tomorrow.
+            val nextHour = now.toLocalTime().hour + 1
+            val (day, minute) = if (nextHour <= LAST_REMINDER_HOUR) {
+                now.toLocalDate() to nextHour * 60
+            } else {
+                now.toLocalDate().plusDays(1) to MORNING_HOUR * 60
+            }
+            return EditorDraft(
+                dueEpochDay = day.toEpochDay(),
+                dueMinute = minute,
+                reminderMinutes = defaultReminder ?: 0,
+            )
+        }
+        val day = when {
+            route.dueEpochDay != null -> route.dueEpochDay
+            route.dueToday -> now.toLocalDate().toEpochDay()
+            else -> null
+        }
+        return EditorDraft(dueEpochDay = day, reminderMinutes = defaultReminder)
     }
 
     fun edit(transform: (EditorDraft) -> EditorDraft) {
@@ -179,5 +203,7 @@ class TaskEditorViewModel @Inject constructor(
     companion object {
         private const val KEY_DRAFT = "editor_draft"
         private const val KEY_ORIGINAL = "editor_original"
+        private const val LAST_REMINDER_HOUR = 23
+        private const val MORNING_HOUR = 9
     }
 }

@@ -12,8 +12,16 @@ fun NavGraphBuilder.homeScreen(
     onOpenTask: (Long) -> Unit,
     onAddTask: () -> Unit,
     onSeeAllTasks: () -> Unit,
+    onPlanDay: () -> Unit,
+    onAddReminder: () -> Unit,
 ) {
     composable<HomeRoute> {
-        HomeScreen(onOpenTask = onOpenTask, onAddTask = onAddTask, onSeeAllTasks = onSeeAllTasks)
+        HomeScreen(
+            onOpenTask = onOpenTask,
+            onAddTask = onAddTask,
+            onSeeAllTasks = onSeeAllTasks,
+            onPlanDay = onPlanDay,
+            onAddReminder = onAddReminder,
+        )
     }
 }

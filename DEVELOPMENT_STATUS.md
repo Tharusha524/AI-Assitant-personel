@@ -10,8 +10,8 @@ Last updated: 2026-12-26
 |---|---|
 | 0 — Environment audit | Implemented (see ENVIRONMENT_REPORT.md) |
 | 1 — Project foundation | Verified on physical device |
-| 2 — Core productivity | Tested (on emulator; physical phone re-test pending, see below) |
-| 3 — Scheduling and reminders | Not started |
+| 2 — Core productivity | Tested on emulator; partly re-checked on the physical phone (see below) |
+| 3 — Scheduling and reminders | Verified on physical device (Samsung SM-A217F, Android 11) |
 | 4 — Goals and habits | Not started |
 | 5 — Projects and notes | Not started |
 | 6 — AI Brain | Not started |
@@ -27,19 +27,21 @@ Last updated: 2026-12-26
 | Navigation + theme (light/dark/system, 5 accents, wallpaper colours on Android 12+, landscape rail) | 1 | Verified on physical device |
 | Room database foundation (tasks, categories, foreign keys, exported schema) | 1 | Verified on physical device |
 | Home dashboard (greeting, date, daily progress ring, quick add, Today list, next 7 days, day rhythm, customizable sections) | 2 | Tested |
-| Home quick actions for reminder, goal, habit, Ask AI, Plan my day | 3–6 | Not started (each arrives with its feature) |
+| Home quick actions: Plan my day, Reminder | 3 | Verified on physical device |
+| Home quick actions: goal, habit, Ask AI | 4–6 | Not started (each arrives with its feature) |
 | Tasks: create, edit, delete, duplicate, complete, reopen, undo | 2 | Tested |
 | Task fields: priority, status, due date/time, estimate, category, tags, subtasks | 2 | Tested |
 | Recurring tasks (daily, weekly, monthly, yearly, custom interval and days) | 2 | Tested |
 | Task search, filters (priority, category, tag), sort, views (open/today/upcoming/completed) | 2 | Tested |
 | Categories (create, colour, delete keeps tasks) | 2 | Tested |
 | Database v2 with migration from v1 | 2 | Tested |
-| Task reminder time (stored in the task; alarms come in Phase 3) | 3 | Not started |
+| Database v3 (snooze, last reminder) with migration from v2 and v1 | 3 | Verified on physical device (migration tests on the phone; phone app upgraded from v1) |
+| Task reminder in the editor (none, at due time, 5 min – 1 day before; default from settings) | 3 | Verified on physical device |
 | Pagination of long task history | 8 | Not started |
-| Scheduling engine | 3 | Not started |
-| Calendar (day/week/month/agenda) | 3 | Not started |
-| Reminders and notifications | 3 | Not started |
-| **Snooze reminders from notification** (added) | 3 | Not started |
+| Scheduling engine: Plan my day (strategy, work hours, breaks, skip, apply, undo) | 3 | Verified on physical device |
+| Calendar (day timeline, week, month, agenda; future repeats shown) | 3 | Verified on physical device |
+| Reminders and notifications (exact alarms, tap opens task, rescheduled after reboot/update/clock/zone change) | 3 | Verified on physical device (Android 11; see gaps) |
+| **Snooze reminders from notification** (added) | 3 | Verified on physical device |
 | Goals and milestones | 4 | Not started |
 | Habit tracking | 4 | Not started |
 | **Focus timer (Pomodoro)** (added) | 4 | Not started |
@@ -49,7 +51,7 @@ Last updated: 2026-12-26
 | AI Brain (llama.cpp, tools, memory) | 6 | Not started |
 | Personalization | 6 | Not started |
 | Analytics | 7 | Not started |
-| Settings (appearance, date/time, day rhythm, planning, about done; notifications, AI, data, licences not yet) | 1–9 | In progress |
+| Settings (appearance, date/time, day rhythm, planning, reminders status, about done; AI, data, licences not yet) | 1–9 | In progress |
 | Backup / restore / export / delete all data | 5 | Not started |
 | **App lock (PIN / fingerprint)** (added) | 5 | Not started |
 | Localization (all text in string resources; Sinhala/Tamil files not yet) | 1–9 | In progress |
@@ -61,11 +63,14 @@ Last updated: 2026-12-26
 3. **Home screen widgets:** "Today" widget listing tasks, with tap to complete. Built with Jetpack Glance (Apache 2.0). Updates on data change, no polling.
 4. **App lock:** optional PIN or fingerprint via AndroidX Biometric (Apache 2.0). Locks on app open and after a configurable time in background.
 
-## Known gaps after Phase 2
+## Known gaps after Phase 3
 
-- **Phase 2 is tested on the emulator only.** The test phone stopped being detected over USB on 2026-12-26 (charges but no data; likely a charge-only cable or power-only Type-C port). Phase 2 features move to "Verified on physical device" only after re-running the tests on the phone.
+- **Phase 2 on the phone:** re-checked on the phone so far: quick add, creating and editing a task with a time, marking done from the editor, Home progress, and all instrumented UI tests (Home, onboarding, editor). Not yet repeated on the phone: search, filters, sort, repeating-task completion, categories, tags, subtasks, delete, duplicate, rotation and process death. These stay "Tested" until then.
+- **Android 12+ and 13+ permission flows** (exact-alarm permission page, notification permission dialog) are written and compile, but the phone runs Android 11, which needs neither. To be tried on the Android 15 emulator or a newer phone.
+- **Reboot and time-zone change** rescheduling is implemented (receiver tested by code review only). The phone was not rebooted and its time zone not changed during testing. App-update rescheduling was tested on the phone.
+- **Samsung "sleeping apps"**: reminders arrived on time with the default battery setting during a short test; a multi-day test is planned for Phase 8.
+- The notification has the three snooze buttons from the scope (Android shows at most three actions); to complete the task, tap the notification and mark it done.
 - The task list loads all tasks at once. Fine for hundreds of tasks; paging comes in Phase 8.
-- Reminder times are stored but nothing fires yet (Phase 3).
 - Language choice in onboarding shows English only; Sinhala and Tamil are not translated yet.
-- Calendar and Assistant tabs show an honest "being built" message.
+- The Assistant tab shows an honest "being built" message.
 - Startup times so far are from debug builds only (see PERFORMANCE_REPORT.md).

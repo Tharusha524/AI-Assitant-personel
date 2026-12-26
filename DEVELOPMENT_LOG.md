@@ -26,3 +26,13 @@
 - UI: Tasks list (search, view chips, filter sheet, sort, undo), full-screen task editor (draft saved through rotation and process death, discard and delete confirmations), real Home dashboard (progress ring, quick add, today, next 7 days, customizable sections).
 - The phone stopped being detected over USB (charges, no data). Created emulator `lifepilot_test` on E: and continued there at the user's request.
 - Testing found 7 bugs (see TESTING_REPORT.md), all fixed. Final run: 67 tests passed.
+
+## 2026-12-26 — Phase 3: Scheduling and reminders
+
+- Domain: `reminderTrigger` and `ReminderPlanner` (soonest 100 alarms, missed reminders from the last 12 hours), `SnoozeOption` (10 min, 1 hour, next wake-up at least 4 hours away), `DayPlanner` (free time from the day rhythm, three strategies, breaks after 90 minutes of planned work), `calendarEntries` (future repeats for display). 32 new unit tests.
+- Database v3: `snoozed_until` and `last_reminder_at` on tasks, `MIGRATION_2_3`, migration tests for 2→3 and 1→3. Repository: snooze, mark reminder shown, `applyDueChanges` (one transaction, returns old values for Undo).
+- New module `:core:notifications`: alarms, notification channel and snooze buttons, `ReminderSync`, receivers for alarm, snooze, reboot, app update, clock and zone change, exact-alarm permission change. Tapping a reminder opens the task.
+- UI: Calendar tab (day timeline with sleep and work shading, week, month, agenda), Plan my day screen, reminder choices in the editor with an in-place permission banner, Home quick actions (Plan my day, Reminder), Settings > Reminders status rows.
+- The phone was detected again over USB; Phase 3 was tested on it (Samsung SM-A217F, Android 11). Found and fixed on the phone: 30-minute calendar blocks hid their time; the week strip had no weekday letters; battery hint was too long.
+- Final run: 78 JVM tests and 34 instrumented tests on the phone, all passed.
+

@@ -175,6 +175,9 @@ fun SettingsContent(
                     )
                 }
 
+                item { LpSectionHeader(stringResource(R.string.feature_settings_reminders)) }
+                item { ReminderSettingsRows() }
+
                 item { LpSectionHeader(stringResource(R.string.feature_settings_about)) }
                 item {
                     ListItem(

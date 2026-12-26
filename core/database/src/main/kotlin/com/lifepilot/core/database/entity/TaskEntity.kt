@@ -44,4 +44,8 @@ data class TaskEntity(
     @ColumnInfo(name = "recurrence_days", defaultValue = "0") val recurrenceDays: Int = 0,
     @ColumnInfo(name = "recurrence_month_day") val recurrenceMonthDay: Int? = null,
     @ColumnInfo(name = "postponed_count", defaultValue = "0") val postponedCount: Int = 0,
+    /** Epoch ms the snoozed reminder fires at, instead of its normal time. */
+    @ColumnInfo(name = "snoozed_until") val snoozedUntil: Long? = null,
+    /** Epoch ms of the reminder that was last shown, so it is never shown twice. */
+    @ColumnInfo(name = "last_reminder_at") val lastReminderAt: Long? = null,
 )

@@ -13,6 +13,7 @@ import com.lifepilot.domain.model.SubtaskDraft
 import com.lifepilot.domain.model.TaskDraft
 import com.lifepilot.domain.model.TaskDraftError
 import com.lifepilot.domain.model.TaskStatus
+import com.lifepilot.domain.repository.DueChange
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -223,5 +224,92 @@ class DefaultTaskRepositoryTest {
         assertEquals("Morning run", next.title)
         assertEquals(today.plusDays(1), next.dueDate)
         assertEquals(TaskStatus.NOT_STARTED, next.status)
+    }
+
+    @Test
+    fun snoozeAndShownReminderAreStored() = runTest {
+        val id = repo.create(TaskDraft("Call", dueDate = today, dueTime = LocalTime.of(15, 0), reminderMinutesBefore = 10))
+        val until = time.now().plusSeconds(600)
+        repo.snooze(id, until)
+        repo.markReminderShown(id, time.now())
+        val task = repo.observeTask(id).first()!!
+        assertEquals(until, task.snoozedUntil)
+        assertEquals(time.now(), task.lastReminderAt)
+    }
+
+    @Test
+    fun editingKeepsASnoozeUnlessTheReminderTimeChanges() = runTest {
+        val id = repo.create(TaskDraft("Call", dueDate = today, dueTime = LocalTime.of(15, 0), reminderMinutesBefore = 10))
+        val until = time.now().plusSeconds(600)
+        repo.snooze(id, until)
+
+        val task = repo.observeTask(id).first()!!
+        repo.update(id, task.toDraft().copy(title = "Call mum"))
+        assertEquals(until, repo.observeTask(id).first()!!.snoozedUntil)
+
+        repo.update(id, task.toDraft().copy(dueTime = LocalTime.of(16, 0)))
+        val moved = repo.observeTask(id).first()!!
+        assertNull(moved.snoozedUntil)
+    }
+
+    @Test
+    fun nextOccurrenceStartsWithFreshReminderState() = runTest {
+        val id = repo.create(
+            TaskDraft("Pills", dueDate = today, dueTime = LocalTime.of(9, 0), reminderMinutesBefore = 0, recurrence = Recurrence(RecurrenceFrequency.DAILY)),
+        )
+        repo.markReminderShown(id, time.now())
+        repo.snooze(id, time.now().plusSeconds(600))
+        val nextId = repo.complete(id)!!.nextOccurrenceId!!
+        val next = repo.observeTask(nextId).first()!!
+        assertNull(next.snoozedUntil)
+        assertNull(next.lastReminderAt)
+        assertEquals(0, next.reminderMinutesBefore)
+        assertNull(repo.observeTask(id).first()!!.snoozedUntil)
+    }
+
+    @Test
+    fun reopeningDropsASnooze() = runTest {
+        val id = repo.create(TaskDraft("Call", dueDate = today, dueTime = LocalTime.of(15, 0), reminderMinutesBefore = 10))
+        repo.snooze(id, time.now().plusSeconds(600))
+        repo.setStatus(id, TaskStatus.IN_PROGRESS)
+        assertNull(repo.observeTask(id).first()!!.snoozedUntil)
+    }
+
+    @Test
+    fun applyDueChangesSetsTimesAndUndoRestoresEverything() = runTest {
+        val overdue = repo.create(TaskDraft("Overdue", dueDate = today.minusDays(2)))
+        val undated = repo.create(TaskDraft("Undated", reminderMinutesBefore = null))
+        repo.snooze(overdue, time.now().plusSeconds(60))
+
+        val previous = repo.applyDueChanges(
+            listOf(
+                DueChange(overdue, today, LocalTime.of(17, 0), reminderMinutesBefore = 10),
+                DueChange(undated, today, LocalTime.of(18, 0), reminderMinutesBefore = 10),
+            ),
+        )
+        val planned = repo.observeTask(overdue).first()!!
+        assertEquals(today, planned.dueDate)
+        assertEquals(LocalTime.of(17, 0), planned.dueTime)
+        assertEquals(10, planned.reminderMinutesBefore)
+        assertEquals("Moving an overdue task later counts as postponing", 1, planned.postponedCount)
+        assertNull(planned.snoozedUntil)
+        assertEquals(LocalTime.of(18, 0), repo.observeTask(undated).first()!!.dueTime)
+
+        repo.applyDueChanges(previous)
+        val restored = repo.observeTask(overdue).first()!!
+        assertEquals(today.minusDays(2), restored.dueDate)
+        assertNull(restored.dueTime)
+        assertNull(restored.reminderMinutesBefore)
+        assertEquals(0, restored.postponedCount)
+        val undatedAgain = repo.observeTask(undated).first()!!
+        assertNull(undatedAgain.dueDate)
+        assertNull(undatedAgain.dueTime)
+    }
+
+    @Test
+    fun applyDueChangesSkipsDeletedTasks() = runTest {
+        val gone = repo.create(TaskDraft("Gone"))
+        repo.delete(gone)
+        assertTrue(repo.applyDueChanges(listOf(DueChange(gone, today, null, null))).isEmpty())
     }
 }
