@@ -1,6 +1,6 @@
 # LifePilot — Battery Report
 
-No battery measurements yet. Battery use will be measured on the physical phone in Phase 8 (Android Studio profiler and `dumpsys batterystats`), once the AI assistant exists.
+No battery measurements yet. Battery use will be measured on the physical phone in Phase 11 (Optimization) (Android Studio profiler and `dumpsys batterystats`), once the AI assistant exists.
 
 ## Design rules
 
@@ -13,5 +13,5 @@ No battery measurements yet. Battery use will be measured on the physical phone 
 ## Observations on the Samsung SM-A217F (Android 11), 2026-12-26
 
 - With LifePilot under the default "Optimized" battery setting, the process killed and the phone dozing with the screen off, reminders were posted 1.6–3.7 seconds after their set time (four reminders checked).
-- Samsung can still put rarely used apps into "sleeping apps", which may block alarms. Settings > Reminders shows the battery state and links to the system page where the user can turn optimization off. A longer test (overnight, app unused for days) is planned for Phase 8.
+- Samsung can still put rarely used apps into "sleeping apps", which may block alarms. Settings > Reminders shows the battery state and links to the system page where the user can turn optimization off. A longer test (overnight, app unused for days) is planned for Phase 11.
 - Phase 4: a habit reminder was delivered at its set time to the nearest few milliseconds, and a focus break's end alarm 4 ms after its planned end, both with the app process killed.

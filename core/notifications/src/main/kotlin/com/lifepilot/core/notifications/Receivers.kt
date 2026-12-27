@@ -19,6 +19,7 @@ internal interface ReminderEntryPoint {
     fun reminderSync(): ReminderSync
     fun habitReminderSync(): HabitReminderSync
     fun lifestyleReminderSync(): LifestyleReminderSync
+    fun weeklyReportSync(): WeeklyReportSync
     fun focusTimer(): FocusTimerController
 
     @ApplicationScope
@@ -72,6 +73,7 @@ class RescheduleReceiver : BroadcastReceiver() {
             runCatching { it.reminderSync().syncNow(force = true) }
             runCatching { it.habitReminderSync().syncNow(force = true) }
             runCatching { it.lifestyleReminderSync().syncNow(force = true) }
+            runCatching { it.weeklyReportSync().syncNow(force = true) }
             runCatching { it.focusTimer().restore() }
         }
     }
@@ -123,6 +125,14 @@ class LifestyleReminderReceiver : BroadcastReceiver() {
             }
             LifestyleReminderSync.ACTION_DRINK -> runAsync(context) { it.lifestyleReminderSync().drinkGlass() }
         }
+    }
+}
+
+/** The weekly report alarm. */
+class WeeklyReportReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != WeeklyReportSync.ACTION_FIRE) return
+        runAsync(context) { it.weeklyReportSync().onAlarm() }
     }
 }
 

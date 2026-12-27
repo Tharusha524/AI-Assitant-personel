@@ -27,6 +27,8 @@ import com.lifepilot.domain.ai.MemoryRepository
 import com.lifepilot.data.repository.DefaultLifestyleRepository
 import com.lifepilot.data.repository.DefaultMoneyRepository
 import com.lifepilot.domain.lifestyle.LifestyleRepository
+import com.lifepilot.domain.analytics.AnalyticsReporter
+import com.lifepilot.domain.analytics.ReportReader
 import com.lifepilot.domain.finance.MoneyRepository
 import dagger.Binds
 import dagger.Module
@@ -45,6 +47,9 @@ internal abstract class RepositoryModule {
 
     @Binds
     abstract fun bindTaskRepository(impl: DefaultTaskRepository): TaskRepository
+
+    @Binds
+    abstract fun bindReportReader(impl: AnalyticsReporter): ReportReader
 
     @Binds
     abstract fun bindGoalRepository(impl: DefaultGoalRepository): GoalRepository

@@ -6,6 +6,7 @@ import com.lifepilot.core.notifications.FocusTimerController
 import com.lifepilot.core.notifications.HabitReminderSync
 import com.lifepilot.core.notifications.LifestyleReminderSync
 import com.lifepilot.core.notifications.ReminderSync
+import com.lifepilot.core.notifications.WeeklyReportSync
 import com.lifepilot.feature.widget.WidgetSync
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,8 @@ class LifePilotApplication : Application() {
 
     @Inject lateinit var lifestyleReminderSync: LifestyleReminderSync
 
+    @Inject lateinit var weeklyReportSync: WeeklyReportSync
+
     @Inject lateinit var focusTimer: FocusTimerController
 
     @Inject lateinit var widgetSync: WidgetSync
@@ -35,6 +38,7 @@ class LifePilotApplication : Application() {
         reminderSync.start()
         habitReminderSync.start()
         lifestyleReminderSync.start()
+        weeklyReportSync.start()
         widgetSync.start()
         focusTimer.createChannels()
         // A focus session may have ended, or its notification been lost, while the app was closed.

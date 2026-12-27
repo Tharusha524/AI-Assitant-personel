@@ -31,6 +31,7 @@ internal object PreferenceKeys {
     val DEFAULT_REMINDER_MINUTES = intPreferencesKey("default_reminder_minutes")
     val SCHEDULING_STRATEGY = stringPreferencesKey("scheduling_strategy")
     val BREAKS_ENABLED = booleanPreferencesKey("breaks_enabled")
+    val WEEKLY_REPORT = booleanPreferencesKey("weekly_report")
     val HIDDEN_HOME_SECTIONS = stringSetPreferencesKey("hidden_home_sections")
     val FOCUS_MINUTES = intPreferencesKey("focus_minutes")
     val BREAK_MINUTES = intPreferencesKey("break_minutes")
@@ -42,7 +43,7 @@ internal object PreferenceKeys {
     val BEDTIME_REMINDER_MINUTES = intPreferencesKey("bedtime_reminder_minutes")
 
     // Every key by type, for backup and restore. A new key must be added to one of these.
-    val BOOLEANS = listOf(ONBOARDING_COMPLETED, DYNAMIC_COLOR, BREAKS_ENABLED)
+    val BOOLEANS = listOf(ONBOARDING_COMPLETED, DYNAMIC_COLOR, BREAKS_ENABLED, WEEKLY_REPORT)
     val INTS = listOf(
         WAKE_MINUTE, SLEEP_MINUTE, WORK_START_MINUTE, WORK_END_MINUTE, DEFAULT_REMINDER_MINUTES, FOCUS_MINUTES, BREAK_MINUTES,
         WATER_GOAL_ML, GLASS_ML, WATER_REMINDER_HOURS, EXERCISE_WEEKLY_MINUTES, BEDTIME_REMINDER_MINUTES,
@@ -81,6 +82,7 @@ internal fun Preferences.toUserPreferences(): UserPreferences {
         },
         schedulingStrategy = enumOrDefault(this[k.SCHEDULING_STRATEGY], d.schedulingStrategy),
         breaksEnabled = this[k.BREAKS_ENABLED] ?: d.breaksEnabled,
+        weeklyReport = this[k.WEEKLY_REPORT] ?: d.weeklyReport,
         hiddenHomeSections = this[k.HIDDEN_HOME_SECTIONS]
             ?.mapNotNull { stored -> HomeSection.entries.firstOrNull { it.name == stored } }
             ?.toSet()
@@ -113,6 +115,7 @@ internal fun MutablePreferences.writeUserPreferences(p: UserPreferences) {
     this[k.DEFAULT_REMINDER_MINUTES] = p.defaultReminderMinutes ?: NO_REMINDER
     this[k.SCHEDULING_STRATEGY] = p.schedulingStrategy.name
     this[k.BREAKS_ENABLED] = p.breaksEnabled
+    this[k.WEEKLY_REPORT] = p.weeklyReport
     this[k.HIDDEN_HOME_SECTIONS] = p.hiddenHomeSections.map { it.name }.toSet()
     this[k.FOCUS_MINUTES] = p.focusMinutes
     this[k.BREAK_MINUTES] = p.breakMinutes

@@ -2,7 +2,7 @@
 
 Statuses: Not started · In progress · Implemented · Tested · Verified on physical device
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 ## Phases
 
@@ -16,7 +16,7 @@ Last updated: 2026-12-26
 | 5 — Projects, notes, widgets, app lock, backup | Verified on physical device (Samsung SM-A217F); fingerprint not tried |
 | 6 — AI Brain (English first, tool calls, memory, model manager, Sinhala text) | Verified on physical device (Samsung SM-A217F); Sinhala/Singlish free answers weak |
 | 7 — Finance and lifestyle | Done (verified on physical device) |
-| 8 — Analytics | Not started |
+| 8 — Analytics | Done (verified on physical device) |
 | 9 — Documents, knowledge search, study and developer helpers | Not started |
 | 10 — Voice (English first; Sinhala experimental) | Not started |
 | 10.5 — RoboFace companion (animated face, speaks reminders) | Not started |
@@ -65,7 +65,9 @@ Last updated: 2026-12-26
 | Personalization (reply language, memory, context size, unload time, battery saver) | 6 | Tested on physical device (reply language, memory) |
 | **Finance manager** (added): income, expenses, categories, budgets, savings, monthly report, charts, unusual spending | 7 | Verified on physical device |
 | **Lifestyle tracker** (added): water, exercise, sleep schedule, medication reminders (not medical advice) | 7 | Verified on physical device |
-| Analytics (tasks, habits, focus, spending, weekly report) | 8 | Not started |
+| Analytics / Insights (week and month: tasks, habits, focus, spending, health; compared with the same days before) | 8 | Verified on physical device |
+| **Weekly summary notification** (last evening of the week, 19:00; can be turned off; lock screen shows no numbers) | 8 | Verified on physical device (notification test on the phone; alarm set for 19:00 Sunday) |
+| **"How was my week?"** in the assistant (English, Singlish, Sinhala; no model needed) | 8 | Verified on physical device (English); Singlish/Sinhala unit-tested |
 | **Documents** (added): import PDF, TXT (DOCX if practical), summarize, ask questions, study notes | 9 | Not started |
 | **Knowledge search** (added): local embeddings and vector search over notes, memory and documents | 9 | Not started |
 | **Study helper** (added): explain topics, quizzes, multiple choice, flashcards, revision plans | 9 | Not started |
@@ -92,6 +94,12 @@ Last updated: 2026-12-26
 8. **Voice** (Phase 10). English first. Sinhala speech recognition and Singlish are experimental: offline Sinhala recognition is weak, and Sinhala spoken replies need an offline Sinhala voice on the phone. Each is tested separately on the device and reported as found.
 9. **RoboFace** (Phase 10.5, added 2026-12-26). Comes after Voice because it speaks and listens through it. It adds no AI, voice or reminder code of its own: the assistant publishes one shared state (idle, listening, thinking, speaking, success, error) and RoboFace only draws it; voice comes from the Phase 10 module; reminders open its screen through the existing notification path. The face is layered 2D with lighting (drawn in Compose), not real-time 3D, so it stays light on a 3.6 GB phone. Check-ins use scheduled notifications, never a running AI. The floating bubble is optional and the app works fully without overlay permission. Checked for speed and battery in Phase 11.
 10. Extra screens go into the More tab, so the bottom bar stays simple.
+
+## Known gaps after Phase 8
+
+- The weekly summary alarm was checked on the phone (set for Sunday 19:00) and the notification was shown by a device test; the real alarm firing at 19:00 has not been watched yet. If the phone is off at that time, that week's summary is skipped.
+- Insights reads all tasks and focus sessions each time; fine for now, to be checked with large data in Phase 11.
+- No Insights card on the Home screen yet.
 
 ## Known gaps after Phase 7
 

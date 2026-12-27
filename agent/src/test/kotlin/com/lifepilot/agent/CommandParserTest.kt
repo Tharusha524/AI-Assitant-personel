@@ -69,4 +69,16 @@ class CommandParserTest {
         // A plan, not a "done": goes to the model.
         assertNull(CommandParser.parse("finish the report by friday"))
     }
+
+    @Test
+    fun weekSummaryInThreeLanguages() {
+        assertEquals(AgentAction.WeekSummary(lastWeek = false), CommandParser.parse("How was my week?"))
+        assertEquals(AgentAction.WeekSummary(lastWeek = false), CommandParser.parse("show my weekly report"))
+        assertEquals(AgentAction.WeekSummary(lastWeek = true), CommandParser.parse("how was last week"))
+        assertEquals(AgentAction.WeekSummary(lastWeek = true), CommandParser.parse("giya sathiya kohomada"))
+        assertEquals(AgentAction.WeekSummary(lastWeek = false), CommandParser.parse("mage sathiya kohomada"))
+        assertEquals(AgentAction.WeekSummary(lastWeek = true), CommandParser.parse("පසුගිය සතිය කොහොමද?"))
+        // Still a task list, not a summary.
+        assertEquals(AgentAction.ListTasks(TaskRange.WEEK), CommandParser.parse("what's on my agenda this week"))
+    }
 }

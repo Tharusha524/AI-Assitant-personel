@@ -35,6 +35,8 @@ internal interface Phrases {
     fun failed(): String
     fun noModel(): String
     fun overdue(): String
+    fun weekSummary(lastWeek: Boolean, tasks: Int, tasksBefore: Int, focusMinutes: Long, habitsPercent: Int?): String
+    fun quietWeek(lastWeek: Boolean): String
 
     fun day(date: LocalDate, today: LocalDate): String
     fun time(time: LocalTime): String
@@ -95,6 +97,16 @@ private object EnglishPhrases : Phrases {
         "I can do simple commands like \"remind me to call Amma tomorrow at 6 pm\" or \"what are my tasks today\". " +
             "For questions and conversation, add an AI model in More > AI models."
     override fun overdue() = "overdue"
+    override fun weekSummary(lastWeek: Boolean, tasks: Int, tasksBefore: Int, focusMinutes: Long, habitsPercent: Int?) = buildString {
+        append(if (lastWeek) "Last week" else "This week so far").append(": ")
+        append("$tasks ${plural(tasks)} done")
+        if (tasksBefore > 0) append(" ($tasksBefore the week before)")
+        if (focusMinutes > 0) append(", ${hoursMinutes(focusMinutes, "h", "min")} of focus")
+        if (habitsPercent != null) append(", habits $habitsPercent% done")
+        append(". See More > Insights for the details.")
+    }
+    override fun quietWeek(lastWeek: Boolean) =
+        if (lastWeek) "Nothing was recorded last week." else "Nothing is recorded this week yet."
 
     override fun day(date: LocalDate, today: LocalDate) = when (date) {
         today -> "today"
@@ -151,6 +163,16 @@ private object SinhalaPhrases : Phrases {
         "\"හෙට උදේ 8ට මට මතක් කරන්න\" හෝ \"අද මගේ වැඩ මොනවාද\" වැනි සරල විධාන මට කළ හැකියි. " +
             "ප්‍රශ්න සහ කතාබහ සඳහා More > AI models හි AI model එකක් එකතු කරන්න."
     override fun overdue() = "කල් ඉකුත්"
+    override fun weekSummary(lastWeek: Boolean, tasks: Int, tasksBefore: Int, focusMinutes: Long, habitsPercent: Int?) = buildString {
+        append(if (lastWeek) "පසුගිය සතියේ" else "මේ සතියේ මෙතෙක්").append(": ")
+        append("කාර්ය $tasks ක් අවසන්")
+        if (tasksBefore > 0) append(" (ඊට පෙර සතියේ $tasksBefore)")
+        if (focusMinutes > 0) append(", focus ${hoursMinutes(focusMinutes, "පැය", "විනාඩි")}")
+        if (habitsPercent != null) append(", පුරුදු $habitsPercent%")
+        append(". වැඩි විස්තර More > Insights හි.")
+    }
+    override fun quietWeek(lastWeek: Boolean) =
+        if (lastWeek) "පසුගිය සතියේ කිසිවක් සටහන් වී නැහැ." else "මේ සතියේ තවම කිසිවක් සටහන් වී නැහැ."
 
     override fun day(date: LocalDate, today: LocalDate) = when (date) {
         today -> "අද"
@@ -211,6 +233,16 @@ private object SinglishPhrases : Phrases {
         "\"heta ude 8ta mata mathak karanna\" wage simple commands mata karanna puluwan. " +
             "Prashna walata More > AI models eken AI model ekak add karanna."
     override fun overdue() = "parakku"
+    override fun weekSummary(lastWeek: Boolean, tasks: Int, tasksBefore: Int, focusMinutes: Long, habitsPercent: Int?) = buildString {
+        append(if (lastWeek) "Giya sathiye" else "Me sathiye mechchara").append(": ")
+        append("tasks $tasks k iwarai")
+        if (tasksBefore > 0) append(" (kalin sathiye $tasksBefore)")
+        if (focusMinutes > 0) append(", focus ${hoursMinutes(focusMinutes, "h", "min")}")
+        if (habitsPercent != null) append(", habits $habitsPercent%")
+        append(". Wadi wisthara More > Insights wala.")
+    }
+    override fun quietWeek(lastWeek: Boolean) =
+        if (lastWeek) "Giya sathiye mukuth record wela naha." else "Me sathiye thama mukuth record wela naha."
 
     override fun day(date: LocalDate, today: LocalDate) = when (date) {
         today -> "ada"
@@ -220,4 +252,15 @@ private object SinglishPhrases : Phrases {
     override fun time(time: LocalTime): String = time.format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH))
     override fun at(date: LocalDate, time: LocalTime?, today: LocalDate) =
         day(date, today) + (time?.let { " " + time(it) } ?: "")
+}
+
+/** "3 h 20 min", "45 min", "2 h" with the given unit words. */
+private fun hoursMinutes(minutes: Long, hours: String, mins: String): String {
+    val h = minutes / 60
+    val m = minutes % 60
+    return when {
+        h == 0L -> "$m $mins"
+        m == 0L -> "$h $hours"
+        else -> "$h $hours $m $mins"
+    }
 }

@@ -36,6 +36,8 @@ data class UserPreferences(
     /** ISO 4217 code for money amounts; null until the user picks one. */
     val currencyCode: String? = null,
     val lifestyle: LifestyleSettings = LifestyleSettings(),
+    /** A short summary of the week as a notification on its last evening. */
+    val weeklyReport: Boolean = true,
 ) {
     companion object {
         const val DEFAULT_REMINDER_MINUTES = 10

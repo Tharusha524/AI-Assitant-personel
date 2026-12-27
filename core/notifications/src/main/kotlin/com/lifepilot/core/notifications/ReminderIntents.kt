@@ -14,6 +14,7 @@ object ReminderIntents {
     const val SCREEN_HABITS = "habits"
     const val SCREEN_FOCUS = "focus"
     const val SCREEN_LIFESTYLE = "lifestyle"
+    const val SCREEN_ANALYTICS = "analytics"
 
     /** Put on the launch intent by the home screen widget's "+" button: the app opens a new task. */
     const val SCREEN_NEW_TASK = "new_task"

@@ -1,5 +1,6 @@
 package com.lifepilot.feature.finance
 
+import com.lifepilot.core.designsystem.util.MoneyFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

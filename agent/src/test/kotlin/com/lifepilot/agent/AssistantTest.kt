@@ -2,6 +2,13 @@ package com.lifepilot.agent
 
 import com.lifepilot.domain.ai.ChatRole
 import com.lifepilot.domain.ai.ReplyLanguage
+import com.lifepilot.domain.analytics.DateRange
+import com.lifepilot.domain.analytics.PeriodReport
+import com.lifepilot.domain.analytics.ReportData
+import com.lifepilot.domain.analytics.ReportReader
+import com.lifepilot.domain.analytics.previous
+import com.lifepilot.domain.lifestyle.LifestyleSettings
+import com.lifepilot.domain.model.TaskStatus
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.toList
@@ -11,8 +18,10 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 
 class AssistantTest {
 
@@ -23,7 +32,15 @@ class AssistantTest {
     private val focus = FakeFocus()
     private val memories = FakeMemories()
     private val model = FakeModel()
-    private val executor = ActionExecutor(tasks, notes, habits, focus, memories, time)
+    // The real report maths over the fake tasks; Monday is the first day of the week.
+    private val reports = ReportReader { period, offset, now ->
+        val range = DateRange.of(period, now.toLocalDate(), DayOfWeek.MONDAY, offset)
+        PeriodReport.from(
+            period, range, range.previous(period), now, DayOfWeek.MONDAY,
+            ReportData(tasks.tasks.value, emptyList(), emptyList(), null, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), LifestyleSettings()),
+        )
+    }
+    private val executor = ActionExecutor(tasks, notes, habits, focus, memories, reports, time)
     private val assistant = Assistant(model, executor, FakeSettings(), memories, tasks, time)
 
     private val today = LocalDate.of(2026, 12, 26)
@@ -243,5 +260,21 @@ class AssistantTest {
         val confirm = finished("the one on monday")
         val pending = confirm.pending as PendingAction.DeleteTask
         assertEquals(LocalDate.of(2026, 12, 28), tasks.tasks.value.single { it.id == pending.taskId }.dueDate)
+    }
+
+    @Test
+    fun howWasMyWeekReadsTheRealReportWithoutTheModel() = runTest {
+        tasks.create(com.lifepilot.domain.model.TaskDraft(title = "Gym"))
+        tasks.create(com.lifepilot.domain.model.TaskDraft(title = "Read"))
+        // Both done this week (Monday 21 – Sunday 27 December); today is Saturday the 26th.
+        val doneAt = today.minusDays(1).atTime(9, 0).atZone(ZoneId.of("Asia/Colombo")).toInstant()
+        tasks.tasks.value = tasks.tasks.value.map { it.copy(status = TaskStatus.COMPLETED, completedAt = doneAt) }
+
+        val result = finished("How was my week?")
+        assertTrue(result.text, result.text.startsWith("This week so far: 2 tasks done"))
+        assertTrue(model.requests.isEmpty())
+
+        val last = finished("how was last week")
+        assertEquals("Nothing was recorded last week.", last.text)
     }
 }

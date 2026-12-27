@@ -48,7 +48,7 @@ Project folder: `D:\personal AI assitant` (was empty before this phase)
 
 ## Android Studio
 
-Config folders for Android Studio 2025.1.4 and 2025.2.2 exist, but no install was found in the usual places. **This is not a blocker:** the project builds from the command line with the Gradle wrapper. Android Studio is only needed for the profiler in Phase 8.
+Config folders for Android Studio 2025.1.4 and 2025.2.2 exist, but no install was found in the usual places. **This is not a blocker:** the project builds from the command line with the Gradle wrapper. Android Studio is only needed for the profiler in Phase 11 (Optimization).
 
 ## Gradle and Kotlin (cached in `E:\gradle-home`)
 

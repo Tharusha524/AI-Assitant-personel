@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_analytics_title">Insights</string>
+    <string name="feature_analytics_back">Back</string>
+    <string name="feature_analytics_week">Week</string>
+    <string name="feature_analytics_month">Month</string>
+    <string name="feature_analytics_this_week">This week</string>
+    <string name="feature_analytics_last_week">Last week</string>
+    <string name="feature_analytics_this_month">This month</string>
+    <string name="feature_analytics_last_month">Last month</string>
+    <string name="feature_analytics_previous">Previous</string>
+    <string name="feature_analytics_next">Next</string>
+
+    <string name="feature_analytics_empty">Nothing recorded yet</string>
+    <string name="feature_analytics_empty_text">Finish tasks, check off habits, use the focus timer or log money and health, and your insights show here.</string>
+
+    <string name="feature_analytics_glance">At a glance</string>
+    <string name="feature_analytics_compared_current_week">Compared with the same days of the week before.</string>
+    <string name="feature_analytics_compared_current_month">Compared with the same days of the month before.</string>
+    <string name="feature_analytics_compared_past_week">Compared with the week before.</string>
+    <string name="feature_analytics_compared_past_month">Compared with the month before.</string>
+
+    <string name="feature_analytics_hl_tasks">Tasks done: %1$d</string>
+    <string name="feature_analytics_hl_tasks_up">Tasks done: %1$d, up from %2$d</string>
+    <string name="feature_analytics_hl_tasks_down">Tasks done: %1$d, down from %2$d</string>
+    <string name="feature_analytics_hl_tasks_same">Tasks done: %1$d, same as before</string>
+    <string name="feature_analytics_hl_best_day">Best day: %1$s, with %2$d tasks done</string>
+    <string name="feature_analytics_hl_focus">Focus time: %1$s</string>
+    <string name="feature_analytics_hl_focus_up">Focus time: %1$s, up from %2$s</string>
+    <string name="feature_analytics_hl_focus_down">Focus time: %1$s, down from %2$s</string>
+    <string name="feature_analytics_hl_strong_habit">Strongest habit: %1$s (%2$d%%)</string>
+    <string name="feature_analytics_hl_weak_habit">Needs care: %1$s (%2$d%%)</string>
+    <string name="feature_analytics_hl_spent">Spent: %1$s</string>
+    <string name="feature_analytics_hl_spent_up">Spent: %1$s, up from %2$s</string>
+    <string name="feature_analytics_hl_spent_down">Spent: %1$s, down from %2$s</string>
+    <string name="feature_analytics_hl_water">Water goal reached on %1$d of %2$d days</string>
+    <string name="feature_analytics_hl_short_sleep">Average sleep %1$s, under 7 hours</string>
+    <string name="feature_analytics_hl_overdue">Late tasks still open: %1$d</string>
+
+    <string name="feature_analytics_before_current_week">Same days last week: %1$s</string>
+    <string name="feature_analytics_before_current_month">Same days last month: %1$s</string>
+    <string name="feature_analytics_before_past_week">Week before: %1$s</string>
+    <string name="feature_analytics_before_past_month">Month before: %1$s</string>
+
+    <string name="feature_analytics_tasks">Tasks</string>
+    <plurals name="feature_analytics_tasks_done">
+        <item quantity="one">%d task done</item>
+        <item quantity="other">%d tasks done</item>
+    </plurals>
+    <plurals name="feature_analytics_tasks_count">
+        <item quantity="one">%d task</item>
+        <item quantity="other">%d tasks</item>
+    </plurals>
+    <string name="feature_analytics_tasks_by_day">Tasks done by day</string>
+    <string name="feature_analytics_tap_hint">Tap a day to see its number.</string>
+    <string name="feature_analytics_day_value">%1$s: %2$s</string>
+    <string name="feature_analytics_on_time">Done on time: %1$d%%</string>
+    <string name="feature_analytics_overdue">Late and still open: %1$d</string>
+    <string name="feature_analytics_postponed">Moved later: %1$d times</string>
+    <string name="feature_analytics_by_category">By category</string>
+    <string name="feature_analytics_no_category">No category</string>
+
+    <string name="feature_analytics_habits">Habits</string>
+    <string name="feature_analytics_habits_rate">%1$d%% done</string>
+    <string name="feature_analytics_habits_none">No habits to count in this period.</string>
+    <string name="feature_analytics_habit_days">%1$d of %2$d days</string>
+    <string name="feature_analytics_habit_times">Done %1$d times</string>
+
+    <string name="feature_analytics_focus">Focus</string>
+    <string name="feature_analytics_focus_by_day">Focus minutes by day</string>
+    <plurals name="feature_analytics_sessions">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
+    <string name="feature_analytics_focus_none">No focus time in this period.</string>
+    <string name="feature_analytics_top_tasks">Most focus on</string>
+
+    <string name="feature_analytics_money">Money</string>
+    <string name="feature_analytics_spent">%1$s spent</string>
+    <string name="feature_analytics_income">Income: %1$s</string>
+    <string name="feature_analytics_top_spending">Where it went</string>
+
+    <string name="feature_analytics_health">Health</string>
+    <string name="feature_analytics_water">Water: %1$d ml a day on average (goal %2$d ml)</string>
+    <string name="feature_analytics_water_days">Goal reached on %1$d of %2$d days</string>
+    <string name="feature_analytics_exercise">Exercise: %1$d of %2$d min</string>
+    <string name="feature_analytics_sleep">Sleep: %1$s a night on average (%2$d nights logged)</string>
+    <string name="feature_analytics_medicine">Medicine: %1$d of %2$d doses taken</string>
+
+    <string name="feature_analytics_weekly_report">Weekly summary</string>
+    <string name="feature_analytics_weekly_report_text">A short notification on %1$s evenings at %2$s.</string>
+    <string name="feature_analytics_notifications_off">Notifications are off for LifePilot, so the summary cannot show.</string>
+
+    <string name="feature_analytics_hours_minutes">%1$d h %2$d min</string>
+    <string name="feature_analytics_hours">%1$d h</string>
+    <string name="feature_analytics_minutes">%1$d min</string>
+</resources>

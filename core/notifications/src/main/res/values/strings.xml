@@ -50,4 +50,18 @@
         <item quantity="one">Focus %d min</item>
         <item quantity="other">Focus %d min</item>
     </plurals>
+    <string name="core_notifications_channel_report">Weekly report</string>
+    <string name="core_notifications_channel_report_desc">A short summary of your week, on its last evening.</string>
+    <string name="core_notifications_report_title">Your week</string>
+    <string name="core_notifications_report_public">Your weekly summary is ready</string>
+    <plurals name="core_notifications_report_tasks">
+        <item quantity="one">%d task done</item>
+        <item quantity="other">%d tasks done</item>
+    </plurals>
+    <string name="core_notifications_report_focus">%1$s focus</string>
+    <string name="core_notifications_report_habits">habits %1$d%%</string>
+    <string name="core_notifications_report_more">Tap to see your insights.</string>
+    <string name="core_notifications_hours_minutes">%1$d h %2$d min</string>
+    <string name="core_notifications_hours">%1$d h</string>
+    <string name="core_notifications_minutes">%1$d min</string>
 </resources>

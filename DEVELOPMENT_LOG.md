@@ -78,3 +78,14 @@
 - Incident: a full `connectedDebugAndroidTest` (which includes `:app`) uninstalled the app on the user's phone and erased its data. Restored from the 21:57 encrypted backup. From now on, device tests run per library module only.
 - Tested on the phone: database upgrades 6→7→8 on real data, money entries, budget warning, savings, water, exercise, sleep, medicine reminder firing at the set minute and "Taken" from the notification, bedtime alarm. Test data removed afterwards.
 - 226 JVM tests and the device tests for database, data, finance and lifestyle (74) pass.
+
+## 2026-12-27 — Phase 8: Analytics
+
+- Domain: `PeriodReport` (week or month: tasks done per day, on time, still late, postponed, by category; habit rates with "times per week" spread over the days counted and today counted only once done; focus minutes and top tasks; spending and income; water, exercise, sleep and medicine doses; highlights), compared with the same days of the period before. `AnalyticsReporter` builds it from the existing repositories (no new tables); `WeeklyReport` picks the last evening of the week (19:00).
+- `:feature:analytics`: Insights screen in More (week/month, earlier periods, cards for each area, weekly summary switch). Shared `LpColumnChart`, `LpBarRow` and `MoneyFormat` moved to `:core:designsystem`; the Money screen now uses them.
+- `:core:notifications`: `WeeklyReportSync` (one alarm, rescheduled after restart and updates; shown only when something was recorded; lock screen shows only "Your weekly summary is ready").
+- Assistant: "how was my week" / "last week" in English, Singlish and Sinhala, answered from the same report without the model.
+- Fixed old docs that still said Phase 8 for battery and performance work (now Phase 11).
+- Tested on the phone: Insights on real data, weekly alarm set for Sunday 19:00 and kept after an update, the summary notification text (device test), "How was my week?" in the assistant. Test chat removed.
+- 211 JVM tests (debug and plain JVM modules) and 62 device tests (data 52, Insights 3, Money 5, notifications 2) pass.
+

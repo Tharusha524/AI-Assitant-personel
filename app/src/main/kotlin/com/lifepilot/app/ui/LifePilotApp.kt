@@ -57,6 +57,9 @@ import com.lifepilot.feature.finance.navigation.MoneyEntryRoute
 import com.lifepilot.feature.finance.navigation.MoneyRoute
 import com.lifepilot.feature.finance.navigation.SavingsRoute
 import com.lifepilot.feature.finance.navigation.moneyScreens
+import com.lifepilot.feature.analytics.navigation.AnalyticsRoute
+import com.lifepilot.feature.analytics.navigation.analyticsScreen
+import com.lifepilot.feature.analytics.navigation.navigateToAnalytics
 import com.lifepilot.feature.finance.navigation.navigateToMoney
 import com.lifepilot.feature.lifestyle.navigation.LifestyleRoute
 import com.lifepilot.feature.lifestyle.navigation.lifestyleScreen
@@ -109,6 +112,7 @@ fun LifePilotApp(
         when (openScreen) {
             ReminderIntents.SCREEN_HABITS -> navController.navigateToHabits()
             ReminderIntents.SCREEN_LIFESTYLE -> navController.navigateToLifestyle()
+            ReminderIntents.SCREEN_ANALYTICS -> navController.navigateToAnalytics()
             ReminderIntents.SCREEN_FOCUS -> navController.navigateToFocus()
             ReminderIntents.SCREEN_NEW_TASK -> navController.navigateToTaskEditor(dueToday = true)
         }
@@ -203,6 +207,7 @@ fun LifePilotApp(
                     onOpenNotes = { navController.navigateToNotes() },
                     onOpenMoney = { navController.navigateToMoney() },
                     onOpenLifestyle = { navController.navigateToLifestyle() },
+                    onOpenInsights = { navController.navigateToAnalytics() },
                     onOpenAiModels = { navController.navigateToAssistantModels() },
                     onOpenAiMemory = { navController.navigateToAssistantMemory() },
                     onAddWidget = if (TodayWidgetPin.isSupported(context)) {
@@ -238,6 +243,7 @@ fun LifePilotApp(
             )
             moneyScreens(navController)
             lifestyleScreen(onBack = { navController.popBackStack() })
+            analyticsScreen(onBack = { navController.popBackStack() })
             noteScreens(
                 onBack = { navController.popBackStack() },
                 onOpenNote = { navController.navigateToNoteEditor(it) },
@@ -266,6 +272,7 @@ private val FULL_SCREEN_ROUTES: List<KClass<*>> = listOf(
     MoneyCategoriesRoute::class,
     SavingsRoute::class,
     LifestyleRoute::class,
+    AnalyticsRoute::class,
     AssistantHistoryRoute::class,
     AssistantMemoryRoute::class,
     AssistantModelsRoute::class,

@@ -27,6 +27,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".WeeklyReportReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".FocusTimerReceiver"
             android:exported="false" />
 

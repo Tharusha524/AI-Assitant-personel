@@ -12,4 +12,4 @@ Device: Samsung Galaxy A21s (SM-A217F), Android 11. Measured with `adb shell am 
 | Launch after force-stop | 1.25 s | Debug build |
 | Debug APK size | 20.3 MB | Unshrunk; includes the full Material icon set |
 
-Debug builds are much slower than release builds, so these numbers are not the app's real startup time. Release-build startup, memory, frame timing and database timing will be measured in Phase 8 with release builds and baseline profiles.
+Debug builds are much slower than release builds, so these numbers are not the app's real startup time. Release-build startup, memory, frame timing and database timing will be measured in Phase 11 (Optimization) with release builds and baseline profiles.

@@ -17,6 +17,9 @@ sealed interface AgentAction {
     data class Forget(val query: String) : AgentAction
     data class LogHabit(val query: String) : AgentAction
     data class StartFocus(val minutes: Int) : AgentAction
+
+    /** "How was my week?": read from the same report as the Insights screen. */
+    data class WeekSummary(val lastWeek: Boolean) : AgentAction
 }
 
 enum class TaskRange { TODAY, TOMORROW, WEEK, OVERDUE, ALL }

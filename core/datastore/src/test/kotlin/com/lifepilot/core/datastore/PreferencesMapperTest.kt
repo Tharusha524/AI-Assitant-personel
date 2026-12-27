@@ -41,6 +41,7 @@ class PreferencesMapperTest {
             defaultReminderMinutes = 30,
             schedulingStrategy = SchedulingStrategy.DEADLINE,
             breaksEnabled = false,
+            weeklyReport = false,
             hiddenHomeSections = setOf(HomeSection.UPCOMING, HomeSection.DAY_RHYTHM, HomeSection.GOALS),
             focusMinutes = 45,
             breakMinutes = 10,

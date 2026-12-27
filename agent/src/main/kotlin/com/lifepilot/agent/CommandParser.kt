@@ -49,6 +49,18 @@ object CommandParser {
     private val doneSuffix = Regex("^\\s*(?:i\\s+(?:have\\s+|just\\s+)?(?:finished|completed|did)|i'?m\\s+done\\s+with|done\\s+with)\\s+(?:the\\s+)?(?:task\\s+)?(.+?)\\s*[.!]?$", ignoreCase)
     private val focusStart = Regex("^\\s*(?:please\\s+)?(?:start|begin|run)\\s+(?:a\\s+)?(?:focus|pomodoro)(?:\\s+(?:timer|session))?(?:\\s+(?:for\\s+)?(\\d{1,3})\\s*(?:min|mins|minutes?))?\\s*[.!]?$", ignoreCase)
 
+    // ---- Week summary: "how was my week", "weekly report", "sathiya kohomada", "සතිය කොහොමද"
+    private val weekEnglish = Regex(
+        "\\bhow\\s+(?:was|is|did|has)\\s+(?:my\\s+)?(?:last\\s+|this\\s+|the\\s+)?week\\b" +
+            "|\\bhow\\s+did\\s+i\\s+do\\s+(?:this|last)\\s+week\\b" +
+            "|\\b(?:weekly|week'?s?)\\s+(?:report|summary|review|stats)\\b" +
+            "|\\bsummar(?:y|i[sz]e)\\s+(?:of\\s+)?my\\s+(?:last\\s+|this\\s+)?week\\b",
+        ignoreCase,
+    )
+    private val weekSinglish = Regex("\\b(?:mage\\s+|giya\\s+|me\\s+)?(?:sathiya|sathiye)\\s+(?:kohomada|kohomeda|report|summary)\\b", ignoreCase)
+    private val weekSinhala = Regex("සතිය\\s*(?:කොහොමද|කෙසේද)|සතියේ\\s*(?:වාර්තාව|සාරාංශය)")
+    private val lastWeekWords = Regex("\\b(?:last\\s+week|giya\\s+sathiy[ae])\\b", ignoreCase)
+
     fun parse(text: String): AgentAction? {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return null
@@ -108,6 +120,9 @@ object CommandParser {
         completeStart.find(trimmed)?.let { m -> return AgentAction.CompleteTask(m.groupValues[1]) }
         doneSuffix.find(trimmed)?.let { m -> return AgentAction.CompleteTask(m.groupValues[1]) }
 
+        if (weekEnglish.containsMatchIn(trimmed) || weekSinglish.containsMatchIn(trimmed) || weekSinhala.containsMatchIn(trimmed)) {
+            return AgentAction.WeekSummary(lastWeek = lastWeekWords.containsMatchIn(trimmed) || "පසුගිය" in trimmed)
+        }
         if (listEnglish.containsMatchIn(trimmed) || listSinglish.containsMatchIn(trimmed) || listSinhala.containsMatchIn(trimmed)) {
             return AgentAction.ListTasks(rangeOf(trimmed))
         }

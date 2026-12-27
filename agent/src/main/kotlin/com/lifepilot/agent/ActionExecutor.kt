@@ -3,6 +3,8 @@ package com.lifepilot.agent
 import com.lifepilot.agent.time.WhenParser
 import com.lifepilot.core.common.TimeSource
 import com.lifepilot.domain.ai.Memory
+import com.lifepilot.domain.analytics.ReportPeriod
+import com.lifepilot.domain.analytics.ReportReader
 import com.lifepilot.domain.ai.MemoryRepository
 import com.lifepilot.domain.model.FocusKind
 import com.lifepilot.domain.model.Habit
@@ -66,6 +68,7 @@ class ActionExecutor @Inject constructor(
     private val habits: HabitRepository,
     private val focus: FocusTimer,
     private val memories: MemoryRepository,
+    private val reports: ReportReader,
     private val time: TimeSource,
 ) {
 
@@ -83,6 +86,7 @@ class ActionExecutor @Inject constructor(
                 is AgentAction.Forget -> forget(action.query, say, language)
                 is AgentAction.LogHabit -> logHabit(action.query, say, language)
                 is AgentAction.StartFocus -> startFocus(action.minutes, say)
+                is AgentAction.WeekSummary -> weekSummary(action.lastWeek, say)
             }
         } catch (e: InvalidTaskException) {
             ActionOutcome.NotDone(say.failed())
@@ -121,6 +125,17 @@ class ActionExecutor @Inject constructor(
     }
 
     fun decline(pending: PendingAction): ActionOutcome = ActionOutcome.Done(Phrases.of(pending.language).cancelled(), label = "")
+
+    // ---- Week summary
+
+    private suspend fun weekSummary(lastWeek: Boolean, say: Phrases): ActionOutcome {
+        val report = reports.read(ReportPeriod.WEEK, if (lastWeek) -1 else 0, time.zonedNow())
+        if (report.isEmpty) return ActionOutcome.Done(say.quietWeek(lastWeek), label = LABEL_LISTED)
+        return ActionOutcome.Done(
+            say.weekSummary(lastWeek, report.tasks.completed, report.tasks.completedBefore, report.focus.minutes, report.habits.percent),
+            label = LABEL_LISTED,
+        )
+    }
 
     // ---- Tasks
 
