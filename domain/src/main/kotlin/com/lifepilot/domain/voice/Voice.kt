@@ -44,6 +44,8 @@ data class VoiceSettings(
     val speakReplies: Boolean = false,
     /** 1.0 is normal speed. */
     val speechRate: Float = 1f,
+    /** The language the user speaks to the microphone in. Sinhala is experimental. */
+    val listenLanguage: SpeechLanguage = SpeechLanguage.ENGLISH,
 ) {
     companion object {
         val RATE_CHOICES = listOf(0.8f, 1f, 1.25f)
@@ -55,6 +57,7 @@ interface VoiceSettingsRepository {
 
     suspend fun setSpeakReplies(enabled: Boolean)
     suspend fun setSpeechRate(rate: Float)
+    suspend fun setListenLanguage(language: SpeechLanguage)
 }
 
 /** Turns a written answer into something that sounds right when read aloud. */

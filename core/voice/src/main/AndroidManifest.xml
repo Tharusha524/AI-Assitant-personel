@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only while the user taps the microphone to talk to the app; audio is never saved or sent. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <!-- Android 11+ only lets the app see a text-to-speech engine it declares it looks for. -->
     <queries>
         <intent>

@@ -16,7 +16,8 @@ LifePilot keeps your information on your phone.
 - No analytics, tracking or advertising.
 - No upload of your data. The app has no internet permission.
 - The only permissions are for reminders and the focus timer, all on the phone: **show notifications**, **set exact alarms** (so reminders and the end of a focus session arrive on time) and **run after the phone restarts** (to set alarms again). Notifications show the task or habit title, the due time or time left; on the lock screen Android shows them according to your lock-screen notification settings.
-- No access to location, contacts, microphone, messages or other apps.
+- No access to location, contacts, messages or other apps.
+- **Microphone**: only when you tap the microphone in the assistant, and only after you allow it. LifePilot records until you stop talking, turns it into text on the phone with its own speech model, and then throws the recording away. The audio is never saved or sent anywhere; the text goes into the message box for you to check before sending.
 - Read aloud and Speak replies use the text-to-speech voice already on your phone (for example Samsung or Google). LifePilot only hands it the answer's text to speak; it does not record anything.
 - Android cloud backup is turned off (`allowBackup="false"`), so your data is not copied to a cloud account.
 

@@ -40,6 +40,16 @@ android {
         }
     }
 
+    // The CPU variants are found as files in the native folder, so the test app unpacks its
+    // native libraries like the app does.
+    packaging.jniLibs.useLegacyPackaging = true
+
+    // The speech test needs a Whisper model. Models are never in the project: pass the folder
+    // that holds one, for example -PwhisperTestModelDir=D:/models/whisper (see BUILD_INSTRUCTIONS.md).
+    providers.gradleProperty("whisperTestModelDir").orNull?.let { dir ->
+        sourceSets.getByName("androidTest").assets.srcDir(dir)
+    }
+
     externalNativeBuild {
         cmake {
             path("src/main/cpp/CMakeLists.txt")
@@ -52,4 +62,8 @@ dependencies {
     implementation(project(":domain"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
+
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
 }

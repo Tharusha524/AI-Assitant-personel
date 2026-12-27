@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.lifepilot.domain.voice.SpeechLanguage
 import com.lifepilot.domain.voice.VoiceSettings
 import com.lifepilot.domain.voice.VoiceSettingsRepository
 import kotlinx.coroutines.flow.Flow
@@ -29,7 +31,13 @@ class VoiceSettingsDataSource @Inject constructor(
 
     override val settings: Flow<VoiceSettings> = dataStore.data
         .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
-        .map { VoiceSettings(speakReplies = it[SPEAK] ?: false, speechRate = (it[RATE] ?: 1f).coerceIn(MIN_RATE, MAX_RATE)) }
+        .map { prefs ->
+            VoiceSettings(
+                speakReplies = prefs[SPEAK] ?: false,
+                speechRate = (prefs[RATE] ?: 1f).coerceIn(MIN_RATE, MAX_RATE),
+                listenLanguage = SpeechLanguage.entries.firstOrNull { it.name == prefs[LISTEN] } ?: SpeechLanguage.ENGLISH,
+            )
+        }
         .distinctUntilChanged()
 
     override suspend fun setSpeakReplies(enabled: Boolean) {
@@ -40,7 +48,12 @@ class VoiceSettingsDataSource @Inject constructor(
         dataStore.edit { it[RATE] = rate.coerceIn(MIN_RATE, MAX_RATE) }
     }
 
+    override suspend fun setListenLanguage(language: SpeechLanguage) {
+        dataStore.edit { it[LISTEN] = language.name }
+    }
+
     private companion object {
+        val LISTEN = stringPreferencesKey("listen_language")
         val SPEAK = booleanPreferencesKey("speak_replies")
         val RATE = floatPreferencesKey("speech_rate")
         const val MIN_RATE = 0.5f

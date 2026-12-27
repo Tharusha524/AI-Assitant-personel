@@ -18,7 +18,7 @@ Last updated: 2026-12-27
 | 7 — Finance and lifestyle | Done (verified on physical device) |
 | 8 — Analytics | Done (verified on physical device) |
 | 9 — Documents, knowledge search, study and developer helpers | Parts 1 and 2 verified on physical device; part 3 (meaning search, optional model) not started |
-| 10 — Voice (English first; Sinhala experimental) | Part 1 (spoken replies) checked on physical device; speech recognition not started (needs a Whisper model download) |
+| 10 — Voice (English first; Sinhala experimental) | Spoken replies and offline speech recognition (whisper.cpp) on physical device; talking checked with phone-made speech, a real voice test by the user is pending; Sinhala speech not yet tried |
 | 10.5 — RoboFace companion (animated face, speaks reminders) | Not started |
 | 11 — Optimization | Not started |
 | 12 — Final testing and release | Not started |
@@ -77,7 +77,7 @@ Last updated: 2026-12-27
 | **Study helper** (added): quizzes (multiple choice, score), flashcards, revision plans that become tasks; from a topic or a document; explain topics in the assistant's Study mode | 9 | Verified on physical device (quiz, flashcards); revision plan unit- and screen-tested |
 | **Developer helper** (added): assistant Code mode for code, errors, SQL and Git, with code blocks, a checked Git/SQL cheat sheet and a warning on commands that delete work | 9 | Verified on physical device |
 | Assistant modes: Chat, My files (answers from notes, memory and documents with sources), Study, Code | 9 | Verified on physical device |
-| **Voice** (added): microphone button, offline speech recognition (whisper.cpp), spoken replies (Android TTS), voice history; English first, Sinhala/Singlish experimental | 10 | Spoken replies done (Read aloud on each answer, Speak replies, speed, test voice); speech recognition not started |
+| **Voice** (added): microphone button, offline speech recognition (whisper.cpp), spoken replies (Android TTS), voice history; English first, Sinhala/Singlish experimental | 10 | Spoken replies done; microphone button with offline Whisper recognition (words go into the message box; the answer is spoken when you asked by voice); voice history not done |
 | **RoboFace** (added): animated robot face with expressions driven by the assistant's real state, own screen (opened from Home and from reminders), speaks reminders, optional morning/evening check-ins, optional floating bubble, settings (name, voice, speed, quiet hours) | 10.5 | Not started |
 | Settings / More (tools list, appearance, date/time, day rhythm, planning, focus lengths, reminders status, about done; AI, data, licences not yet) | 1–12 | In progress |
 | Backup / restore / export / delete all data (optional AES-256 password) | 5 | Verified on physical device (encrypted backup and restore, wrong password) |

@@ -19,3 +19,23 @@ target_include_directories(lifepilot_llm PRIVATE
         ${LLAMA_SRC}/ggml/include)
 
 target_link_libraries(lifepilot_llm llama llama-common android log)
+
+# whisper.cpp (MIT), pinned as a git submodule in third_party/whisper.cpp. Only its model code
+# is built here, against llama.cpp's ggml above, so the app carries one copy of ggml and
+# speech recognition uses the same fast CPU variant as the text model.
+set(WHISPER_SRC ${CMAKE_CURRENT_LIST_DIR}/../../../../../third_party/whisper.cpp)
+
+add_library(lifepilot_whisper SHARED
+        lifepilot_whisper.cpp
+        ${WHISPER_SRC}/src/whisper.cpp
+        ${WHISPER_SRC}/src/aneforge/whisper-aneforge.cpp)
+
+target_include_directories(lifepilot_whisper PRIVATE
+        ${WHISPER_SRC}/include
+        ${WHISPER_SRC}/src
+        ${LLAMA_SRC}/ggml/include)
+
+# whisper.cpp reads its version from its own CMake; the value is only printed.
+target_compile_definitions(lifepilot_whisper PRIVATE WHISPER_VERSION="whisper.cpp")
+
+target_link_libraries(lifepilot_whisper ggml android log)

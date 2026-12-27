@@ -121,3 +121,13 @@
 - Tests: domain SpeechText 5; on the phone core:voice 3 and feature:assistant 3.
 - Next: offline speech recognition with whisper.cpp needs a Whisper model download (about 75 to 150 MB), so it waits for approval.
 
+## 2026-12-27 — Phase 10, part 2: offline speech recognition
+
+- whisper.cpp added as a submodule (`third_party/whisper.cpp`, MIT). Only its model code is built, in `core:llm`'s native build, against llama.cpp's ggml: one ggml in the APK (whisper adds about 1 MB).
+- Model: Whisper base, multilingual, Q5_1 (59.7 MB), downloaded with approval, checksum matched, copied into the app's private `files/speech` (one copy). Settings → Voice shows it and can add or delete a model, and choose the language you speak (English, or Sinhala as an experiment).
+- Microphone button in the assistant (when the box is empty). Recording stops after a 1.3 s pause, after 7 s with no speech, or at 30 s; ✓ finishes early, ✕ cancels. The words go into the message box to check before sending; an answer to a spoken question is read aloud. Audio stays in memory and is never saved.
+- On the phone: a sentence made by the phone's own voice was written down word for word ("Remind me to call my mother tomorrow at 6 in the evening.") in about 1.7 to 2.1 s for 3.2 s of speech. On silence Whisper wrote "you"; such made-up words are now removed. Microphone permission is asked only on first tap (allowed "only this time" during testing). "I didn't hear anything" shows when nothing was said.
+- Fixed: the assistant's messages (no voice, nothing heard) were cancelled before they showed.
+- Tests: domain ListeningTest 6; on the phone core:llm 2 (Whisper), feature:assistant 5, core:voice 3.
+- Not done yet: a test with a real person talking, Sinhala speech, and voice history.
+

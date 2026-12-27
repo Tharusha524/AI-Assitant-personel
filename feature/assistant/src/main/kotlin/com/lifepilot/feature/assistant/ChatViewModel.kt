@@ -14,7 +14,10 @@ import com.lifepilot.domain.ai.ConversationRepository
 import com.lifepilot.domain.ai.EngineState
 import com.lifepilot.domain.ai.LanguageModel
 import com.lifepilot.domain.ai.StoredMessage
+import com.lifepilot.domain.voice.ListenResult
+import com.lifepilot.domain.voice.ListenState
 import com.lifepilot.domain.voice.SpeakResult
+import com.lifepilot.domain.voice.VoiceInput
 import com.lifepilot.domain.voice.Speaker
 import com.lifepilot.domain.voice.SpeakerState
 import com.lifepilot.domain.voice.SpeechText
@@ -51,9 +54,24 @@ data class ChatUiState(
     val speakingId: Long? = null,
     /** Why the last "read aloud" could not speak, shown once. */
     val voiceProblem: SpeakResult? = null,
+    /** The microphone: idle, listening (with a sound level) or writing down what was said. */
+    val listen: ListenState = ListenState.Idle,
+    /** What the user just said, to put in the message box once. */
+    val heard: String? = null,
+    /** Why the last "talk" did not give any text, shown once. */
+    val listenProblem: ListenResult? = null,
 ) {
     val busy: Boolean get() = live != null
+    val listening: Boolean get() = listen != ListenState.Idle
 }
+
+private data class VoiceUi(
+    val speakingId: Long?,
+    val problem: SpeakResult?,
+    val listen: ListenState,
+    val heard: String?,
+    val listenProblem: ListenResult?,
+)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -63,6 +81,7 @@ class ChatViewModel @Inject constructor(
     model: LanguageModel,
     private val speaker: Speaker,
     private val voiceSettings: VoiceSettingsRepository,
+    private val voiceInput: VoiceInput,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
@@ -76,8 +95,12 @@ class ChatViewModel @Inject constructor(
     private var job: Job? = null
     private var speech: Job? = null
     private val voiceProblem = MutableStateFlow<SpeakResult?>(null)
-    private val voice = combine(speaker.state, voiceProblem) { speaking, problem ->
-        (speaking as? SpeakerState.Speaking)?.key to problem
+    private val heard = MutableStateFlow<String?>(null)
+    private val listenProblem = MutableStateFlow<ListenResult?>(null)
+    /** The message box holds words the user spoke, so the answer is spoken too. */
+    private var fromVoice = false
+    private val voice = combine(speaker.state, voiceProblem, voiceInput.state, heard, listenProblem) { speaking, problem, listen, said, listenIssue ->
+        VoiceUi((speaking as? SpeakerState.Speaking)?.key, problem, listen, said, listenIssue)
     }
 
     val state: StateFlow<ChatUiState> = combine(
@@ -86,8 +109,8 @@ class ChatViewModel @Inject constructor(
         awaiting,
         combine(model.state, mode, ::Pair),
         voice,
-    ) { (messages, id), liveReply, waiting, (engine, currentMode), (speakingId, problem) ->
-        ChatUiState(id, messages, liveReply, waiting.pending, waiting.choices, engine, currentMode, speakingId, problem)
+    ) { (messages, id), liveReply, waiting, (engine, currentMode), v ->
+        ChatUiState(id, messages, liveReply, waiting.pending, waiting.choices, engine, currentMode, v.speakingId, v.problem, v.listen, v.heard, v.listenProblem)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChatUiState())
 
     /** Reads [message] aloud, or stops it if it is the one being read. */
@@ -112,9 +135,40 @@ class ChatViewModel @Inject constructor(
         }
     }
 
-    /** A new reply is read aloud when the user turned on "Speak replies". */
-    private suspend fun spoken(id: Long, text: String) {
-        if (voiceSettings.settings.first().speakReplies) speak(id, text, reportProblems = false)
+    /** A new reply is read aloud when the user asked by voice or turned on "Speak replies". */
+    private suspend fun spoken(id: Long, text: String, askedByVoice: Boolean = false) {
+        if (askedByVoice || voiceSettings.settings.first().speakReplies) speak(id, text, reportProblems = false)
+    }
+
+    /** Listens once (the screen has checked the microphone permission). */
+    fun listen() {
+        if (state.value.busy || state.value.listening) return
+        speaker.stop()
+        viewModelScope.launch {
+            when (val result = voiceInput.listen(voiceSettings.settings.first().listenLanguage)) {
+                is ListenResult.Heard -> heard.value = result.text
+                ListenResult.Cancelled -> Unit
+                else -> listenProblem.value = result
+            }
+        }
+    }
+
+    fun finishListening() = voiceInput.finish()
+
+    fun cancelListening() = voiceInput.cancel()
+
+    /** The screen put the spoken words in the message box. */
+    fun heardShown() {
+        heard.value = null
+        fromVoice = true
+    }
+
+    fun showListenProblem(problem: ListenResult) {
+        listenProblem.value = problem
+    }
+
+    fun clearListenProblem() {
+        listenProblem.value = null
     }
 
     /** Chat, my files, study or code; the next message is answered in this mode. */
@@ -137,6 +191,8 @@ class ChatViewModel @Inject constructor(
         if (message.isEmpty() || state.value.busy) return
         awaiting.value = Awaiting()
         speaker.stop()
+        val askedByVoice = fromVoice
+        fromVoice = false
         job = viewModelScope.launch {
             val id = conversationId.value ?: conversations.create(message).also { open(it) }
             // History for the model: earlier messages of this conversation, oldest first.
@@ -151,7 +207,7 @@ class ChatViewModel @Inject constructor(
                         is AssistantEvent.Finished -> {
                             val saved = conversations.addMessage(id, ChatRole.ASSISTANT, event.text, event.label)
                             awaiting.value = Awaiting(event.pending, event.choices)
-                            spoken(saved, event.text)
+                            spoken(saved, event.text, askedByVoice)
                         }
                     }
                 }
@@ -200,6 +256,7 @@ class ChatViewModel @Inject constructor(
 
     override fun onCleared() {
         speaker.stop()
+        voiceInput.cancel()
     }
 
     private companion object {

@@ -117,4 +117,21 @@
     <string name="feature_assistant_voice_test_text">Hi, I am LifePilot. This is how I sound.</string>
     <string name="feature_assistant_voice_sinhala_yes">A Sinhala voice is on this phone.</string>
     <string name="feature_assistant_voice_sinhala_no">No Sinhala voice on this phone, so Sinhala answers are shown but not read aloud. You can add one in the phone\'s Settings, Text-to-speech.</string>
+    <string name="feature_assistant_talk">Talk</string>
+    <string name="feature_assistant_listening">Listening… stop talking or tap ✓ when done</string>
+    <string name="feature_assistant_transcribing">Writing down what you said…</string>
+    <string name="feature_assistant_listen_done">Done talking</string>
+    <string name="feature_assistant_listen_nothing">I didn\'t hear anything. Try again a little closer to the phone.</string>
+    <string name="feature_assistant_listen_no_model">Talking needs a speech model. Add one in AI models and settings, Voice.</string>
+    <string name="feature_assistant_listen_no_permission">LifePilot needs the microphone to hear you. You can allow it in the phone\'s Settings, Apps, LifePilot.</string>
+    <string name="feature_assistant_listen_mic_busy">The microphone is being used by another app.</string>
+    <string name="feature_assistant_listen_failed">Something went wrong while writing down what you said. Try again.</string>
+    <string name="feature_assistant_speech_language">Language you speak</string>
+    <string name="feature_assistant_speech_en">English</string>
+    <string name="feature_assistant_speech_si">Sinhala (experimental)</string>
+    <string name="feature_assistant_speech_model">Speech model</string>
+    <string name="feature_assistant_speech_model_none">No speech model yet. Add a Whisper model file (ggml .bin) to talk to LifePilot.</string>
+    <string name="feature_assistant_speech_model_installed">Whisper %1$s, %2$s. Works without internet; what you say is not saved.</string>
+    <string name="feature_assistant_speech_model_add">Add speech model</string>
+    <string name="feature_assistant_speech_model_delete">Delete speech model</string>
 </resources>

@@ -64,6 +64,8 @@ import com.lifepilot.domain.ai.EngineState
 import com.lifepilot.domain.ai.LanguageModel
 import com.lifepilot.domain.ai.ReplyLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.lifepilot.core.llm.whisper.SpeechModel
+import com.lifepilot.core.llm.whisper.SpeechModels
 import com.lifepilot.domain.voice.SpeakResult
 import com.lifepilot.domain.voice.Speaker
 import com.lifepilot.domain.voice.SpeakerState
@@ -87,7 +89,22 @@ class ModelsViewModel @Inject constructor(
     private val model: LanguageModel,
     private val voiceRepository: VoiceSettingsRepository,
     private val speaker: Speaker,
+    private val speechModels: SpeechModels,
 ) : ViewModel() {
+    val speechModel = MutableStateFlow<SpeechModel?>(null)
+    val speechImport: StateFlow<ImportState> = speechModels.importState
+
+    fun refreshSpeech() = viewModelScope.launch { speechModel.value = speechModels.installed() }
+    fun importSpeech(uri: Uri) = viewModelScope.launch {
+        speechModels.import(uri)
+        refreshSpeech()
+    }
+    fun deleteSpeech() = viewModelScope.launch {
+        speechModels.delete()
+        refreshSpeech()
+    }
+    fun setListenLanguage(language: SpeechLanguage) = viewModelScope.launch { voiceRepository.setListenLanguage(language) }
+
     val voice: StateFlow<VoiceSettings> = voiceRepository.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), VoiceSettings())
     val testing: StateFlow<Boolean> = speaker.state.map { it == SpeakerState.Speaking(TEST_KEY) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
@@ -172,7 +189,13 @@ fun ModelsScreen(onBack: () -> Unit, viewModel: ModelsViewModel = hiltViewModel(
     val testing by viewModel.testing.collectAsStateWithLifecycle()
     val sinhalaVoice by viewModel.sinhalaVoice.collectAsStateWithLifecycle()
     val voiceProblem by viewModel.voiceProblem.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.checkVoices() }
+    val speechModel by viewModel.speechModel.collectAsStateWithLifecycle()
+    val speechImport by viewModel.speechImport.collectAsStateWithLifecycle()
+    val speechPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) viewModel.importSpeech(uri) }
+    LaunchedEffect(Unit) {
+        viewModel.checkVoices()
+        viewModel.refreshSpeech()
+    }
     var toDelete by remember { mutableStateOf<InstalledModel?>(null) }
     fun size(bytes: Long) = Formatter.formatShortFileSize(context, bytes)
 
@@ -331,6 +354,43 @@ fun ModelsScreen(onBack: () -> Unit, viewModel: ModelsViewModel = hiltViewModel(
                             0 -> R.string.feature_assistant_rate_slow
                             1 -> R.string.feature_assistant_rate_normal
                             else -> R.string.feature_assistant_rate_fast
+                        },
+                    )
+                },
+            )
+            Text(stringResource(R.string.feature_assistant_speech_model), style = MaterialTheme.typography.titleSmall)
+            Text(
+                speechModel?.let { stringResource(R.string.feature_assistant_speech_model_installed, it.label, size(it.sizeBytes)) }
+                    ?: stringResource(R.string.feature_assistant_speech_model_none),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag("voice_speech_model"),
+            )
+            when (val s = speechImport) {
+                is ImportState.Copying -> {
+                    val percent = if (s.totalBytes > 0) (s.copiedBytes * 100 / s.totalBytes).toInt() else 0
+                    LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+                }
+                is ImportState.Failed -> Text(s.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                else -> Unit
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(LpSpacing.s)) {
+                OutlinedButton(onClick = { speechPicker.launch(arrayOf("application/octet-stream", "*/*")) }, enabled = speechImport !is ImportState.Copying) {
+                    Text(stringResource(R.string.feature_assistant_speech_model_add))
+                }
+                if (speechModel != null) {
+                    TextButton(onClick = viewModel::deleteSpeech) { Text(stringResource(R.string.feature_assistant_speech_model_delete)) }
+                }
+            }
+            Text(stringResource(R.string.feature_assistant_speech_language), style = MaterialTheme.typography.titleSmall)
+            LpSegmentedChoice(
+                options = SpeechLanguage.entries,
+                selected = voice.listenLanguage,
+                onSelect = viewModel::setListenLanguage,
+                label = {
+                    stringResource(
+                        when (it) {
+                            SpeechLanguage.ENGLISH -> R.string.feature_assistant_speech_en
+                            SpeechLanguage.SINHALA -> R.string.feature_assistant_speech_si
                         },
                     )
                 },

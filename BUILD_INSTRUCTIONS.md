@@ -24,6 +24,18 @@ The C: drive on the dev machine is full. `build.ps1` points Java, Gradle's cache
                                              # on-device tests (phone connected, USB debugging on)
 ```
 
+The native AI code comes from two git submodules. After cloning, run `git submodule update --init` (llama.cpp and whisper.cpp in `third_party/`).
+
+The speech recognition test (`:core:llm:connectedDebugAndroidTest`) needs a Whisper model, which is never part of the project. Pass the folder that holds one, quoted in PowerShell:
+
+```powershell
+.\build.ps1 :core:llm:connectedDebugAndroidTest '-PwhisperTestModelDir=D:/models/whisper'
+```
+
+Without it the test is skipped.
+
+Run on-device tests per library module only. Never run `connectedDebugAndroidTest` for `:app` or for all modules on a phone with real data: it uninstalls the app and deletes its data.
+
 Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (package `com.lifepilot.app.debug`, so it can sit next to a release build).
 
 ## Release build

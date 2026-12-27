@@ -64,6 +64,19 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material3.LinearProgressIndicator
+import com.lifepilot.domain.voice.ListenResult
+import com.lifepilot.domain.voice.ListenState
 import com.lifepilot.domain.voice.SpeakResult
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.StopCircle
@@ -104,10 +117,37 @@ fun AssistantScreen(
     val voiceProblem = state.voiceProblem?.let {
         stringResource(if (it == SpeakResult.NO_VOICE) R.string.feature_assistant_voice_no_voice else R.string.feature_assistant_voice_no_engine)
     }
+    // Shown in the screen's own scope: clearing the problem must not cancel the message.
+    val scope = rememberCoroutineScope()
     LaunchedEffect(voiceProblem) {
         if (voiceProblem != null) {
             viewModel.clearVoiceProblem()
-            snackbar.showSnackbar(voiceProblem)
+            scope.launch { snackbar.showSnackbar(voiceProblem) }
+        }
+    }
+    // Spoken words go into the message box, to check before sending.
+    LaunchedEffect(state.heard) {
+        state.heard?.let { said ->
+            input = listOf(input.trim(), said).filter { it.isNotEmpty() }.joinToString(" ")
+            viewModel.heardShown()
+        }
+    }
+    val listenProblem = state.listenProblem?.let { listenMessage(it) }
+    LaunchedEffect(listenProblem) {
+        if (listenProblem != null) {
+            viewModel.clearListenProblem()
+            scope.launch { snackbar.showSnackbar(listenProblem) }
+        }
+    }
+    val context = LocalContext.current
+    val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) viewModel.listen() else viewModel.showListenProblem(ListenResult.NoPermission)
+    }
+    val onMic = {
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            viewModel.listen()
+        } else {
+            askMic.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
 
@@ -198,18 +238,23 @@ fun AssistantScreen(
                     }
                 }
             }
-            ModeChips(state.mode, enabled = !state.busy, onMode = viewModel::setMode)
-            InputBar(
-                text = input,
-                onTextChange = { input = it },
-                mode = state.mode,
-                busy = state.busy,
-                onSend = {
-                    viewModel.send(input)
-                    input = ""
-                },
-                onStop = viewModel::stop,
-            )
+            ModeChips(state.mode, enabled = !state.busy && !state.listening, onMode = viewModel::setMode)
+            if (state.listening) {
+                ListenBar(state.listen, onDone = viewModel::finishListening, onCancel = viewModel::cancelListening)
+            } else {
+                InputBar(
+                    text = input,
+                    onTextChange = { input = it },
+                    mode = state.mode,
+                    busy = state.busy,
+                    onSend = {
+                        viewModel.send(input)
+                        input = ""
+                    },
+                    onStop = viewModel::stop,
+                    onMic = onMic,
+                )
+            }
         }
     }
 }
@@ -348,7 +393,15 @@ private fun LiveBubble(live: LiveReply) {
 }
 
 @Composable
-private fun InputBar(text: String, onTextChange: (String) -> Unit, mode: AssistantMode, busy: Boolean, onSend: () -> Unit, onStop: () -> Unit) {
+private fun InputBar(
+    text: String,
+    onTextChange: (String) -> Unit,
+    mode: AssistantMode,
+    busy: Boolean,
+    onSend: () -> Unit,
+    onStop: () -> Unit,
+    onMic: () -> Unit,
+) {
     Surface(tonalElevation = 2.dp) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -379,13 +432,61 @@ private fun InputBar(text: String, onTextChange: (String) -> Unit, mode: Assista
                 FilledIconButton(onClick = onStop, modifier = Modifier.testTag("chat_stop")) {
                     Icon(Icons.Outlined.Stop, contentDescription = stringResource(R.string.feature_assistant_stop))
                 }
+            } else if (text.isBlank()) {
+                // Talk instead of typing; the words appear in the box to check before sending.
+                FilledIconButton(onClick = onMic, modifier = Modifier.testTag("chat_mic")) {
+                    Icon(Icons.Outlined.Mic, contentDescription = stringResource(R.string.feature_assistant_talk))
+                }
             } else {
-                FilledIconButton(onClick = onSend, enabled = text.isNotBlank(), modifier = Modifier.testTag("chat_send")) {
+                FilledIconButton(onClick = onSend, modifier = Modifier.testTag("chat_send")) {
                     Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = stringResource(R.string.feature_assistant_send))
                 }
             }
         }
     }
+}
+
+/** Shown instead of the message box while the microphone is on. */
+@Composable
+internal fun ListenBar(listen: ListenState, onDone: () -> Unit, onCancel: () -> Unit) {
+    Surface(tonalElevation = 2.dp) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(LpSpacing.s),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = LpSpacing.m, vertical = LpSpacing.s).testTag("chat_listen_bar"),
+        ) {
+            IconButton(onClick = onCancel, modifier = Modifier.testTag("chat_listen_cancel")) {
+                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.feature_assistant_cancel))
+            }
+            Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(LpSpacing.xs)) {
+                when (listen) {
+                    is ListenState.Listening -> {
+                        Text(stringResource(R.string.feature_assistant_listening), style = MaterialTheme.typography.bodyLarge)
+                        LinearProgressIndicator(progress = { listen.level }, modifier = Modifier.fillMaxWidth())
+                    }
+                    else -> {
+                        Text(stringResource(R.string.feature_assistant_transcribing), style = MaterialTheme.typography.bodyLarge)
+                        LinearProgressIndicator(Modifier.fillMaxWidth())
+                    }
+                }
+            }
+            if (listen is ListenState.Listening) {
+                FilledIconButton(onClick = onDone, modifier = Modifier.testTag("chat_listen_done")) {
+                    Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.feature_assistant_listen_done))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun listenMessage(problem: ListenResult): String? = when (problem) {
+    ListenResult.NothingHeard -> stringResource(R.string.feature_assistant_listen_nothing)
+    ListenResult.NoModel -> stringResource(R.string.feature_assistant_listen_no_model)
+    ListenResult.NoPermission -> stringResource(R.string.feature_assistant_listen_no_permission)
+    ListenResult.MicBusy -> stringResource(R.string.feature_assistant_listen_mic_busy)
+    ListenResult.Failed -> stringResource(R.string.feature_assistant_listen_failed)
+    is ListenResult.Heard, ListenResult.Cancelled -> null
 }
 
 /** Chat (can do things), answers from the user's files, a tutor, or a coding helper. */
