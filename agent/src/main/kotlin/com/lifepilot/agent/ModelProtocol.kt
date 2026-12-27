@@ -114,7 +114,7 @@ object ModelProtocol {
      * Pulls the "text" of a reply out of the JSON while it is still being generated, so the
      * answer appears word by word. Other types show nothing until they have run.
      */
-    class ReplyStreamer {
+    class ReplyStreamer(private val start: Regex = REPLY_START) {
         private val raw = StringBuilder()
         private var emitted = 0
         private var inText = false
@@ -126,7 +126,7 @@ object ModelProtocol {
             raw.append(piece)
             if (done) return ""
             if (!inText) {
-                val match = REPLY_START.find(raw) ?: return ""
+                val match = start.find(raw) ?: return ""
                 inText = true
                 emitted = match.range.last + 1
             }

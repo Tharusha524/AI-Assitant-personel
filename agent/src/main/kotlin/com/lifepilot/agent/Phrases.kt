@@ -37,6 +37,10 @@ internal interface Phrases {
     fun overdue(): String
     fun weekSummary(lastWeek: Boolean, tasks: Int, tasksBefore: Int, focusMinutes: Long, habitsPercent: Int?): String
     fun quietWeek(lastWeek: Boolean): String
+    fun notInFiles(): String
+    fun fromSources(names: String): String
+    /** Starts with "⚠" so the chat shows it as a warning. */
+    fun dangerous(commands: String): String
 
     fun day(date: LocalDate, today: LocalDate): String
     fun time(time: LocalTime): String
@@ -91,6 +95,9 @@ private object EnglishPhrases : Phrases {
     override fun habitDone(title: String) = "Marked \"$title\" as done today."
     override fun habitAlreadyDone(title: String) = "\"$title\" was already done today."
     override fun focusStarted(minutes: Int) = "Started a $minutes-minute focus timer."
+    override fun notInFiles() = "I couldn't find anything about that in your notes, memory or documents."
+    override fun fromSources(names: String) = "From: $names"
+    override fun dangerous(commands: String) = "⚠ Careful: $commands can delete your work. Check before running it."
     override fun cancelled() = "OK, I didn't change anything."
     override fun failed() = "Sorry, that didn't work. Nothing was changed."
     override fun noModel() =
@@ -157,6 +164,9 @@ private object SinhalaPhrases : Phrases {
     override fun habitDone(title: String) = "\"$title\" අද කළා ලෙස සටහන් කළා."
     override fun habitAlreadyDone(title: String) = "\"$title\" අද දැනටමත් කර ඇත."
     override fun focusStarted(minutes: Int) = "විනාඩි $minutes ක focus timer එකක් පටන් ගත්තා."
+    override fun notInFiles() = "ඔබේ සටහන්, මතකය හෝ ලේඛනවල ඒ ගැන කිසිවක් හමු වුණේ නැහැ."
+    override fun fromSources(names: String) = "මූලාශ්‍ර: $names"
+    override fun dangerous(commands: String) = "⚠ පරිස්සමින්: $commands මගින් ඔබේ වැඩ මැකී යා හැක. ධාවනය කිරීමට පෙර පරීක්ෂා කරන්න."
     override fun cancelled() = "හරි, කිසිවක් වෙනස් කළේ නැහැ."
     override fun failed() = "සමාවන්න, එය සාර්ථක වුණේ නැහැ. කිසිවක් වෙනස් වුණේ නැහැ."
     override fun noModel() =
@@ -227,6 +237,9 @@ private object SinglishPhrases : Phrases {
     override fun habitDone(title: String) = "\"$title\" ada kala kiyala mark kala."
     override fun habitAlreadyDone(title: String) = "\"$title\" ada kalin kala."
     override fun focusStarted(minutes: Int) = "Minithtu $minutes ka focus timer ekak start kala."
+    override fun notInFiles() = "Oyage notes, memory, documents wala eka gana mukuth hambune nehe."
+    override fun fromSources(names: String) = "From: $names"
+    override fun dangerous(commands: String) = "⚠ Parissamen: $commands nisa oyage wada makila yanna puluwan. Run karanna kalin check karanna."
     override fun cancelled() = "Hari, mukuth wenas kale nehe."
     override fun failed() = "Sorry, eka une nehe. Mukuth wenas une nehe."
     override fun noModel() =

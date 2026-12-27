@@ -9,6 +9,7 @@ import com.lifepilot.domain.knowledge.DocumentReadError
 import com.lifepilot.domain.knowledge.DocumentReadException
 import com.lifepilot.domain.knowledge.DocumentTextReader
 import com.lifepilot.domain.knowledge.ExtractedDocument
+import com.lifepilot.domain.knowledge.TextChunker
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -85,7 +86,7 @@ class AndroidDocumentTextReader @Inject constructor(
             return (1..doc.numberOfPages).map { page ->
                 stripper.startPage = page
                 stripper.endPage = page
-                stripper.getText(doc).also {
+                TextChunker.unwrapLines(stripper.getText(doc)).also {
                     total += it.length
                     if (total > DocumentLimits.MAX_CHARS) throw DocumentReadException(DocumentReadError.TOO_LARGE)
                 }

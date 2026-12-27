@@ -17,8 +17,8 @@ Last updated: 2026-12-27
 | 6 — AI Brain (English first, tool calls, memory, model manager, Sinhala text) | Verified on physical device (Samsung SM-A217F); Sinhala/Singlish free answers weak |
 | 7 — Finance and lifestyle | Done (verified on physical device) |
 | 8 — Analytics | Done (verified on physical device) |
-| 9 — Documents, knowledge search, study and developer helpers | In progress: part 1 (documents and keyword search) verified on physical device; AI parts not started |
-| 10 — Voice (English first; Sinhala experimental) | Not started |
+| 9 — Documents, knowledge search, study and developer helpers | Parts 1 and 2 verified on physical device; part 3 (meaning search, optional model) not started |
+| 10 — Voice (English first; Sinhala experimental) | Part 1 (spoken replies) checked on physical device; speech recognition not started (needs a Whisper model download) |
 | 10.5 — RoboFace companion (animated face, speaks reminders) | Not started |
 | 11 — Optimization | Not started |
 | 12 — Final testing and release | Not started |
@@ -69,13 +69,15 @@ Last updated: 2026-12-27
 | **Weekly summary notification** (last evening of the week, 19:00; can be turned off; lock screen shows no numbers) | 8 | Verified on physical device (notification test on the phone; alarm set for 19:00 Sunday) |
 | **"How was my week?"** in the assistant (English, Singlish, Sinhala; no model needed) | 8 | Verified on physical device (English); Singlish/Sinhala unit-tested |
 | **Documents** (added): import PDF, Word (.docx), TXT and Markdown; read with page labels; rename, delete | 9 | Verified on physical device |
-| Documents: summarize, ask questions, study notes (needs the AI model) | 9 | Not started |
+| Documents: summary, study notes, ask questions with page sources, save as note (needs the AI model) | 9 | Verified on physical device (summary 43 s, answer 27 s on the test phone) |
+| **Answers checked against your files** (added): the model must say if the sources have the answer; invented names or numbers are reported as "not found" | 9 | Verified on physical device |
 | **Knowledge search** (added): keyword search (BM25) over notes, AI memory and documents, opens the found page | 9 | Verified on physical device |
 | Knowledge search by meaning (local embeddings, optional model) | 9 | Not started |
 | Database v9 (documents, document chunks) with migration from v8 and v1 | 9 | Verified on physical device (migration tests on the phone; phone app upgraded from v8) |
-| **Study helper** (added): explain topics, quizzes, multiple choice, flashcards, revision plans | 9 | Not started |
-| **Developer helper** (added): explain code and errors, SQL, Git, code snippets | 9 | Not started |
-| **Voice** (added): microphone button, offline speech recognition (whisper.cpp), spoken replies (Android TTS), voice history; English first, Sinhala/Singlish experimental | 10 | Not started |
+| **Study helper** (added): quizzes (multiple choice, score), flashcards, revision plans that become tasks; from a topic or a document; explain topics in the assistant's Study mode | 9 | Verified on physical device (quiz, flashcards); revision plan unit- and screen-tested |
+| **Developer helper** (added): assistant Code mode for code, errors, SQL and Git, with code blocks, a checked Git/SQL cheat sheet and a warning on commands that delete work | 9 | Verified on physical device |
+| Assistant modes: Chat, My files (answers from notes, memory and documents with sources), Study, Code | 9 | Verified on physical device |
+| **Voice** (added): microphone button, offline speech recognition (whisper.cpp), spoken replies (Android TTS), voice history; English first, Sinhala/Singlish experimental | 10 | Spoken replies done (Read aloud on each answer, Speak replies, speed, test voice); speech recognition not started |
 | **RoboFace** (added): animated robot face with expressions driven by the assistant's real state, own screen (opened from Home and from reminders), speaks reminders, optional morning/evening check-ins, optional floating bubble, settings (name, voice, speed, quiet hours) | 10.5 | Not started |
 | Settings / More (tools list, appearance, date/time, day rhythm, planning, focus lengths, reminders status, about done; AI, data, licences not yet) | 1–12 | In progress |
 | Backup / restore / export / delete all data (optional AES-256 password) | 5 | Verified on physical device (encrypted backup and restore, wrong password) |
@@ -99,6 +101,10 @@ Last updated: 2026-12-27
 10. Extra screens go into the More tab, so the bottom bar stays simple.
 
 ## Known gaps in Phase 9 so far
+
+- The 0.8B model makes mistakes: about half the quiz questions in a test were good; one had a doubtful answer. Screens say the AI can be wrong. Quiz and flashcards from a typed topic come from the model's own knowledge, and say so.
+- Long documents: summaries and quizzes read parts spread from start to end (about 3,600 characters), and say so.
+- Speed on the test phone: summary about 45 s, answer about 30 s, quiz about 70 s, flashcards about 60 s.
 
 - Scanned PDFs (pictures of pages) have no text and are refused with a clear message; there is no OCR.
 - Search matches words, not meaning: "car" does not find "vehicle". Meaning search needs a separate small embedding model (planned, optional, download only with approval).

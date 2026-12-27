@@ -43,4 +43,27 @@
     <string name="feature_documents_save">Save</string>
     <string name="feature_documents_name">Name</string>
     <string name="feature_documents_gone">This document was deleted.</string>
+    <string name="feature_documents_ai_tools">AI tools</string>
+    <string name="feature_documents_ai_summary">Summary</string>
+    <string name="feature_documents_ai_notes">Study notes</string>
+    <string name="feature_documents_ai_ask">Ask about this document</string>
+    <string name="feature_documents_ai_study">Quiz, flashcards and plan</string>
+    <string name="feature_documents_ai_intro">Written by the AI on this phone from your document. It can be wrong, so check important facts. On this phone it can take a minute or two.</string>
+    <string name="feature_documents_ai_ask_intro">Ask a question. The AI on this phone answers only from this document and shows the pages it used. It can take a minute.</string>
+    <string name="feature_documents_ai_loading">Loading the AI model…</string>
+    <string name="feature_documents_ai_reading">Reading the document…</string>
+    <string name="feature_documents_ai_partial">The document is long, so this was made from parts of it spread from start to end.</string>
+    <string name="feature_documents_ai_source_part">Part %1$d</string>
+    <string name="feature_documents_ai_stop">Stop</string>
+    <string name="feature_documents_ai_retry">Try again</string>
+    <string name="feature_documents_ai_save">Save as note</string>
+    <string name="feature_documents_ai_saved">Saved to Notes</string>
+    <string name="feature_documents_ai_set_up">Add a model</string>
+    <string name="feature_documents_ai_no_model">No AI model yet. Add one in More, AI models.</string>
+    <string name="feature_documents_ai_not_found">I couldn\'t find the answer in this document. Try asking in other words.</string>
+    <string name="feature_documents_ai_stopped">Stopped.</string>
+    <string name="feature_documents_ai_failed">Sorry, the AI could not do that. Try again.</string>
+    <string name="feature_documents_ai_question_hint">Ask about this document…</string>
+    <string name="feature_documents_ai_send">Ask</string>
+    <string name="feature_documents_ai_note_title">%1$s: %2$s</string>
 </resources>

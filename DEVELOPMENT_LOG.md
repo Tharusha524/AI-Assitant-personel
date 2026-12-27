@@ -99,3 +99,25 @@
 - Fixed during phone testing: "rebasing" did not find "rebase" (word-form rules made consistent, test added); size showed "0 B" when the file's app reported no size (now counted while reading).
 - Tested on the phone: database upgrade 8→9 on real data; imported a 2-page PDF and a Word file; searched; opened a result on page 2; deleted. Test documents and files removed afterwards.
 - 220 JVM tests (debug and plain JVM modules) and device tests (documents 4, database 15, data 56, documents screen 5) pass.
+
+## 2026-12-27 — Phase 9, part 2: AI helpers
+
+- `agent/knowledge`: one helper for every AI writing job. `SourcePicker` gives the model only what fits (best search hits for a question; parts spread through a document for a summary). Prompts are short and fixed per job. Too-long prompts are retried with less text.
+- Documents: ✨ menu on a document with Summary, Study notes, Ask (answers with page chips that open the page), Save as note.
+- `:feature:study` (More > Study helper): quiz with score, flashcards, revision plan from an exam date (topics from the model, dates from code, tasks added only after a tap). Works from a typed topic or a document.
+- Assistant: Chat / My files / Study / Code chips. Only Chat can run actions. Code blocks shown in a code font; Markdown marks cleaned.
+- Found on the phone and fixed: the model invented an answer ("discovered by Virgil von Koenigswald in 1862") for a question the document did not answer. Answers from files now need a "found" flag first, and names or numbers not in the sources make the answer "not found". Quiz options came with "a. b. c." labels that were wrong after shuffling (removed in code); "all of the above" questions keep their order. PDF lines broken mid-sentence are joined on import.
+- Code mode gave a wrong and harmful answer on the phone: for "undo my last commit but keep the changes" it suggested `git reset --hard HEAD`, which deletes the changes. Fixed three ways: the prompt now answers how-to questions directly and avoids deleting commands; `DevRecipes`, a small checked cheat sheet of common Git and SQL questions and errors, is added to the prompt when the question matches (the phone then answered `git reset --soft HEAD~1`); and `DangerCheck` puts a red warning under any answer that contains a command that can delete work (reset --hard, push --force, rm -rf, DROP, DELETE/UPDATE without WHERE…).
+- Inline `code` shows in a code font; the "From:" line names each file once with its pages ("Biology (p. 1, 3)").
+- Checked on the phone: summary, ask with page chips, "not found" for an answer that is not in the file, quiz, flashcards, revision plan (7 tasks added with the right dates, then deleted), Save as note, and the My files, Study and Code modes. Test data was removed afterwards.
+- Tests: agent 65 JVM tests; on the phone feature:assistant 3, feature:study 6, feature:documents 8, core:documents 4 (library modules only).
+- The model was copied to the app's private folder straight from the computer (one copy on the phone, checksum matched) and turned on in AI models.
+
+## 2026-12-27 — Phase 10, part 1: spoken replies
+
+- `domain/voice`: `Speaker`, `VoiceSettings`, `SpeechText` (what is read aloud: no code, no [1], no links or Markdown; list items become sentences; long text split between sentences). New `:core:voice` with `AndroidSpeaker` (Android text-to-speech, the voice already on the phone; music is lowered while it speaks). Voice settings are kept in their own small file (`voice_settings`), not in backups, like the AI settings.
+- Assistant: a speaker button on every answer (tap again to stop); "Speak replies" reads each new answer aloud. AI models and settings has a Voice section: Speak replies, speed (slow, normal, fast), Test voice, and whether a Sinhala voice is on the phone.
+- On the phone (Samsung TTS): English speaks, stop works, a new answer stops the one before; a chat answer was read aloud with Speak replies on. No Sinhala voice is installed, so Sinhala answers are shown but not read; the app says so.
+- Tests: domain SpeechText 5; on the phone core:voice 3 and feature:assistant 3.
+- Next: offline speech recognition with whisper.cpp needs a Whisper model download (about 75 to 150 MB), so it waits for approval.
+

@@ -6,6 +6,13 @@
     <string name="feature_assistant_memory">What the assistant remembers</string>
     <string name="feature_assistant_models">AI models and settings</string>
     <string name="feature_assistant_hint">Ask or tell me to do something…</string>
+    <string name="feature_assistant_hint_files">Ask about your notes and documents…</string>
+    <string name="feature_assistant_hint_study">What do you want to learn?</string>
+    <string name="feature_assistant_hint_code">Paste code or an error, or ask about SQL or Git…</string>
+    <string name="feature_assistant_mode_chat">Chat</string>
+    <string name="feature_assistant_mode_files">My files</string>
+    <string name="feature_assistant_mode_study">Study</string>
+    <string name="feature_assistant_mode_code">Code</string>
     <string name="feature_assistant_send">Send</string>
     <string name="feature_assistant_stop">Stop</string>
     <string name="feature_assistant_thinking">Thinking…</string>
@@ -95,4 +102,19 @@
     <string name="feature_assistant_status_ready">In memory: %1$s</string>
     <string name="feature_assistant_unload_now">Free memory now</string>
     <string name="feature_assistant_privacy">Models run on this phone. Nothing you type is sent anywhere.</string>
+    <string name="feature_assistant_read_aloud">Read aloud</string>
+    <string name="feature_assistant_stop_reading">Stop reading</string>
+    <string name="feature_assistant_voice_no_voice">This phone has no voice for this language. You can add one in the phone\'s Settings, Text-to-speech.</string>
+    <string name="feature_assistant_voice_no_engine">The phone\'s voice could not start. Check Settings, Text-to-speech.</string>
+    <string name="feature_assistant_voice">Voice</string>
+    <string name="feature_assistant_speak_replies">Speak replies</string>
+    <string name="feature_assistant_speak_replies_desc">Read each new answer aloud with the phone\'s own voice. Nothing is sent anywhere.</string>
+    <string name="feature_assistant_speech_rate">Speaking speed</string>
+    <string name="feature_assistant_rate_slow">Slow</string>
+    <string name="feature_assistant_rate_normal">Normal</string>
+    <string name="feature_assistant_rate_fast">Fast</string>
+    <string name="feature_assistant_voice_test">Test voice</string>
+    <string name="feature_assistant_voice_test_text">Hi, I am LifePilot. This is how I sound.</string>
+    <string name="feature_assistant_voice_sinhala_yes">A Sinhala voice is on this phone.</string>
+    <string name="feature_assistant_voice_sinhala_no">No Sinhala voice on this phone, so Sinhala answers are shown but not read aloud. You can add one in the phone\'s Settings, Text-to-speech.</string>
 </resources>

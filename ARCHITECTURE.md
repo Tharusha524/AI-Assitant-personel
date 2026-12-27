@@ -23,7 +23,8 @@ MVVM with Clean Architecture layers:
 :feature:finance          Money: month overview, charts, budgets, entries, categories, savings goals
 :feature:lifestyle        Health and lifestyle: water, exercise, sleep, medicine
 :feature:analytics        Insights: week and month reports (tasks, habits, focus, money, health), weekly summary switch
-:feature:documents        Documents and search: import, reading view, search over notes, memory and documents
+:feature:documents        Documents and search: import, reading view, search; AI summary, study notes, questions with sources
+:feature:study            Study helper: quiz, flashcards, revision plan (from a topic or a document)
 :feature:assistant        (Phase 6)
 :feature:settings         "More" tab: tools list and all user preferences
 :data                     Repository implementations + Hilt bindings
@@ -33,6 +34,7 @@ MVVM with Clean Architecture layers:
 :core:database            Room database, entities, DAOs
 :core:datastore           Preferences DataStore and mapping
 :core:documents           Reads the text of PDF (PdfBox-Android), Word .docx and text files; size and text limits
+:core:voice               Spoken replies with the phone's own text-to-speech voice (Speaker); offline speech recognition goes here next
 :core:notifications       Task, habit and lifestyle (medicine, water, bedtime) reminders, weekly summary, focus timer, snooze, rescheduling receivers
 build-logic/convention    Gradle convention plugins (one place for shared build settings)
 ```
@@ -65,7 +67,7 @@ core:designsystem ──> domain   (models only: enums and DayRhythm, to label t
 
 Analytics has no tables of its own. `AnalyticsReporter` (domain) reads the existing repositories and builds a `PeriodReport`; the Insights screen, the weekly summary notification and the assistant ("how was my week") all use it, so they always show the same numbers.
 
-Search: `KnowledgeSearch` (domain) gathers notes, memories and document chunks and ranks them with `KeywordSearch` (BM25, title words count double). It is plain Kotlin with no index to keep in sync, which is fast enough for a phone's worth of notes and documents. The Phase 9 AI helpers will use the same search to find the parts of a document to give the model.
+Search: `KnowledgeSearch` (domain) gathers notes, memories and document chunks and ranks them with `KeywordSearch` (BM25, title words count double). It is plain Kotlin with no index to keep in sync, which is fast enough for a phone's worth of notes and documents. The AI helpers (`agent/knowledge`: `KnowledgeHelper`, `SourcePicker`, `Grounding`, `StudyFormats`, `RevisionPlanner`) use the same search to pick the parts to give the model, so the documents screen, the study helper and the assistant's My files / Study / Code modes share one implementation. Answers from the user's files are JSON with a "found" flag and are checked in code: names and numbers must appear in the sources. Quiz, flashcard and topic answers are forced into exact JSON shapes by a grammar and checked item by item. Revision dates are computed in code, never by the model, and tasks are only created when the user taps Add. Voice: `domain/voice` holds the `Speaker` interface, `VoiceSettings` and `SpeechText` (code blocks, citations, links and Markdown are not read out; Sinhala letters pick the Sinhala voice). `:core:voice` implements it with Android `TextToSpeech`, one speaker for the whole app, so RoboFace (Phase 10.5) reuses it. Code mode adds a matching recipe from `DevRecipes` (checked Git and SQL answers) to the prompt, and `DangerCheck` marks any answer containing a command that can delete work with a warning.
 
 Database rules: every version bump has a migration and a migration test. Destructive migration is never used.
 

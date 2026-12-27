@@ -52,6 +52,12 @@ object TextChunker {
     private const val MIN_OVERLAP_MATCH = 10
 
     /** Joins broken lines, keeps paragraph breaks, and drops control characters. */
+    /**
+     * PDFs keep the line breaks of the printed page, so a sentence can be cut in the middle.
+     * A line that starts with a small letter continues the one before it, and is joined to it.
+     */
+    fun unwrapLines(text: String): String = text.replace(WRAPPED_LINE, " ")
+
     internal fun clean(text: String): String = text
         .replace("\r\n", "\n").replace('\r', '\n')
         .replace(CONTROL, "")
@@ -79,6 +85,7 @@ object TextChunker {
     private val SPACES = Regex("[ \\t\\u00A0]+")
     private val TRAILING_SPACE = Regex(" ?\\n ?")
     private val MANY_BREAKS = Regex("\\n{3,}")
+    private val WRAPPED_LINE = Regex("(?<=[\\p{L}\\p{N},;)])[ \\t]*\\r?\\n[ \\t]*(?=\\p{Ll})")
 
     // ". ", "? ", "! " and the Sinhala full stop "෴" or "।" followed by a space or line end.
     private val SENTENCE_END = Regex("[.!?\\u0DF4\\u0964][\"')\\]]?(?=\\s)")

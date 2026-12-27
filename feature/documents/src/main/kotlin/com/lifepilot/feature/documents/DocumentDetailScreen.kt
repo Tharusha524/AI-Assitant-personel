@@ -15,10 +15,17 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.QuestionAnswer
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.automirrored.outlined.ShortText
+import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,18 +53,38 @@ import com.lifepilot.core.designsystem.theme.LpSpacing
 import com.lifepilot.domain.knowledge.DocumentLimits
 
 @Composable
-fun DocumentDetailScreen(onBack: () -> Unit, viewModel: DocumentDetailViewModel = hiltViewModel()) {
+fun DocumentDetailScreen(
+    onBack: () -> Unit,
+    onTool: (documentId: Long, DocumentTool) -> Unit,
+    onStudy: (documentId: Long) -> Unit,
+    viewModel: DocumentDetailViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.deleted) { if (state.deleted) onBack() }
-    DocumentDetailContent(state, onBack, onRename = viewModel::rename, onDelete = viewModel::delete)
+    DocumentDetailContent(
+        state,
+        onBack,
+        onRename = viewModel::rename,
+        onDelete = viewModel::delete,
+        onTool = { tool -> state.document?.let { onTool(it.id, tool) } },
+        onStudy = { state.document?.let { onStudy(it.id) } },
+    )
 }
 
 private enum class DetailDialog { RENAME, DELETE }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DocumentDetailContent(state: DocumentDetailState, onBack: () -> Unit, onRename: (String) -> Unit, onDelete: () -> Unit) {
+fun DocumentDetailContent(
+    state: DocumentDetailState,
+    onBack: () -> Unit,
+    onRename: (String) -> Unit,
+    onDelete: () -> Unit,
+    onTool: (DocumentTool) -> Unit = {},
+    onStudy: () -> Unit = {},
+) {
     var dialog by rememberSaveable { mutableStateOf<DetailDialog?>(null) }
+    var aiMenu by rememberSaveable { mutableStateOf(false) }
     val doc = state.document
     Scaffold(
         topBar = {
@@ -70,6 +97,31 @@ fun DocumentDetailContent(state: DocumentDetailState, onBack: () -> Unit, onRena
                 title = { Text(doc?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 actions = {
                     if (doc != null) {
+                        Box {
+                            IconButton(onClick = { aiMenu = true }, modifier = Modifier.testTag("document_ai")) {
+                                Icon(Icons.Outlined.AutoAwesome, stringResource(R.string.feature_documents_ai_tools))
+                            }
+                            DropdownMenu(expanded = aiMenu, onDismissRequest = { aiMenu = false }) {
+                                listOf(
+                                    Triple(DocumentTool.SUMMARY, Icons.AutoMirrored.Outlined.ShortText, "document_ai_summary"),
+                                    Triple(DocumentTool.NOTES, Icons.Outlined.School, "document_ai_notes"),
+                                    Triple(DocumentTool.ASK, Icons.Outlined.QuestionAnswer, "document_ai_ask"),
+                                ).forEach { (tool, icon, tag) ->
+                                    DropdownMenuItem(
+                                        text = { Text(toolName(tool)) },
+                                        leadingIcon = { Icon(icon, null) },
+                                        onClick = { aiMenu = false; onTool(tool) },
+                                        modifier = Modifier.testTag(tag),
+                                    )
+                                }
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.feature_documents_ai_study)) },
+                                    leadingIcon = { Icon(Icons.Outlined.Quiz, null) },
+                                    onClick = { aiMenu = false; onStudy() },
+                                    modifier = Modifier.testTag("document_ai_study"),
+                                )
+                            }
+                        }
                         IconButton(onClick = { dialog = DetailDialog.RENAME }, modifier = Modifier.testTag("document_rename")) {
                             Icon(Icons.Outlined.Edit, stringResource(R.string.feature_documents_rename))
                         }

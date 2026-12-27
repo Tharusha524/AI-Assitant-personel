@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -96,6 +97,7 @@ data class MoreTools(
     val onOpenLifestyle: () -> Unit = {},
     val onOpenInsights: () -> Unit = {},
     val onOpenDocuments: () -> Unit = {},
+    val onOpenStudy: () -> Unit = {},
     val onOpenAiModels: () -> Unit = {},
     val onOpenAiMemory: () -> Unit = {},
     /** Adds the Today widget to the Home screen; null when the Home screen app cannot. */
@@ -145,6 +147,7 @@ fun SettingsContent(
                 item {
                     ToolRow(Icons.AutoMirrored.Outlined.StickyNote2, stringResource(R.string.feature_settings_tool_notes), stringResource(R.string.feature_settings_tool_notes_desc), tools.onOpenNotes, "more_notes")
                     ToolRow(Icons.Outlined.Description, stringResource(R.string.feature_settings_tool_documents), stringResource(R.string.feature_settings_tool_documents_desc), tools.onOpenDocuments, "more_documents")
+                    ToolRow(Icons.Outlined.School, stringResource(R.string.feature_settings_tool_study), stringResource(R.string.feature_settings_tool_study_desc), tools.onOpenStudy, "more_study")
                     ToolRow(Icons.Outlined.Memory, stringResource(R.string.feature_settings_tool_ai_models), stringResource(R.string.feature_settings_tool_ai_models_desc), tools.onOpenAiModels, "more_ai_models")
                     ToolRow(Icons.Outlined.Psychology, stringResource(R.string.feature_settings_tool_ai_memory), stringResource(R.string.feature_settings_tool_ai_memory_desc), tools.onOpenAiMemory, "more_ai_memory")
                 }

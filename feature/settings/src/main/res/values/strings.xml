@@ -53,6 +53,8 @@
     <string name="feature_settings_tool_lifestyle_desc">Water, exercise, sleep and medicine reminders</string>
     <string name="feature_settings_tool_documents">Documents and search</string>
     <string name="feature_settings_tool_documents_desc">Import PDF, Word and text files; search notes, memory and documents</string>
+    <string name="feature_settings_tool_study">Study helper</string>
+    <string name="feature_settings_tool_study_desc">Quizzes, flashcards and revision plans from a topic or your documents</string>
     <string name="feature_settings_tool_insights">Insights</string>
     <string name="feature_settings_tool_insights_desc">Your week and month: tasks, habits, focus, money and health</string>
     <string name="feature_settings_tool_money">Money</string>

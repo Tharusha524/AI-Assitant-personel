@@ -64,6 +64,15 @@ import com.lifepilot.domain.ai.EngineState
 import com.lifepilot.domain.ai.LanguageModel
 import com.lifepilot.domain.ai.ReplyLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.lifepilot.domain.voice.SpeakResult
+import com.lifepilot.domain.voice.Speaker
+import com.lifepilot.domain.voice.SpeakerState
+import com.lifepilot.domain.voice.SpeechLanguage
+import com.lifepilot.domain.voice.VoiceSettings
+import com.lifepilot.domain.voice.VoiceSettingsRepository
+import kotlinx.coroutines.flow.map
+import androidx.compose.material.icons.outlined.StopCircle
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -76,7 +85,35 @@ class ModelsViewModel @Inject constructor(
     private val manager: ModelManager,
     private val settingsRepository: AiSettingsRepository,
     private val model: LanguageModel,
+    private val voiceRepository: VoiceSettingsRepository,
+    private val speaker: Speaker,
 ) : ViewModel() {
+    val voice: StateFlow<VoiceSettings> = voiceRepository.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), VoiceSettings())
+    val testing: StateFlow<Boolean> = speaker.state.map { it == SpeakerState.Speaking(TEST_KEY) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    /** Null until checked. */
+    val sinhalaVoice = MutableStateFlow<Boolean?>(null)
+    val voiceProblem = MutableStateFlow<SpeakResult?>(null)
+
+    fun checkVoices() = viewModelScope.launch { sinhalaVoice.value = speaker.supports(SpeechLanguage.SINHALA) }
+    fun setSpeakReplies(on: Boolean) = viewModelScope.launch { voiceRepository.setSpeakReplies(on) }
+    fun setRate(rate: Float) = viewModelScope.launch { voiceRepository.setSpeechRate(rate) }
+
+    fun testVoice(text: String) {
+        if (testing.value) {
+            speaker.stop()
+            return
+        }
+        viewModelScope.launch {
+            val result = speaker.speak(text, TEST_KEY, SpeechLanguage.ENGLISH, voice.value.speechRate)
+            voiceProblem.value = result.takeIf { it == SpeakResult.NO_ENGINE || it == SpeakResult.NO_VOICE || it == SpeakResult.FAILED }
+        }
+    }
+
+    override fun onCleared() {
+        if (testing.value) speaker.stop()
+    }
+
     val installed = MutableStateFlow<List<InstalledModel>?>(null)
     val capacity = MutableStateFlow<DeviceCapacity?>(null)
     val importState: StateFlow<ImportState> = manager.importState
@@ -115,6 +152,11 @@ class ModelsViewModel @Inject constructor(
     fun setUnload(minutes: Int) = viewModelScope.launch { settingsRepository.setUnloadAfterMinutes(minutes) }
     fun setBattery(on: Boolean) = viewModelScope.launch { settingsRepository.setBatterySaver(on) }
     fun setLanguage(language: ReplyLanguage) = viewModelScope.launch { settingsRepository.setReplyLanguage(language) }
+
+    private companion object {
+        /** Not a message id: messages start at 1. */
+        const val TEST_KEY = -1L
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -126,6 +168,11 @@ fun ModelsScreen(onBack: () -> Unit, viewModel: ModelsViewModel = hiltViewModel(
     val importState by viewModel.importState.collectAsStateWithLifecycle()
     val engine by viewModel.engine.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val voice by viewModel.voice.collectAsStateWithLifecycle()
+    val testing by viewModel.testing.collectAsStateWithLifecycle()
+    val sinhalaVoice by viewModel.sinhalaVoice.collectAsStateWithLifecycle()
+    val voiceProblem by viewModel.voiceProblem.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.checkVoices() }
     var toDelete by remember { mutableStateOf<InstalledModel?>(null) }
     fun size(bytes: Long) = Formatter.formatShortFileSize(context, bytes)
 
@@ -262,6 +309,52 @@ fun ModelsScreen(onBack: () -> Unit, viewModel: ModelsViewModel = hiltViewModel(
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
                 modifier = Modifier.toggleable(value = settings.batterySaver, role = Role.Switch, onValueChange = viewModel::setBattery),
             )
+
+            LpSectionHeader(stringResource(R.string.feature_assistant_voice))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.feature_assistant_speak_replies)) },
+                supportingContent = { Text(stringResource(R.string.feature_assistant_speak_replies_desc)) },
+                trailingContent = { Switch(checked = voice.speakReplies, onCheckedChange = null) },
+                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+                modifier = Modifier
+                    .toggleable(value = voice.speakReplies, role = Role.Switch, onValueChange = viewModel::setSpeakReplies)
+                    .testTag("voice_speak_replies"),
+            )
+            Text(stringResource(R.string.feature_assistant_speech_rate), style = MaterialTheme.typography.titleSmall)
+            LpSegmentedChoice(
+                options = VoiceSettings.RATE_CHOICES,
+                selected = VoiceSettings.RATE_CHOICES.minBy { kotlin.math.abs(it - voice.speechRate) },
+                onSelect = viewModel::setRate,
+                label = {
+                    stringResource(
+                        when (VoiceSettings.RATE_CHOICES.indexOf(it)) {
+                            0 -> R.string.feature_assistant_rate_slow
+                            1 -> R.string.feature_assistant_rate_normal
+                            else -> R.string.feature_assistant_rate_fast
+                        },
+                    )
+                },
+            )
+            val testText = stringResource(R.string.feature_assistant_voice_test_text)
+            OutlinedButton(onClick = { viewModel.testVoice(testText) }, modifier = Modifier.testTag("voice_test")) {
+                Icon(if (testing) Icons.Outlined.StopCircle else Icons.AutoMirrored.Outlined.VolumeUp, null)
+                Text(stringResource(if (testing) R.string.feature_assistant_stop_reading else R.string.feature_assistant_voice_test), Modifier.padding(start = LpSpacing.s))
+            }
+            voiceProblem?.let {
+                Text(
+                    stringResource(if (it == SpeakResult.NO_VOICE) R.string.feature_assistant_voice_no_voice else R.string.feature_assistant_voice_no_engine),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            sinhalaVoice?.let {
+                Text(
+                    stringResource(if (it) R.string.feature_assistant_voice_sinhala_yes else R.string.feature_assistant_voice_sinhala_no),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("voice_sinhala"),
+                )
+            }
         }
     }
 

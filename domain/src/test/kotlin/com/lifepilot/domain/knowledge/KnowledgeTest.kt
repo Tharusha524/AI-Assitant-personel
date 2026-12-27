@@ -92,6 +92,15 @@ class KnowledgeTest {
     }
 
     @Test
+    fun wrappedPdfLinesAreJoinedButParagraphsAndSentencesStay() {
+        val pdf = "Three factors limit the rate: light, carbon dioxide\nconcentration and temperature.\nGlucose is stored.\n\nnew paragraph\n- item one\n- item two"
+        assertEquals(
+            "Three factors limit the rate: light, carbon dioxide concentration and temperature.\nGlucose is stored.\n\nnew paragraph\n- item one\n- item two",
+            TextChunker.unwrapLines(pdf),
+        )
+    }
+
+    @Test
     fun readingTextDropsTheOverlapSoNothingShowsTwice() {
         val text = (1..80).joinToString(" ") { "Sentence $it explains idea number ${it * 7} in a few words." }
         val chunks = TextChunker.split(listOf(text), paged = false).mapIndexed { i, c -> DocumentChunk(i.toLong(), 1, i, c.text, c.page) }

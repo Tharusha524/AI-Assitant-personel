@@ -1,5 +1,12 @@
 package com.lifepilot.agent
 
+import com.lifepilot.agent.knowledge.AssistantMode
+import com.lifepilot.agent.knowledge.DangerCheck
+import com.lifepilot.agent.knowledge.HelperError
+import com.lifepilot.agent.knowledge.KnowledgeHelper
+import com.lifepilot.agent.knowledge.SourceRef
+import com.lifepilot.agent.knowledge.TextEvent
+import com.lifepilot.agent.knowledge.TextTask
 import com.lifepilot.agent.time.WhenParser
 import com.lifepilot.core.common.TimeSource
 import com.lifepilot.domain.ai.AiSettingsRepository
@@ -12,6 +19,7 @@ import com.lifepilot.domain.ai.Memory
 import com.lifepilot.domain.ai.MemoryRepository
 import com.lifepilot.domain.ai.ModelUnavailableException
 import com.lifepilot.domain.ai.ReplyLanguage
+import com.lifepilot.domain.knowledge.KnowledgeSource
 import com.lifepilot.domain.repository.TaskRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -50,6 +58,8 @@ sealed interface AssistantEvent {
  * 2. Everything else goes to the local model, which must answer with one JSON action
  *    (see [ModelProtocol]); the action is then run by [ActionExecutor].
  * 3. Without a model, the user is told plainly what works and how to add one.
+ * In the "my files", study and code modes, messages go to [KnowledgeHelper] instead: it only
+ * writes text (with sources from the user's files where it used them) and never runs actions.
  */
 class Assistant @Inject constructor(
     private val model: LanguageModel,
@@ -58,9 +68,10 @@ class Assistant @Inject constructor(
     private val memories: MemoryRepository,
     private val tasks: TaskRepository,
     private val time: TimeSource,
+    private val helper: KnowledgeHelper,
 ) {
 
-    fun respond(message: String, history: List<Turn>): Flow<AssistantEvent> = channelFlow {
+    fun respond(message: String, history: List<Turn>, mode: AssistantMode = AssistantMode.CHAT): Flow<AssistantEvent> = channelFlow {
         val config = settings.settings.first()
         // The language the user asked for in settings, or else the one they wrote in. App
         // messages (confirmations, errors) and the model's replies both use it.
@@ -70,6 +81,32 @@ class Assistant @Inject constructor(
             ReplyLanguage.SAME_AS_USER -> LanguageDetector.detect(message)
         }
         val say = Phrases.of(language)
+
+        if (mode != AssistantMode.CHAT) {
+            helper.write(TextTask.Converse(mode, message, history)).collect { event ->
+                when (event) {
+                    TextEvent.Reading -> send(AssistantEvent.Thinking)
+                    is TextEvent.Partial -> send(AssistantEvent.Partial(event.text))
+                    is TextEvent.Finished -> {
+                        val danger = DangerCheck.find(event.text)
+                        val label = if (danger.isNotEmpty()) say.dangerous(danger.joinToString(", ")) else sourcesLabel(event.sources, say)
+                        send(AssistantEvent.Finished(event.text, label = label, usedModel = true))
+                    }
+                    is TextEvent.Failed -> send(
+                        AssistantEvent.Finished(
+                            when (event.error) {
+                                HelperError.NO_MODEL -> say.noModel()
+                                HelperError.NOT_FOUND -> say.notInFiles()
+                                HelperError.CANCELLED -> event.partialText.ifBlank { say.cancelled() }
+                                HelperError.DOCUMENT_GONE, HelperError.FAILED -> say.failed()
+                            },
+                            usedModel = event.error != HelperError.NO_MODEL && event.error != HelperError.NOT_FOUND,
+                        ),
+                    )
+                }
+            }
+            return@channelFlow
+        }
 
         CommandParser.parse(message)?.let { action ->
             send(finish(executor.run(action, language), usedModel = false))
@@ -169,6 +206,23 @@ class Assistant @Inject constructor(
     fun decline(pending: PendingAction): AssistantEvent.Finished = finish(executor.decline(pending), usedModel = false)
 
     fun stop() = model.cancel()
+
+    /** "From: Biology notes (p. 2), Trip plan" under an answer that used the user's files. */
+    private fun sourcesLabel(sources: List<SourceRef>, say: Phrases): String? {
+        if (sources.isEmpty()) return null
+        // One entry per item, with its pages together: "Biology (p. 1, 3), memory".
+        val names = sources.groupBy { ref ->
+            when {
+                ref.source == KnowledgeSource.MEMORY -> "memory"
+                ref.title.isBlank() -> "note"
+                else -> ref.title
+            }
+        }.map { (name, refs) ->
+            val pages = refs.mapNotNull { it.page }.distinct().sorted()
+            if (pages.isEmpty()) name else "$name (p. ${pages.joinToString(", ")})"
+        }
+        return say.fromSources(names.joinToString(", "))
+    }
 
     /**
      * Loads the model and reads the fixed start of the prompt while the user is still typing,

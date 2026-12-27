@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_study_title">Study helper</string>
+    <string name="feature_study_back">Back</string>
+    <string name="feature_study_what">What do you want to study?</string>
+    <string name="feature_study_topic">A topic</string>
+    <string name="feature_study_document">A document</string>
+    <string name="feature_study_topic_label">Topic</string>
+    <string name="feature_study_topic_hint">For example: photosynthesis, SQL joins</string>
+    <string name="feature_study_no_documents">Import a PDF or Word file in Documents to study from your own notes.</string>
+    <string name="feature_study_quiz">Quiz</string>
+    <string name="feature_study_quiz_text">Multiple-choice questions, with your score at the end</string>
+    <string name="feature_study_cards">Flashcards</string>
+    <string name="feature_study_cards_text">Tap a card to see the answer</string>
+    <string name="feature_study_plan">Revision plan</string>
+    <string name="feature_study_plan_text">Pick your exam date; get study days you can add to Tasks</string>
+    <string name="feature_study_note">Made by the AI on this phone; nothing is sent anywhere. It can make mistakes, so check with your books.</string>
+    <string name="feature_study_exam_date">Exam date</string>
+    <string name="feature_study_make_plan">Make plan</string>
+    <string name="feature_study_cancel">Cancel</string>
+    <string name="feature_study_loading">Loading the AI model…</string>
+    <plurals name="feature_study_writing_quiz">
+        <item quantity="one">Writing the quiz… %1$d of %2$d question ready</item>
+        <item quantity="other">Writing the quiz… %1$d of %2$d questions ready</item>
+    </plurals>
+    <plurals name="feature_study_writing_cards">
+        <item quantity="one">Writing flashcards… %1$d of %2$d card ready</item>
+        <item quantity="other">Writing flashcards… %1$d of %2$d cards ready</item>
+    </plurals>
+    <string name="feature_study_writing_plan">Choosing the topics…</string>
+    <string name="feature_study_slow">On this phone this can take a minute or two.</string>
+    <string name="feature_study_stop">Stop</string>
+    <string name="feature_study_close">Close</string>
+    <string name="feature_study_from_model">Made from what the AI knows, not from your files. Small offline models can be wrong; check the answers.</string>
+    <string name="feature_study_from_parts">Your document is long, so this was made from parts of it spread from start to end.</string>
+    <string name="feature_study_score">You got %1$d of %2$d</string>
+    <string name="feature_study_new_quiz">New quiz</string>
+    <string name="feature_study_done">Done</string>
+    <string name="feature_study_question_of">Question %1$d of %2$d</string>
+    <string name="feature_study_right">Right answer</string>
+    <string name="feature_study_wrong">Your answer, wrong</string>
+    <string name="feature_study_correct">Correct!</string>
+    <string name="feature_study_answer_was">The answer is: %1$s</string>
+    <string name="feature_study_next">Next</string>
+    <string name="feature_study_see_score">See my score</string>
+    <string name="feature_study_card_of">Card %1$d of %2$d</string>
+    <string name="feature_study_tap_back">Tap to see the answer</string>
+    <string name="feature_study_tap_front">Tap to see the question</string>
+    <string name="feature_study_previous">Previous</string>
+    <string name="feature_study_save_cards">Save cards as a note</string>
+    <string name="feature_study_saved">Saved to Notes</string>
+    <string name="feature_study_cards_note">Flashcards: %1$s</string>
+    <string name="feature_study_task_title">Study: %1$s</string>
+    <string name="feature_study_review_title">Final review: %1$s</string>
+    <plurals name="feature_study_add_tasks">
+        <item quantity="one">Add %d study task</item>
+        <item quantity="other">Add %d study tasks</item>
+    </plurals>
+    <plurals name="feature_study_added">
+        <item quantity="one">%d task added to Tasks</item>
+        <item quantity="other">%d tasks added to Tasks</item>
+    </plurals>
+    <string name="feature_study_no_model">No AI model yet. Add one in More, AI models.</string>
+    <string name="feature_study_stopped">Stopped.</string>
+    <string name="feature_study_document_gone">This document was deleted.</string>
+    <string name="feature_study_failed">Sorry, the AI could not make that. Try again, or try a clearer topic.</string>
+    <string name="feature_study_add_model">Add a model</string>
+    <string name="feature_study_back_to_tools">Back</string>
+</resources>

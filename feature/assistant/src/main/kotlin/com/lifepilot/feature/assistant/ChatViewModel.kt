@@ -8,11 +8,17 @@ import com.lifepilot.agent.AssistantEvent
 import com.lifepilot.agent.Choice
 import com.lifepilot.agent.PendingAction
 import com.lifepilot.agent.Turn
+import com.lifepilot.agent.knowledge.AssistantMode
 import com.lifepilot.domain.ai.ChatRole
 import com.lifepilot.domain.ai.ConversationRepository
 import com.lifepilot.domain.ai.EngineState
 import com.lifepilot.domain.ai.LanguageModel
 import com.lifepilot.domain.ai.StoredMessage
+import com.lifepilot.domain.voice.SpeakResult
+import com.lifepilot.domain.voice.Speaker
+import com.lifepilot.domain.voice.SpeakerState
+import com.lifepilot.domain.voice.SpeechText
+import com.lifepilot.domain.voice.VoiceSettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -40,6 +46,11 @@ data class ChatUiState(
     /** "Which one?" answers, one button each, shown under the last message. */
     val choices: List<Choice> = emptyList(),
     val engine: EngineState = EngineState.Idle,
+    val mode: AssistantMode = AssistantMode.CHAT,
+    /** The message being read aloud, if any. */
+    val speakingId: Long? = null,
+    /** Why the last "read aloud" could not speak, shown once. */
+    val voiceProblem: SpeakResult? = null,
 ) {
     val busy: Boolean get() = live != null
 }
@@ -50,6 +61,8 @@ class ChatViewModel @Inject constructor(
     private val assistant: Assistant,
     private val conversations: ConversationRepository,
     model: LanguageModel,
+    private val speaker: Speaker,
+    private val voiceSettings: VoiceSettingsRepository,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
@@ -59,20 +72,61 @@ class ChatViewModel @Inject constructor(
     private data class Awaiting(val pending: PendingAction? = null, val choices: List<Choice> = emptyList())
 
     private val awaiting = MutableStateFlow(Awaiting())
+    private val mode = MutableStateFlow(savedState.get<String>(KEY_MODE)?.let { m -> AssistantMode.entries.firstOrNull { it.name == m } } ?: AssistantMode.CHAT)
     private var job: Job? = null
+    private var speech: Job? = null
+    private val voiceProblem = MutableStateFlow<SpeakResult?>(null)
+    private val voice = combine(speaker.state, voiceProblem) { speaking, problem ->
+        (speaking as? SpeakerState.Speaking)?.key to problem
+    }
 
     val state: StateFlow<ChatUiState> = combine(
-        conversationId.flatMapLatest { id -> if (id == null) flowOf(emptyList()) else conversations.observeMessages(id) },
-        conversationId,
+        combine(conversationId.flatMapLatest { id -> if (id == null) flowOf(emptyList()) else conversations.observeMessages(id) }, conversationId, ::Pair),
         live,
         awaiting,
-        model.state,
-    ) { messages, id, liveReply, waiting, engine ->
-        ChatUiState(id, messages, liveReply, waiting.pending, waiting.choices, engine)
+        combine(model.state, mode, ::Pair),
+        voice,
+    ) { (messages, id), liveReply, waiting, (engine, currentMode), (speakingId, problem) ->
+        ChatUiState(id, messages, liveReply, waiting.pending, waiting.choices, engine, currentMode, speakingId, problem)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChatUiState())
+
+    /** Reads [message] aloud, or stops it if it is the one being read. */
+    fun readAloud(message: StoredMessage) {
+        if (state.value.speakingId == message.id) {
+            speaker.stop()
+            return
+        }
+        speak(message.id, message.text, reportProblems = true)
+    }
+
+    fun clearVoiceProblem() {
+        voiceProblem.value = null
+    }
+
+    private fun speak(id: Long, text: String, reportProblems: Boolean) {
+        speech?.cancel()
+        speech = viewModelScope.launch {
+            val rate = voiceSettings.settings.first().speechRate
+            val result = speaker.speak(SpeechText.forSpeech(text), id, SpeechText.languageOf(text), rate)
+            if (reportProblems && result in PROBLEMS) voiceProblem.value = result
+        }
+    }
+
+    /** A new reply is read aloud when the user turned on "Speak replies". */
+    private suspend fun spoken(id: Long, text: String) {
+        if (voiceSettings.settings.first().speakReplies) speak(id, text, reportProblems = false)
+    }
+
+    /** Chat, my files, study or code; the next message is answered in this mode. */
+    fun setMode(newMode: AssistantMode) {
+        if (state.value.busy) return
+        mode.value = newMode
+        savedState[KEY_MODE] = newMode.name
+    }
 
     fun open(id: Long?) {
         if (state.value.busy) return
+        if (id != conversationId.value) speaker.stop()
         awaiting.value = Awaiting()
         conversationId.value = id
         savedState[KEY_CONVERSATION] = id
@@ -82,6 +136,7 @@ class ChatViewModel @Inject constructor(
         val message = text.trim()
         if (message.isEmpty() || state.value.busy) return
         awaiting.value = Awaiting()
+        speaker.stop()
         job = viewModelScope.launch {
             val id = conversationId.value ?: conversations.create(message).also { open(it) }
             // History for the model: earlier messages of this conversation, oldest first.
@@ -89,13 +144,14 @@ class ChatViewModel @Inject constructor(
             conversations.addMessage(id, ChatRole.USER, message)
             live.value = LiveReply("", thinking = true)
             try {
-                assistant.respond(message, history).collect { event ->
+                assistant.respond(message, history, mode.value).collect { event ->
                     when (event) {
                         AssistantEvent.Thinking -> live.value = LiveReply("", thinking = true)
                         is AssistantEvent.Partial -> live.update { LiveReply((it?.text ?: "") + event.text, thinking = false) }
                         is AssistantEvent.Finished -> {
-                            conversations.addMessage(id, ChatRole.ASSISTANT, event.text, event.label)
+                            val saved = conversations.addMessage(id, ChatRole.ASSISTANT, event.text, event.label)
                             awaiting.value = Awaiting(event.pending, event.choices)
+                            spoken(saved, event.text)
                         }
                     }
                 }
@@ -125,7 +181,7 @@ class ChatViewModel @Inject constructor(
         awaiting.value = Awaiting()
         viewModelScope.launch {
             val result = if (confirmed) assistant.confirm(action) else assistant.decline(action)
-            conversations.addMessage(id, ChatRole.ASSISTANT, result.text, result.label)
+            spoken(conversations.addMessage(id, ChatRole.ASSISTANT, result.text, result.label), result.text)
         }
     }
 
@@ -137,12 +193,18 @@ class ChatViewModel @Inject constructor(
         viewModelScope.launch {
             conversations.addMessage(id, ChatRole.USER, choice.label)
             val result = assistant.choose(choice)
-            conversations.addMessage(id, ChatRole.ASSISTANT, result.text, result.label)
+            spoken(conversations.addMessage(id, ChatRole.ASSISTANT, result.text, result.label), result.text)
             awaiting.value = Awaiting(result.pending, result.choices)
         }
     }
 
+    override fun onCleared() {
+        speaker.stop()
+    }
+
     private companion object {
+        val PROBLEMS = setOf(SpeakResult.NO_ENGINE, SpeakResult.NO_VOICE, SpeakResult.FAILED)
         const val KEY_CONVERSATION = "conversation"
+        const val KEY_MODE = "mode"
     }
 }

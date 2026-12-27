@@ -154,3 +154,39 @@ class FakeModel(var answer: String = "") : LanguageModel {
     override fun cancel() = Unit
     override suspend fun unload() = Unit
 }
+
+class FakeDocuments : com.lifepilot.domain.knowledge.DocumentRepository {
+    val docs = MutableStateFlow<List<com.lifepilot.domain.knowledge.Document>>(emptyList())
+    private val chunkMap = mutableMapOf<Long, List<com.lifepilot.domain.knowledge.DocumentChunk>>()
+
+    /** Adds a document split by the real chunker, as the app would. */
+    fun put(title: String, pages: List<String>, paged: Boolean = true): Long {
+        val id = docs.value.size + 1L
+        val drafts = com.lifepilot.domain.knowledge.TextChunker.split(pages, paged)
+        chunkMap[id] = drafts.mapIndexed { i, c -> com.lifepilot.domain.knowledge.DocumentChunk(id * 1000 + i, id, i, c.text, c.page) }
+        docs.value = docs.value + com.lifepilot.domain.knowledge.Document(
+            id, title, com.lifepilot.domain.knowledge.DocumentKind.PDF, 100, pages.size, pages.sumOf { it.length }, drafts.size, Instant.EPOCH,
+        )
+        return id
+    }
+
+    override fun observeDocuments(): Flow<List<com.lifepilot.domain.knowledge.Document>> = docs
+    override fun observeDocument(id: Long): Flow<com.lifepilot.domain.knowledge.Document?> = docs.map { all -> all.firstOrNull { it.id == id } }
+    override suspend fun chunks(documentId: Long) = chunkMap[documentId].orEmpty()
+    override suspend fun allChunks() = chunkMap.values.flatten()
+    override suspend fun add(document: com.lifepilot.domain.knowledge.ExtractedDocument): Long = put(document.title, document.pages, document.isPaged)
+    override suspend fun rename(id: Long, title: String) = Unit
+    override suspend fun delete(id: Long) { docs.value = docs.value.filterNot { it.id == id }; chunkMap.remove(id) }
+}
+
+fun helperFor(
+    model: LanguageModel,
+    settings: AiSettingsRepository = FakeSettings(),
+    notes: NoteRepository = FakeNotes(),
+    memories: MemoryRepository = FakeMemories(),
+    documents: FakeDocuments = FakeDocuments(),
+) = com.lifepilot.agent.knowledge.KnowledgeHelper(
+    model,
+    settings,
+    com.lifepilot.agent.knowledge.SourcePicker(com.lifepilot.domain.knowledge.KnowledgeSearch(notes, memories, documents), documents),
+)

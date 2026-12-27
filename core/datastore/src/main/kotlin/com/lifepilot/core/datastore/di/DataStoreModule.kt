@@ -8,7 +8,10 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import com.lifepilot.core.datastore.AiSettingsDataSource
 import com.lifepilot.core.datastore.AiStore
 import com.lifepilot.core.datastore.SecurityStore
+import com.lifepilot.core.datastore.VoiceSettingsDataSource
+import com.lifepilot.core.datastore.VoiceStore
 import com.lifepilot.domain.ai.AiSettingsRepository
+import com.lifepilot.domain.voice.VoiceSettingsRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -51,4 +54,16 @@ object DataStoreModule {
 
     @Provides
     fun provideAiSettingsRepository(source: AiSettingsDataSource): AiSettingsRepository = source
+
+    @Provides
+    @Singleton
+    @VoiceStore
+    fun provideVoiceDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create(
+            scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+            produceFile = { context.preferencesDataStoreFile("voice_settings") },
+        )
+
+    @Provides
+    fun provideVoiceSettingsRepository(source: VoiceSettingsDataSource): VoiceSettingsRepository = source
 }

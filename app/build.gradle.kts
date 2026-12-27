@@ -45,6 +45,7 @@ dependencies {
     implementation(project(":core:notifications"))
     implementation(project(":core:llm"))
     implementation(project(":core:documents"))
+    implementation(project(":core:voice"))
     implementation(project(":data"))
     implementation(project(":domain"))
     implementation(project(":agent"))
@@ -62,6 +63,7 @@ dependencies {
     implementation(project(":feature:lifestyle"))
     implementation(project(":feature:analytics"))
     implementation(project(":feature:documents"))
+    implementation(project(":feature:study"))
     implementation(project(":feature:widget"))
     // FragmentActivity, for the fingerprint prompt of the app lock.
     implementation(libs.androidx.biometric)
