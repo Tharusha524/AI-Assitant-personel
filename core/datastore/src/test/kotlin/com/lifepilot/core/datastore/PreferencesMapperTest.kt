@@ -2,6 +2,7 @@ package com.lifepilot.core.datastore
 
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.lifepilot.domain.lifestyle.LifestyleSettings
 import com.lifepilot.domain.model.AccentColor
 import com.lifepilot.domain.model.DayRhythm
 import com.lifepilot.domain.model.HomeSection
@@ -43,6 +44,14 @@ class PreferencesMapperTest {
             hiddenHomeSections = setOf(HomeSection.UPCOMING, HomeSection.DAY_RHYTHM, HomeSection.GOALS),
             focusMinutes = 45,
             breakMinutes = 10,
+            currencyCode = "LKR",
+            lifestyle = LifestyleSettings(
+                waterGoalMl = 2500,
+                glassMl = 300,
+                waterReminderHours = 2,
+                exerciseWeeklyMinutes = 225,
+                bedtimeReminderMinutes = 30,
+            ),
         )
         val stored = mutablePreferencesOf()
         stored.writeUserPreferences(original)
@@ -54,6 +63,15 @@ class PreferencesMapperTest {
         val stored = mutablePreferencesOf()
         stored.writeUserPreferences(UserPreferences(defaultReminderMinutes = null))
         assertNull(stored.toUserPreferences().defaultReminderMinutes)
+    }
+
+    @Test
+    fun lifestyleRemindersThatAreOffStayOff() {
+        val stored = mutablePreferencesOf()
+        stored.writeUserPreferences(UserPreferences(lifestyle = LifestyleSettings(waterReminderHours = null, bedtimeReminderMinutes = null)))
+        val read = stored.toUserPreferences().lifestyle
+        assertNull(read.waterReminderHours)
+        assertNull(read.bedtimeReminderMinutes)
     }
 
     @Test

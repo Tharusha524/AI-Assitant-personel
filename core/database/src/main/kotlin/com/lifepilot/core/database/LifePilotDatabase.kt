@@ -8,6 +8,8 @@ import com.lifepilot.core.database.dao.MemoryDao
 import com.lifepilot.core.database.dao.FocusDao
 import com.lifepilot.core.database.dao.GoalDao
 import com.lifepilot.core.database.dao.HabitDao
+import com.lifepilot.core.database.dao.LifestyleDao
+import com.lifepilot.core.database.dao.MoneyDao
 import com.lifepilot.core.database.dao.NoteDao
 import com.lifepilot.core.database.dao.ProjectDao
 import com.lifepilot.core.database.dao.TaskDao
@@ -19,7 +21,16 @@ import com.lifepilot.core.database.entity.FocusSessionEntity
 import com.lifepilot.core.database.entity.GoalEntity
 import com.lifepilot.core.database.entity.HabitCheckEntity
 import com.lifepilot.core.database.entity.HabitEntity
+import com.lifepilot.core.database.entity.ExerciseSessionEntity
+import com.lifepilot.core.database.entity.MedicationDoseEntity
+import com.lifepilot.core.database.entity.MedicationEntity
 import com.lifepilot.core.database.entity.MilestoneEntity
+import com.lifepilot.core.database.entity.SleepLogEntity
+import com.lifepilot.core.database.entity.WaterIntakeEntity
+import com.lifepilot.core.database.entity.MoneyCategoryEntity
+import com.lifepilot.core.database.entity.MoneyEntryEntity
+import com.lifepilot.core.database.entity.SavingsDepositEntity
+import com.lifepilot.core.database.entity.SavingsGoalEntity
 import com.lifepilot.core.database.entity.NoteEntity
 import com.lifepilot.core.database.entity.ProjectEntity
 import com.lifepilot.core.database.entity.ProjectMilestoneEntity
@@ -50,8 +61,17 @@ import com.lifepilot.core.database.entity.TaskTagCrossRef
         MemoryEntity::class,
         ConversationEntity::class,
         MessageEntity::class,
+        MoneyCategoryEntity::class,
+        MoneyEntryEntity::class,
+        SavingsGoalEntity::class,
+        SavingsDepositEntity::class,
+        WaterIntakeEntity::class,
+        ExerciseSessionEntity::class,
+        SleepLogEntity::class,
+        MedicationEntity::class,
+        MedicationDoseEntity::class,
     ],
-    version = 6,
+    version = 8,
     exportSchema = true,
 )
 abstract class LifePilotDatabase : RoomDatabase() {
@@ -64,6 +84,8 @@ abstract class LifePilotDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
     abstract fun memoryDao(): MemoryDao
     abstract fun conversationDao(): ConversationDao
+    abstract fun moneyDao(): MoneyDao
+    abstract fun lifestyleDao(): LifestyleDao
 
     companion object {
         const val NAME = "lifepilot.db"

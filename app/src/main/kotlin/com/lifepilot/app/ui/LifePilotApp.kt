@@ -52,6 +52,15 @@ import com.lifepilot.feature.habits.navigation.HabitsRoute
 import com.lifepilot.feature.habits.navigation.habitScreens
 import com.lifepilot.feature.habits.navigation.navigateToHabitEditor
 import com.lifepilot.feature.habits.navigation.navigateToHabits
+import com.lifepilot.feature.finance.navigation.MoneyCategoriesRoute
+import com.lifepilot.feature.finance.navigation.MoneyEntryRoute
+import com.lifepilot.feature.finance.navigation.MoneyRoute
+import com.lifepilot.feature.finance.navigation.SavingsRoute
+import com.lifepilot.feature.finance.navigation.moneyScreens
+import com.lifepilot.feature.finance.navigation.navigateToMoney
+import com.lifepilot.feature.lifestyle.navigation.LifestyleRoute
+import com.lifepilot.feature.lifestyle.navigation.lifestyleScreen
+import com.lifepilot.feature.lifestyle.navigation.navigateToLifestyle
 import com.lifepilot.feature.notes.navigation.NoteEditorRoute
 import com.lifepilot.feature.notes.navigation.NotesRoute
 import com.lifepilot.feature.notes.navigation.navigateToNoteEditor
@@ -99,6 +108,7 @@ fun LifePilotApp(
     LaunchedEffect(openScreen) {
         when (openScreen) {
             ReminderIntents.SCREEN_HABITS -> navController.navigateToHabits()
+            ReminderIntents.SCREEN_LIFESTYLE -> navController.navigateToLifestyle()
             ReminderIntents.SCREEN_FOCUS -> navController.navigateToFocus()
             ReminderIntents.SCREEN_NEW_TASK -> navController.navigateToTaskEditor(dueToday = true)
         }
@@ -191,6 +201,8 @@ fun LifePilotApp(
                     onOpenFocus = { navController.navigateToFocus() },
                     onOpenProjects = { navController.navigateToProjects() },
                     onOpenNotes = { navController.navigateToNotes() },
+                    onOpenMoney = { navController.navigateToMoney() },
+                    onOpenLifestyle = { navController.navigateToLifestyle() },
                     onOpenAiModels = { navController.navigateToAssistantModels() },
                     onOpenAiMemory = { navController.navigateToAssistantMemory() },
                     onAddWidget = if (TodayWidgetPin.isSupported(context)) {
@@ -224,6 +236,8 @@ fun LifePilotApp(
                 onOpenNote = { navController.navigateToNoteEditor(it) },
                 onAddNote = { projectId -> navController.navigateToNoteEditor(projectId = projectId) },
             )
+            moneyScreens(navController)
+            lifestyleScreen(onBack = { navController.popBackStack() })
             noteScreens(
                 onBack = { navController.popBackStack() },
                 onOpenNote = { navController.navigateToNoteEditor(it) },
@@ -247,6 +261,11 @@ private val FULL_SCREEN_ROUTES: List<KClass<*>> = listOf(
     ProjectEditorRoute::class,
     NotesRoute::class,
     NoteEditorRoute::class,
+    MoneyRoute::class,
+    MoneyEntryRoute::class,
+    MoneyCategoriesRoute::class,
+    SavingsRoute::class,
+    LifestyleRoute::class,
     AssistantHistoryRoute::class,
     AssistantMemoryRoute::class,
     AssistantModelsRoute::class,

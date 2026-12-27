@@ -15,7 +15,7 @@ Last updated: 2026-12-26
 | 4 — Goals and habits | Verified on physical device (Samsung SM-A217F, Android 11) |
 | 5 — Projects, notes, widgets, app lock, backup | Verified on physical device (Samsung SM-A217F); fingerprint not tried |
 | 6 — AI Brain (English first, tool calls, memory, model manager, Sinhala text) | Verified on physical device (Samsung SM-A217F); Sinhala/Singlish free answers weak |
-| 7 — Finance and lifestyle | Not started |
+| 7 — Finance and lifestyle | Done (verified on physical device) |
 | 8 — Analytics | Not started |
 | 9 — Documents, knowledge search, study and developer helpers | Not started |
 | 10 — Voice (English first; Sinhala experimental) | Not started |
@@ -63,8 +63,8 @@ Last updated: 2026-12-26
 | **AI model manager** (added): import GGUF, size/RAM/CPU check, activate, delete, storage use; download only with approval | 6 | Tested on physical device (add from file picker, header info, activate, delete) |
 | **Sinhala and Singlish text input** (added): best effort with small models; tested and reported honestly | 6 | Tested: weak (see below) |
 | Personalization (reply language, memory, context size, unload time, battery saver) | 6 | Tested on physical device (reply language, memory) |
-| **Finance manager** (added): income, expenses, categories, budgets, savings, monthly report, charts, unusual spending | 7 | Not started |
-| **Lifestyle tracker** (added): water, exercise, sleep schedule, medication reminders (not medical advice) | 7 | Not started |
+| **Finance manager** (added): income, expenses, categories, budgets, savings, monthly report, charts, unusual spending | 7 | Verified on physical device |
+| **Lifestyle tracker** (added): water, exercise, sleep schedule, medication reminders (not medical advice) | 7 | Verified on physical device |
 | Analytics (tasks, habits, focus, spending, weekly report) | 8 | Not started |
 | **Documents** (added): import PDF, TXT (DOCX if practical), summarize, ask questions, study notes | 9 | Not started |
 | **Knowledge search** (added): local embeddings and vector search over notes, memory and documents | 9 | Not started |
@@ -92,6 +92,12 @@ Last updated: 2026-12-26
 8. **Voice** (Phase 10). English first. Sinhala speech recognition and Singlish are experimental: offline Sinhala recognition is weak, and Sinhala spoken replies need an offline Sinhala voice on the phone. Each is tested separately on the device and reported as found.
 9. **RoboFace** (Phase 10.5, added 2026-12-26). Comes after Voice because it speaks and listens through it. It adds no AI, voice or reminder code of its own: the assistant publishes one shared state (idle, listening, thinking, speaking, success, error) and RoboFace only draws it; voice comes from the Phase 10 module; reminders open its screen through the existing notification path. The face is layered 2D with lighting (drawn in Compose), not real-time 3D, so it stays light on a 3.6 GB phone. Check-ins use scheduled notifications, never a running AI. The floating bubble is optional and the app works fully without overlay permission. Checked for speed and battery in Phase 11.
 10. Extra screens go into the More tab, so the bottom bar stays simple.
+
+## Known gaps after Phase 7
+
+- Money: one currency for the whole app; changing it does not convert amounts (only currencies with the same decimals are offered). No recurring entries, no export to a spreadsheet, no assistant tool to log spending by chat yet.
+- Lifestyle: water and bedtime reminders were checked by unit tests and alarm scheduling on the phone; only the medicine reminder was watched firing on the phone. Exercise and water entries can only be logged for today. No Home screen card for water or medicine yet.
+- Neither is on the Home dashboard or in the widget yet.
 
 ## Known gaps after Phase 5
 

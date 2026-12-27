@@ -6,6 +6,9 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.lifepilot.domain.finance.Money
+import com.lifepilot.domain.lifestyle.LifestyleLimits
+import com.lifepilot.domain.lifestyle.LifestyleSettings
 import com.lifepilot.domain.model.DayRhythm
 import com.lifepilot.domain.model.HomeSection
 import com.lifepilot.domain.model.UserPreferences
@@ -31,13 +34,20 @@ internal object PreferenceKeys {
     val HIDDEN_HOME_SECTIONS = stringSetPreferencesKey("hidden_home_sections")
     val FOCUS_MINUTES = intPreferencesKey("focus_minutes")
     val BREAK_MINUTES = intPreferencesKey("break_minutes")
+    val CURRENCY = stringPreferencesKey("currency_code")
+    val WATER_GOAL_ML = intPreferencesKey("water_goal_ml")
+    val GLASS_ML = intPreferencesKey("glass_ml")
+    val WATER_REMINDER_HOURS = intPreferencesKey("water_reminder_hours")
+    val EXERCISE_WEEKLY_MINUTES = intPreferencesKey("exercise_weekly_minutes")
+    val BEDTIME_REMINDER_MINUTES = intPreferencesKey("bedtime_reminder_minutes")
 
     // Every key by type, for backup and restore. A new key must be added to one of these.
     val BOOLEANS = listOf(ONBOARDING_COMPLETED, DYNAMIC_COLOR, BREAKS_ENABLED)
     val INTS = listOf(
         WAKE_MINUTE, SLEEP_MINUTE, WORK_START_MINUTE, WORK_END_MINUTE, DEFAULT_REMINDER_MINUTES, FOCUS_MINUTES, BREAK_MINUTES,
+        WATER_GOAL_ML, GLASS_ML, WATER_REMINDER_HOURS, EXERCISE_WEEKLY_MINUTES, BEDTIME_REMINDER_MINUTES,
     )
-    val STRINGS = listOf(THEME_MODE, ACCENT, TIME_FORMAT, FIRST_DAY_OF_WEEK, SCHEDULING_STRATEGY)
+    val STRINGS = listOf(THEME_MODE, ACCENT, TIME_FORMAT, FIRST_DAY_OF_WEEK, SCHEDULING_STRATEGY, CURRENCY)
     val STRING_SETS = listOf(HIDDEN_HOME_SECTIONS)
     val ALL: List<Preferences.Key<*>> = BOOLEANS + INTS + STRINGS + STRING_SETS
 }
@@ -77,6 +87,14 @@ internal fun Preferences.toUserPreferences(): UserPreferences {
             ?: d.hiddenHomeSections,
         focusMinutes = this[k.FOCUS_MINUTES]?.takeIf { it in 1..MAX_TIMER_MINUTES } ?: d.focusMinutes,
         breakMinutes = this[k.BREAK_MINUTES]?.takeIf { it in 1..MAX_TIMER_MINUTES } ?: d.breakMinutes,
+        currencyCode = this[k.CURRENCY]?.takeIf { Money.isValidCurrency(it) } ?: d.currencyCode,
+        lifestyle = LifestyleSettings(
+            waterGoalMl = this[k.WATER_GOAL_ML]?.takeIf { it in 250..LifestyleLimits.MAX_DRINK_ML * 2 } ?: d.lifestyle.waterGoalMl,
+            glassMl = this[k.GLASS_ML]?.takeIf { it in 50..LifestyleLimits.MAX_DRINK_ML } ?: d.lifestyle.glassMl,
+            waterReminderHours = this[k.WATER_REMINDER_HOURS]?.takeIf { it in 1..12 },
+            exerciseWeeklyMinutes = this[k.EXERCISE_WEEKLY_MINUTES]?.takeIf { it in 10..3000 } ?: d.lifestyle.exerciseWeeklyMinutes,
+            bedtimeReminderMinutes = this[k.BEDTIME_REMINDER_MINUTES]?.takeIf { it in 1..240 },
+        ),
     )
 }
 
@@ -98,6 +116,14 @@ internal fun MutablePreferences.writeUserPreferences(p: UserPreferences) {
     this[k.HIDDEN_HOME_SECTIONS] = p.hiddenHomeSections.map { it.name }.toSet()
     this[k.FOCUS_MINUTES] = p.focusMinutes
     this[k.BREAK_MINUTES] = p.breakMinutes
+    val currency = p.currencyCode
+    if (currency != null) this[k.CURRENCY] = currency else remove(k.CURRENCY)
+    // Reminders that are off are stored as 0 (absent means "never chosen", which is also off).
+    this[k.WATER_GOAL_ML] = p.lifestyle.waterGoalMl
+    this[k.GLASS_ML] = p.lifestyle.glassMl
+    this[k.WATER_REMINDER_HOURS] = p.lifestyle.waterReminderHours ?: 0
+    this[k.EXERCISE_WEEKLY_MINUTES] = p.lifestyle.exerciseWeeklyMinutes
+    this[k.BEDTIME_REMINDER_MINUTES] = p.lifestyle.bedtimeReminderMinutes ?: 0
 }
 
 private inline fun <reified E : Enum<E>> enumOrDefault(name: String?, default: E): E =

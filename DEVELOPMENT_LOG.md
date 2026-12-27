@@ -69,3 +69,12 @@
 - Widget: "Add widget to Home screen" in More (Android's own add dialog). Fixed: the widget read the task list once per drawing session, so for about a minute after a tap it kept showing old data (a tick seemed to do nothing, a new task did not appear); it now watches the data live. Fixed: on Android 11 a tick box inside the scrolling widget list could lose its row; rows are now a plain column sized to the widget, with "+N more".
 - Backup and restore: encrypted backup saved, wrong password refused, right password shows the summary, restore put back the same data and reminder alarms. Backup and delete-all texts now mention assistant chats and AI memory (they were always included).
 - Fixed an out-of-date backup test (it assumed database version 5). Final run: 204 JVM tests and 79 instrumented tests on the phone, all passed. Phase 5 done.
+
+## 2026-12-27 — Phase 7: Finance and lifestyle
+
+- Money (`:feature:finance`, database v7): first-time currency picker (guessed from the SIM country), income and expenses with categories, month overview (spent, income, left), spending-by-day and by-category charts, monthly budgets with near/over warnings, "above usual" and "large expense" insights from the user's own history, savings goals with add/take out. Amounts are exact (minor units in a Long).
+- Lifestyle (`:feature:lifestyle`, database v8): water with daily goal and optional reminders while awake (stop when the goal is met, "+250 ml" on the reminder), exercise with a weekly target (150 min default), sleep schedule from the day rhythm with sleep log, 7-day average and bedtime reminder, medicines with daily times, "Taken" chips and a reminder with a "Taken" button. A note says it is not medical advice.
+- Reminders reuse the shared alarm helper and come back after restart, restore and clock changes. Settings live in `UserPreferences.lifestyle` and are included in backups.
+- Incident: a full `connectedDebugAndroidTest` (which includes `:app`) uninstalled the app on the user's phone and erased its data. Restored from the 21:57 encrypted backup. From now on, device tests run per library module only.
+- Tested on the phone: database upgrades 6→7→8 on real data, money entries, budget warning, savings, water, exercise, sleep, medicine reminder firing at the set minute and "Taken" from the notification, bedtime alarm. Test data removed afterwards.
+- 226 JVM tests and the device tests for database, data, finance and lifestyle (74) pass.

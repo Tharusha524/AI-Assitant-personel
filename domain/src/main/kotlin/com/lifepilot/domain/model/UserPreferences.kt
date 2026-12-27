@@ -1,5 +1,6 @@
 package com.lifepilot.domain.model
 
+import com.lifepilot.domain.lifestyle.LifestyleSettings
 import java.time.DayOfWeek
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -32,6 +33,9 @@ data class UserPreferences(
     val hiddenHomeSections: Set<HomeSection> = emptySet(),
     val focusMinutes: Int = DEFAULT_FOCUS_MINUTES,
     val breakMinutes: Int = DEFAULT_BREAK_MINUTES,
+    /** ISO 4217 code for money amounts; null until the user picks one. */
+    val currencyCode: String? = null,
+    val lifestyle: LifestyleSettings = LifestyleSettings(),
 ) {
     companion object {
         const val DEFAULT_REMINDER_MINUTES = 10

@@ -16,6 +16,7 @@ class DataReplacement @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val reminders: ReminderSync,
     private val habits: HabitReminderSync,
+    private val lifestyle: LifestyleReminderSync,
     private val focus: FocusTimerController,
 ) {
     suspend fun beforeReplacing() {
@@ -27,6 +28,7 @@ class DataReplacement @Inject constructor(
         if (clearNotifications) NotificationManagerCompat.from(context).cancelAll()
         runCatching { reminders.syncNow() }
         runCatching { habits.syncNow() }
+        runCatching { lifestyle.syncNow(force = true) }
         runCatching { focus.restore() }
     }
 }

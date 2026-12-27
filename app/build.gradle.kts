@@ -57,6 +57,8 @@ dependencies {
     implementation(project(":feature:focus"))
     implementation(project(":feature:projects"))
     implementation(project(":feature:notes"))
+    implementation(project(":feature:finance"))
+    implementation(project(":feature:lifestyle"))
     implementation(project(":feature:widget"))
     // FragmentActivity, for the fingerprint prompt of the app lock.
     implementation(libs.androidx.biometric)

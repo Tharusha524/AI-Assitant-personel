@@ -20,15 +20,17 @@ MVVM with Clean Architecture layers:
 :feature:goals            Goals list, goal detail, goal editor
 :feature:habits           Habits list with check-ins, habit editor
 :feature:focus            Focus timer screen
+:feature:finance          Money: month overview, charts, budgets, entries, categories, savings goals
+:feature:lifestyle        Health and lifestyle: water, exercise, sleep, medicine
 :feature:assistant        (Phase 6)
 :feature:settings         "More" tab: tools list and all user preferences
 :data                     Repository implementations + Hilt bindings
-:domain                   Pure Kotlin: models, repository interfaces, rules (DayRhythm, Recurrence, TaskDraft validation, TaskQuery, ReminderPlanner, DayPlanner, calendar entries, GoalProgress, HabitStats, FocusStats)
+:domain                   Pure Kotlin: models, repository interfaces, rules (finance: Money, MonthReport; lifestyle: LifestyleSchedule, LifestyleStats; DayRhythm, Recurrence, TaskDraft validation, TaskQuery, ReminderPlanner, DayPlanner, calendar entries, GoalProgress, HabitStats, FocusStats)
 :core:common              Pure Kotlin: TimeSource (testable clock)
 :core:designsystem        Colours, type, shapes, shared components
 :core:database            Room database, entities, DAOs
 :core:datastore           Preferences DataStore and mapping
-:core:notifications       Task and habit reminders, focus timer, snooze, rescheduling receivers
+:core:notifications       Task, habit and lifestyle (medicine, water, bedtime) reminders, focus timer, snooze, rescheduling receivers
 build-logic/convention    Gradle convention plugins (one place for shared build settings)
 ```
 
@@ -54,6 +56,9 @@ core:designsystem ──> domain   (models only: enums and DayRhythm, to label t
 | Preferences (theme, day rhythm, planning) | Preferences DataStore file `user_preferences` | Written atomically; unknown or broken values fall back to defaults |
 | Tasks, subtasks, tags, categories | Room database `lifepilot.db` (version 4) | Foreign keys on; deleting a task removes its subtasks and tag links; deleting a category keeps its tasks; schema exported to `core/database/schemas` |
 | Goals, milestones, habits, habit check-ins, focus sessions | Same database (version 4) | Deleting a goal removes its milestones and keeps its tasks (`goal_id` set to null); deleting a habit removes its check-ins; deleting a task keeps its focus sessions (`task_id` set to null) |
+
+| Money: categories, entries, savings goals, deposits | Same database (version 7) | Amounts are whole minor units in a Long (never floating point). Deleting a category keeps its entries; deleting a goal removes its deposits. The currency is a preference |
+| Lifestyle: water, exercise, sleep, medicines, taken doses | Same database (version 8) | One sleep log per date; deleting a medicine removes its taken doses. Targets and reminder settings are preferences (`UserPreferences.lifestyle`); the sleep schedule is the day rhythm |
 
 Database rules: every version bump has a migration and a migration test. Destructive migration is never used.
 

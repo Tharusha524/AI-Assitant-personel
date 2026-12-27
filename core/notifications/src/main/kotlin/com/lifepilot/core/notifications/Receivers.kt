@@ -18,6 +18,7 @@ import java.time.Instant
 internal interface ReminderEntryPoint {
     fun reminderSync(): ReminderSync
     fun habitReminderSync(): HabitReminderSync
+    fun lifestyleReminderSync(): LifestyleReminderSync
     fun focusTimer(): FocusTimerController
 
     @ApplicationScope
@@ -70,6 +71,7 @@ class RescheduleReceiver : BroadcastReceiver() {
             // Each part on its own, so one failure does not stop the others.
             runCatching { it.reminderSync().syncNow(force = true) }
             runCatching { it.habitReminderSync().syncNow(force = true) }
+            runCatching { it.lifestyleReminderSync().syncNow(force = true) }
             runCatching { it.focusTimer().restore() }
         }
     }
@@ -96,6 +98,30 @@ class HabitReminderReceiver : BroadcastReceiver() {
                 if (at >= 0) runAsync(context) { it.habitReminderSync().onAlarm(habitId, Instant.ofEpochMilli(at)) }
             }
             HabitReminderSync.ACTION_DONE -> runAsync(context) { it.habitReminderSync().markDoneToday(habitId) }
+        }
+    }
+}
+
+/** A lifestyle reminder alarm, or the "Taken" / "+1 glass" buttons on one. */
+class LifestyleReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            LifestyleReminderSync.ACTION_FIRE -> {
+                val kind = intent.getStringExtra(LifestyleReminderSync.EXTRA_KIND) ?: return
+                val id = intent.getLongExtra(LifestyleReminderSync.EXTRA_ID, 0L)
+                val at = intent.getLongExtra(ReminderIntents.EXTRA_TRIGGER_AT, -1L)
+                if (at >= 0) runAsync(context) { it.lifestyleReminderSync().onAlarm(kind, id, Instant.ofEpochMilli(at)) }
+            }
+            LifestyleReminderSync.ACTION_TAKEN -> {
+                val id = intent.getLongExtra(LifestyleReminderSync.EXTRA_ID, -1L)
+                val day = intent.getLongExtra(LifestyleReminderSync.EXTRA_DAY, Long.MIN_VALUE)
+                val minute = intent.getIntExtra(LifestyleReminderSync.EXTRA_MINUTE, -1)
+                if (id < 0 || day == Long.MIN_VALUE || minute !in 0 until 24 * 60) return
+                runAsync(context) {
+                    it.lifestyleReminderSync().markTaken(id, java.time.LocalDate.ofEpochDay(day), LifestyleReminderSync.minuteToTime(minute))
+                }
+            }
+            LifestyleReminderSync.ACTION_DRINK -> runAsync(context) { it.lifestyleReminderSync().drinkGlass() }
         }
     }
 }

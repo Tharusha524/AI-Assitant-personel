@@ -16,6 +16,18 @@
         <item quantity="other">Keep your %d-day streak going</item>
     </plurals>
     <string name="core_notifications_habit_done">Done</string>
+    <string name="core_notifications_channel_health">Health reminders</string>
+    <string name="core_notifications_channel_health_desc">Medicine times, water and bedtime, when you turn them on.</string>
+    <string name="core_notifications_medication_title">Time for %1$s</string>
+    <string name="core_notifications_medication_taken">Taken</string>
+    <string name="core_notifications_water_title">Time for some water</string>
+    <string name="core_notifications_water_text">%1$d of %2$d ml today</string>
+    <string name="core_notifications_water_drink">+%1$d ml</string>
+    <plurals name="core_notifications_bedtime_title">
+        <item quantity="one">Bedtime in %d minute</item>
+        <item quantity="other">Bedtime in %d minutes</item>
+    </plurals>
+    <string name="core_notifications_bedtime_text">Wind down to sleep by %1$s.</string>
     <string name="core_notifications_channel_focus">Focus timer</string>
     <string name="core_notifications_channel_focus_desc">Shows the time left while a focus session or break runs. Silent.</string>
     <string name="core_notifications_channel_focus_done">Focus timer finished</string>

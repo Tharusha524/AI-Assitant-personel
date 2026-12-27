@@ -24,6 +24,10 @@ import com.lifepilot.data.repository.DefaultConversationRepository
 import com.lifepilot.data.repository.DefaultMemoryRepository
 import com.lifepilot.domain.ai.ConversationRepository
 import com.lifepilot.domain.ai.MemoryRepository
+import com.lifepilot.data.repository.DefaultLifestyleRepository
+import com.lifepilot.data.repository.DefaultMoneyRepository
+import com.lifepilot.domain.lifestyle.LifestyleRepository
+import com.lifepilot.domain.finance.MoneyRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -68,6 +72,12 @@ internal abstract class RepositoryModule {
 
     @Binds
     abstract fun bindConversationRepository(impl: DefaultConversationRepository): ConversationRepository
+
+    @Binds
+    abstract fun bindMoneyRepository(impl: DefaultMoneyRepository): MoneyRepository
+
+    @Binds
+    abstract fun bindLifestyleRepository(impl: DefaultLifestyleRepository): LifestyleRepository
 }
 
 @Module

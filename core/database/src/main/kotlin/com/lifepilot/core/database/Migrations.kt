@@ -183,4 +183,57 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
     }
 }
 
-val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+/**
+ * v6 -> v7: money (Phase 7). New tables only: money_categories, money_entries, savings_goals,
+ * savings_deposits. Nothing existing changes.
+ */
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `money_categories` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, " +
+                "`type` TEXT NOT NULL, `monthly_budget` INTEGER, `position` INTEGER NOT NULL)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_money_categories_type` ON `money_categories` (`type`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `money_entries` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `type` TEXT NOT NULL, " +
+                "`amount` INTEGER NOT NULL, `category_id` INTEGER, `note` TEXT NOT NULL, `date` INTEGER NOT NULL, " +
+                "`created_at` INTEGER NOT NULL, FOREIGN KEY(`category_id`) REFERENCES `money_categories`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE SET NULL )",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_money_entries_category_id` ON `money_entries` (`category_id`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_money_entries_date` ON `money_entries` (`date`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `savings_goals` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, " +
+                "`target` INTEGER NOT NULL, `deadline` INTEGER, `created_at` INTEGER NOT NULL)",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `savings_deposits` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `goal_id` INTEGER NOT NULL, " +
+                "`amount` INTEGER NOT NULL, `date` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`goal_id`) REFERENCES `savings_goals`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_savings_deposits_goal_id` ON `savings_deposits` (`goal_id`)")
+    }
+}
+
+/**
+ * v7 -> v8: lifestyle (Phase 7): water_intake, exercise_sessions, sleep_logs, medications,
+ * medication_doses. New tables only; nothing existing changes.
+ */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        listOf(
+            "CREATE TABLE IF NOT EXISTS `water_intake` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `date` INTEGER NOT NULL, `amount_ml` INTEGER NOT NULL, `created_at` INTEGER NOT NULL)",
+            "CREATE INDEX IF NOT EXISTS `index_water_intake_date` ON `water_intake` (`date`)",
+            "CREATE TABLE IF NOT EXISTS `exercise_sessions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `date` INTEGER NOT NULL, `kind` TEXT NOT NULL, `minutes` INTEGER NOT NULL, `note` TEXT NOT NULL, `created_at` INTEGER NOT NULL)",
+            "CREATE INDEX IF NOT EXISTS `index_exercise_sessions_date` ON `exercise_sessions` (`date`)",
+            "CREATE TABLE IF NOT EXISTS `sleep_logs` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `date` INTEGER NOT NULL, `bedtime_minute` INTEGER NOT NULL, `wake_minute` INTEGER NOT NULL, `created_at` INTEGER NOT NULL)",
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_sleep_logs_date` ON `sleep_logs` (`date`)",
+            "CREATE TABLE IF NOT EXISTS `medications` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `dose` TEXT NOT NULL, `times` TEXT NOT NULL, `active` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `last_reminder_at` INTEGER)",
+            "CREATE TABLE IF NOT EXISTS `medication_doses` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `medication_id` INTEGER NOT NULL, `date` INTEGER NOT NULL, `minute` INTEGER NOT NULL, `taken_at` INTEGER NOT NULL, FOREIGN KEY(`medication_id`) REFERENCES `medications`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_medication_doses_medication_id_date_minute` ON `medication_doses` (`medication_id`, `date`, `minute`)",
+            "CREATE INDEX IF NOT EXISTS `index_medication_doses_date` ON `medication_doses` (`date`)",
+        ).forEach(db::execSQL)
+    }
+}
+
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)

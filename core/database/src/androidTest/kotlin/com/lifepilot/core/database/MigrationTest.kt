@@ -190,12 +190,57 @@ class MigrationTest {
     }
 
     @Test
-    fun migrate1To6InOneGo() {
+    fun migrate6To7KeepsDataAndAddsMoneyTables() {
+        helper.createDatabase(dbName, 6).apply {
+            execSQL("INSERT INTO memories (text, created_at, updated_at) VALUES ('Studies at SLIIT', 1, 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 7, true, MIGRATION_6_7)
+
+        db.query("SELECT text FROM memories").use { it.moveToFirst(); assertEquals("Studies at SLIIT", it.getString(0)) }
+        db.execSQL("PRAGMA foreign_keys = ON")
+        db.execSQL("INSERT INTO money_categories (id, name, type, monthly_budget, position) VALUES (1, 'Food', 'EXPENSE', 2000000, 0)")
+        db.execSQL("INSERT INTO money_entries (type, amount, category_id, note, date, created_at) VALUES ('EXPENSE', 150000, 1, 'Lunch', 20000, 1)")
+        db.execSQL("INSERT INTO savings_goals (id, name, target, created_at) VALUES (1, 'Laptop', 25000000, 1)")
+        db.execSQL("INSERT INTO savings_deposits (goal_id, amount, date, created_at) VALUES (1, 500000, 20000, 1)")
+        db.query("PRAGMA foreign_key_check").use { assertEquals(0, it.count) }
+        // Deleting a category keeps its entries; deleting a goal deletes its deposits.
+        db.execSQL("DELETE FROM money_categories WHERE id = 1")
+        db.query("SELECT amount, category_id FROM money_entries").use {
+            it.moveToFirst(); assertEquals(150000L, it.getLong(0)); assertTrue(it.isNull(1))
+        }
+        db.execSQL("DELETE FROM savings_goals WHERE id = 1")
+        db.query("SELECT COUNT(*) FROM savings_deposits").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+    }
+
+    @Test
+    fun migrate7To8KeepsDataAndAddsLifestyleTables() {
+        helper.createDatabase(dbName, 7).apply {
+            execSQL("INSERT INTO money_categories (id, name, type, monthly_budget, position) VALUES (1, 'Food', 'EXPENSE', NULL, 0)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 8, true, MIGRATION_7_8)
+
+        db.query("SELECT name FROM money_categories").use { it.moveToFirst(); assertEquals("Food", it.getString(0)) }
+        db.execSQL("PRAGMA foreign_keys = ON")
+        db.execSQL("INSERT INTO water_intake (date, amount_ml, created_at) VALUES (20000, 250, 1)")
+        db.execSQL("INSERT INTO exercise_sessions (date, kind, minutes, note, created_at) VALUES (20000, 'WALK', 30, '', 1)")
+        db.execSQL("INSERT INTO sleep_logs (date, bedtime_minute, wake_minute, created_at) VALUES (20000, 1380, 420, 1)")
+        db.execSQL("INSERT INTO medications (id, name, dose, times, active, created_at) VALUES (1, 'Vitamin D', '1 tablet', '480', 1, 1)")
+        db.execSQL("INSERT INTO medication_doses (medication_id, date, minute, taken_at) VALUES (1, 20000, 480, 1)")
+        db.query("PRAGMA foreign_key_check").use { assertEquals(0, it.count) }
+        // Deleting a medicine deletes its taken doses.
+        db.execSQL("DELETE FROM medications WHERE id = 1")
+        db.query("SELECT COUNT(*) FROM medication_doses").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+    }
+
+    @Test
+    fun migrate1To8InOneGo() {
         helper.createDatabase(dbName, 1).apply {
             insert("tasks", SQLiteDatabase.CONFLICT_ABORT, v1Task(1, "Old task", null, hasTime = false))
             close()
         }
-        val db = helper.runMigrationsAndValidate(dbName, 6, true, *ALL_MIGRATIONS)
+        val db = helper.runMigrationsAndValidate(dbName, 8, true, *ALL_MIGRATIONS)
         db.query("SELECT title FROM tasks").use { c ->
             c.moveToFirst()
             assertEquals("Old task", c.getString(0))

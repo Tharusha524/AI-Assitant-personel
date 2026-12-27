@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_finance_title">Money</string>
+    <string name="feature_finance_back">Back</string>
+    <string name="feature_finance_close">Close</string>
+    <string name="feature_finance_save">Save</string>
+    <string name="feature_finance_cancel">Cancel</string>
+    <string name="feature_finance_ok">OK</string>
+    <string name="feature_finance_delete">Delete</string>
+    <string name="feature_finance_edit">Edit</string>
+    <string name="feature_finance_more">More options</string>
+
+    <!-- First run -->
+    <string name="feature_finance_setup_title">Pick your currency</string>
+    <string name="feature_finance_setup_body">All amounts use this currency. Your money records stay on this phone.</string>
+    <string name="feature_finance_setup_start">Start</string>
+    <string name="feature_finance_currency">Currency</string>
+    <string name="feature_finance_currency_note">Amounts you already saved are not converted.</string>
+
+    <!-- Overview -->
+    <string name="feature_finance_prev_month">Previous month</string>
+    <string name="feature_finance_next_month">Next month</string>
+    <string name="feature_finance_spent">Spent</string>
+    <string name="feature_finance_income">Income</string>
+    <string name="feature_finance_left">Left</string>
+    <string name="feature_finance_add">Add</string>
+    <string name="feature_finance_add_expense">Expense</string>
+    <string name="feature_finance_add_income">Income</string>
+    <string name="feature_finance_by_day">Spending by day</string>
+    <string name="feature_finance_by_day_tap">Tap a day to see its total</string>
+    <string name="feature_finance_day_total">%1$s: %2$s</string>
+    <string name="feature_finance_by_category">Spending by category</string>
+    <string name="feature_finance_share">%1$d%% of spending</string>
+    <string name="feature_finance_budgets">Budgets</string>
+    <string name="feature_finance_budget_of">%1$s of %2$s</string>
+    <string name="feature_finance_budget_left">%1$s left</string>
+    <string name="feature_finance_budget_over">Over by %1$s</string>
+    <string name="feature_finance_entries">Entries</string>
+    <string name="feature_finance_no_category">No category</string>
+    <string name="feature_finance_empty_title">Nothing this month</string>
+    <string name="feature_finance_empty_body">Add what you spend and earn. LifePilot shows where your money goes.</string>
+    <string name="feature_finance_categories">Categories and budgets</string>
+    <string name="feature_finance_savings">Savings</string>
+    <string name="feature_finance_this_month">This month</string>
+
+    <!-- Insights -->
+    <string name="feature_finance_insight_over">%1$s is over its budget: %2$s of %3$s.</string>
+    <string name="feature_finance_insight_near">%1$s has used %2$s of its %3$s budget, with a week or more to go.</string>
+    <string name="feature_finance_insight_above">%1$s spending so far is %2$s; by this day you usually spend about %3$s.</string>
+    <string name="feature_finance_insight_large">%1$s on %2$s was large for %3$s; usually about %4$s.</string>
+
+    <!-- Entry editor -->
+    <string name="feature_finance_new_expense">New expense</string>
+    <string name="feature_finance_new_income">New income</string>
+    <string name="feature_finance_edit_entry">Edit entry</string>
+    <string name="feature_finance_expense">Expense</string>
+    <string name="feature_finance_amount">Amount</string>
+    <string name="feature_finance_category">Category</string>
+    <string name="feature_finance_note">Note (optional)</string>
+    <string name="feature_finance_date">Date</string>
+    <string name="feature_finance_today">Today</string>
+    <string name="feature_finance_error_amount">Enter an amount above zero</string>
+    <string name="feature_finance_error_too_large">That amount is too large</string>
+    <string name="feature_finance_error_note">The note is too long</string>
+    <string name="feature_finance_missing">This entry no longer exists.</string>
+    <string name="feature_finance_delete_entry">Delete this entry?</string>
+    <string name="feature_finance_discard_title">Discard changes?</string>
+    <string name="feature_finance_discard">Discard</string>
+    <string name="feature_finance_keep_editing">Keep editing</string>
+
+    <!-- Categories -->
+    <string name="feature_finance_expense_categories">Expense categories</string>
+    <string name="feature_finance_income_categories">Income categories</string>
+    <string name="feature_finance_new_category">New category</string>
+    <string name="feature_finance_edit_category">Edit category</string>
+    <string name="feature_finance_name">Name</string>
+    <string name="feature_finance_monthly_budget">Monthly budget (optional)</string>
+    <string name="feature_finance_budget_per_month">Budget %1$s a month</string>
+    <string name="feature_finance_no_budget">No budget</string>
+    <string name="feature_finance_error_name">Enter a name</string>
+    <string name="feature_finance_error_budget">Enter a budget above zero, or leave it empty</string>
+    <string name="feature_finance_delete_category">Delete %1$s?</string>
+    <string name="feature_finance_delete_category_body">Its entries are kept, without a category.</string>
+
+    <!-- Savings -->
+    <string name="feature_finance_new_goal">New goal</string>
+    <string name="feature_finance_edit_goal">Edit goal</string>
+    <string name="feature_finance_goal_name">What are you saving for?</string>
+    <string name="feature_finance_target">Target amount</string>
+    <string name="feature_finance_deadline">By date (optional)</string>
+    <string name="feature_finance_pick_date">Pick a date</string>
+    <string name="feature_finance_clear_date">Clear date</string>
+    <string name="feature_finance_saved_of">%1$s of %2$s</string>
+    <string name="feature_finance_goal_reached">Goal reached</string>
+    <string name="feature_finance_goal_by">By %1$s</string>
+    <string name="feature_finance_put_in">Add money</string>
+    <string name="feature_finance_take_out">Take out</string>
+    <string name="feature_finance_error_take_out">You can take out at most %1$s</string>
+    <string name="feature_finance_delete_goal">Delete %1$s?</string>
+    <string name="feature_finance_delete_goal_body">Its saved amounts are deleted too. This does not touch your entries.</string>
+    <string name="feature_finance_savings_empty_title">No savings goals yet</string>
+    <string name="feature_finance_savings_empty_body">Pick something to save for and add money to it when you can.</string>
+
+    <string-array name="feature_finance_default_expense">
+        <item>Food</item>
+        <item>Transport</item>
+        <item>Bills</item>
+        <item>Shopping</item>
+        <item>Health</item>
+        <item>Education</item>
+        <item>Fun</item>
+        <item>Other</item>
+    </string-array>
+    <string-array name="feature_finance_default_income">
+        <item>Salary</item>
+        <item>Business</item>
+        <item>Gift</item>
+        <item>Other</item>
+    </string-array>
+</resources>

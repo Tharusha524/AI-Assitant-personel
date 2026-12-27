@@ -23,6 +23,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".LifestyleReminderReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".FocusTimerReceiver"
             android:exported="false" />
 

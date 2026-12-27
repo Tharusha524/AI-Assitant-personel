@@ -4,6 +4,7 @@ import android.app.Application
 import com.lifepilot.core.notifications.ApplicationScope
 import com.lifepilot.core.notifications.FocusTimerController
 import com.lifepilot.core.notifications.HabitReminderSync
+import com.lifepilot.core.notifications.LifestyleReminderSync
 import com.lifepilot.core.notifications.ReminderSync
 import com.lifepilot.feature.widget.WidgetSync
 import dagger.hilt.android.HiltAndroidApp
@@ -18,6 +19,8 @@ class LifePilotApplication : Application() {
 
     @Inject lateinit var habitReminderSync: HabitReminderSync
 
+    @Inject lateinit var lifestyleReminderSync: LifestyleReminderSync
+
     @Inject lateinit var focusTimer: FocusTimerController
 
     @Inject lateinit var widgetSync: WidgetSync
@@ -31,6 +34,7 @@ class LifePilotApplication : Application() {
         // Keeps reminder alarms in step with tasks and habits for as long as the process runs.
         reminderSync.start()
         habitReminderSync.start()
+        lifestyleReminderSync.start()
         widgetSync.start()
         focusTimer.createChannels()
         // A focus session may have ended, or its notification been lost, while the app was closed.

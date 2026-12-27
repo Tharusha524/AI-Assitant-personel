@@ -11,6 +11,8 @@ import com.lifepilot.core.database.dao.HabitDao
 import com.lifepilot.core.database.dao.NoteDao
 import com.lifepilot.core.database.dao.ConversationDao
 import com.lifepilot.core.database.dao.MemoryDao
+import com.lifepilot.core.database.dao.LifestyleDao
+import com.lifepilot.core.database.dao.MoneyDao
 import com.lifepilot.core.database.dao.ProjectDao
 import com.lifepilot.core.database.dao.TaskDao
 import dagger.Module
@@ -57,4 +59,10 @@ object DatabaseModule {
 
     @Provides
     fun provideConversationDao(database: LifePilotDatabase): ConversationDao = database.conversationDao()
+
+    @Provides
+    fun provideMoneyDao(database: LifePilotDatabase): MoneyDao = database.moneyDao()
+
+    @Provides
+    fun provideLifestyleDao(database: LifePilotDatabase): LifestyleDao = database.lifestyleDao()
 }

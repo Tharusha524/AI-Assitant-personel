@@ -49,6 +49,10 @@
     <string name="feature_settings_tool_projects">Projects</string>
     <string name="feature_settings_tool_projects_desc">Bigger work with milestones, tasks and notes</string>
     <string name="feature_settings_tool_notes">Notes</string>
+    <string name="feature_settings_tool_lifestyle">Health and lifestyle</string>
+    <string name="feature_settings_tool_lifestyle_desc">Water, exercise, sleep and medicine reminders</string>
+    <string name="feature_settings_tool_money">Money</string>
+    <string name="feature_settings_tool_money_desc">Spending, income, budgets and savings</string>
     <string name="feature_settings_tool_notes_desc">Ideas and notes, linked to tasks and projects</string>
     <string name="feature_settings_your_data">Your data</string>
     <string name="feature_settings_backup">Back up</string>
