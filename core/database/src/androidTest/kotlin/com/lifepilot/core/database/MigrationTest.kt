@@ -235,12 +235,30 @@ class MigrationTest {
     }
 
     @Test
-    fun migrate1To8InOneGo() {
+    fun migrate8To9KeepsDataAndAddsDocumentTables() {
+        helper.createDatabase(dbName, 8).apply {
+            execSQL("INSERT INTO water_intake (date, amount_ml, created_at) VALUES (20000, 250, 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 9, true, MIGRATION_8_9)
+
+        db.query("SELECT amount_ml FROM water_intake").use { it.moveToFirst(); assertEquals(250, it.getInt(0)) }
+        db.execSQL("PRAGMA foreign_keys = ON")
+        db.execSQL("INSERT INTO documents (id, title, kind, size_bytes, page_count, char_count, added_at) VALUES (1, 'Notes', 'PDF', 100, 2, 50, 1)")
+        db.execSQL("INSERT INTO document_chunks (document_id, position, text, page) VALUES (1, 0, 'Hello', 1)")
+        db.query("PRAGMA foreign_key_check").use { assertEquals(0, it.count) }
+        // Deleting a document deletes its chunks.
+        db.execSQL("DELETE FROM documents WHERE id = 1")
+        db.query("SELECT COUNT(*) FROM document_chunks").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+    }
+
+    @Test
+    fun migrate1To9InOneGo() {
         helper.createDatabase(dbName, 1).apply {
             insert("tasks", SQLiteDatabase.CONFLICT_ABORT, v1Task(1, "Old task", null, hasTime = false))
             close()
         }
-        val db = helper.runMigrationsAndValidate(dbName, 8, true, *ALL_MIGRATIONS)
+        val db = helper.runMigrationsAndValidate(dbName, 9, true, *ALL_MIGRATIONS)
         db.query("SELECT title FROM tasks").use { c ->
             c.moveToFirst()
             assertEquals("Old task", c.getString(0))

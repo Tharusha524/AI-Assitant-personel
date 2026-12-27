@@ -28,4 +28,4 @@ Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (package `com.lifepilot.a
 
 ## Release build
 
-Signing is set up in Phase 9. Until then `assembleRelease` gives an unsigned APK.
+Signing is set up in Phase 12. Until then `assembleRelease` gives an unsigned APK.

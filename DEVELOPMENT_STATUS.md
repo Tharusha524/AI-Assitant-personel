@@ -17,7 +17,7 @@ Last updated: 2026-12-27
 | 6 — AI Brain (English first, tool calls, memory, model manager, Sinhala text) | Verified on physical device (Samsung SM-A217F); Sinhala/Singlish free answers weak |
 | 7 — Finance and lifestyle | Done (verified on physical device) |
 | 8 — Analytics | Done (verified on physical device) |
-| 9 — Documents, knowledge search, study and developer helpers | Not started |
+| 9 — Documents, knowledge search, study and developer helpers | In progress: part 1 (documents and keyword search) verified on physical device; AI parts not started |
 | 10 — Voice (English first; Sinhala experimental) | Not started |
 | 10.5 — RoboFace companion (animated face, speaks reminders) | Not started |
 | 11 — Optimization | Not started |
@@ -68,8 +68,11 @@ Last updated: 2026-12-27
 | Analytics / Insights (week and month: tasks, habits, focus, spending, health; compared with the same days before) | 8 | Verified on physical device |
 | **Weekly summary notification** (last evening of the week, 19:00; can be turned off; lock screen shows no numbers) | 8 | Verified on physical device (notification test on the phone; alarm set for 19:00 Sunday) |
 | **"How was my week?"** in the assistant (English, Singlish, Sinhala; no model needed) | 8 | Verified on physical device (English); Singlish/Sinhala unit-tested |
-| **Documents** (added): import PDF, TXT (DOCX if practical), summarize, ask questions, study notes | 9 | Not started |
-| **Knowledge search** (added): local embeddings and vector search over notes, memory and documents | 9 | Not started |
+| **Documents** (added): import PDF, Word (.docx), TXT and Markdown; read with page labels; rename, delete | 9 | Verified on physical device |
+| Documents: summarize, ask questions, study notes (needs the AI model) | 9 | Not started |
+| **Knowledge search** (added): keyword search (BM25) over notes, AI memory and documents, opens the found page | 9 | Verified on physical device |
+| Knowledge search by meaning (local embeddings, optional model) | 9 | Not started |
+| Database v9 (documents, document chunks) with migration from v8 and v1 | 9 | Verified on physical device (migration tests on the phone; phone app upgraded from v8) |
 | **Study helper** (added): explain topics, quizzes, multiple choice, flashcards, revision plans | 9 | Not started |
 | **Developer helper** (added): explain code and errors, SQL, Git, code snippets | 9 | Not started |
 | **Voice** (added): microphone button, offline speech recognition (whisper.cpp), spoken replies (Android TTS), voice history; English first, Sinhala/Singlish experimental | 10 | Not started |
@@ -94,6 +97,13 @@ Last updated: 2026-12-27
 8. **Voice** (Phase 10). English first. Sinhala speech recognition and Singlish are experimental: offline Sinhala recognition is weak, and Sinhala spoken replies need an offline Sinhala voice on the phone. Each is tested separately on the device and reported as found.
 9. **RoboFace** (Phase 10.5, added 2026-12-26). Comes after Voice because it speaks and listens through it. It adds no AI, voice or reminder code of its own: the assistant publishes one shared state (idle, listening, thinking, speaking, success, error) and RoboFace only draws it; voice comes from the Phase 10 module; reminders open its screen through the existing notification path. The face is layered 2D with lighting (drawn in Compose), not real-time 3D, so it stays light on a 3.6 GB phone. Check-ins use scheduled notifications, never a running AI. The floating bubble is optional and the app works fully without overlay permission. Checked for speed and battery in Phase 11.
 10. Extra screens go into the More tab, so the bottom bar stays simple.
+
+## Known gaps in Phase 9 so far
+
+- Scanned PDFs (pictures of pages) have no text and are refused with a clear message; there is no OCR.
+- Search matches words, not meaning: "car" does not find "vehicle". Meaning search needs a separate small embedding model (planned, optional, download only with approval).
+- Word forms: a light English rule set ("rebasing" finds "rebase"); Sinhala words must match as typed.
+- Old .doc Word files, .odt and slides are not supported.
 
 ## Known gaps after Phase 8
 

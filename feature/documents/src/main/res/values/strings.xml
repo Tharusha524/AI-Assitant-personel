@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_documents_title">Documents and search</string>
+    <string name="feature_documents_back">Back</string>
+    <string name="feature_documents_search">Search notes, memory and documents</string>
+    <string name="feature_documents_clear">Clear search</string>
+    <string name="feature_documents_import">Import</string>
+    <string name="feature_documents_importing">Reading the file…</string>
+    <string name="feature_documents_empty">No documents yet</string>
+    <string name="feature_documents_empty_text">Import a PDF, Word (.docx), text or Markdown file. Only its text is kept, on this phone. Search also looks through your notes and what the assistant remembers.</string>
+    <string name="feature_documents_list">Documents</string>
+    <string name="feature_documents_searching">Searching…</string>
+    <string name="feature_documents_no_results">Nothing found for “%1$s”.</string>
+    <plurals name="feature_documents_results">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="feature_documents_source_note">Note</string>
+    <string name="feature_documents_source_memory">AI memory</string>
+    <string name="feature_documents_source_document">Document</string>
+    <string name="feature_documents_untitled_note">Untitled note</string>
+    <string name="feature_documents_page">Page %1$d</string>
+    <plurals name="feature_documents_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <string name="feature_documents_added">Added “%1$s”.</string>
+    <string name="feature_documents_open">Open</string>
+    <string name="feature_documents_error_unsupported">This kind of file is not supported. Use PDF, Word (.docx), text or Markdown.</string>
+    <string name="feature_documents_error_too_large">The file is too large. Up to 25 MB and about 300 pages of text.</string>
+    <string name="feature_documents_error_no_text">No text found. It may be a scanned PDF (pictures of pages), which cannot be read yet.</string>
+    <string name="feature_documents_error_password">The PDF is locked with a password. Remove the password and try again.</string>
+    <string name="feature_documents_error_unreadable">The file could not be read. It may be damaged.</string>
+    <string name="feature_documents_kind_text">Text</string>
+    <string name="feature_documents_kind_markdown">Markdown</string>
+    <string name="feature_documents_kind_pdf">PDF</string>
+    <string name="feature_documents_kind_docx">Word</string>
+    <string name="feature_documents_rename">Rename</string>
+    <string name="feature_documents_delete">Delete</string>
+    <string name="feature_documents_delete_title">Delete this document?</string>
+    <string name="feature_documents_delete_text">Its text is removed from LifePilot. The original file on your phone is not touched.</string>
+    <string name="feature_documents_cancel">Cancel</string>
+    <string name="feature_documents_save">Save</string>
+    <string name="feature_documents_name">Name</string>
+    <string name="feature_documents_gone">This document was deleted.</string>
+</resources>

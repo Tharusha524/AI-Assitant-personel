@@ -58,6 +58,10 @@ import com.lifepilot.feature.finance.navigation.MoneyRoute
 import com.lifepilot.feature.finance.navigation.SavingsRoute
 import com.lifepilot.feature.finance.navigation.moneyScreens
 import com.lifepilot.feature.analytics.navigation.AnalyticsRoute
+import com.lifepilot.feature.documents.navigation.DocumentRoute
+import com.lifepilot.feature.documents.navigation.DocumentsRoute
+import com.lifepilot.feature.documents.navigation.documentScreens
+import com.lifepilot.feature.documents.navigation.navigateToDocuments
 import com.lifepilot.feature.analytics.navigation.analyticsScreen
 import com.lifepilot.feature.analytics.navigation.navigateToAnalytics
 import com.lifepilot.feature.finance.navigation.navigateToMoney
@@ -208,6 +212,7 @@ fun LifePilotApp(
                     onOpenMoney = { navController.navigateToMoney() },
                     onOpenLifestyle = { navController.navigateToLifestyle() },
                     onOpenInsights = { navController.navigateToAnalytics() },
+                    onOpenDocuments = { navController.navigateToDocuments() },
                     onOpenAiModels = { navController.navigateToAssistantModels() },
                     onOpenAiMemory = { navController.navigateToAssistantMemory() },
                     onAddWidget = if (TodayWidgetPin.isSupported(context)) {
@@ -244,6 +249,11 @@ fun LifePilotApp(
             moneyScreens(navController)
             lifestyleScreen(onBack = { navController.popBackStack() })
             analyticsScreen(onBack = { navController.popBackStack() })
+            documentScreens(
+                navController,
+                onOpenNote = { navController.navigateToNoteEditor(it) },
+                onOpenMemory = { navController.navigateToAssistantMemory() },
+            )
             noteScreens(
                 onBack = { navController.popBackStack() },
                 onOpenNote = { navController.navigateToNoteEditor(it) },
@@ -273,6 +283,8 @@ private val FULL_SCREEN_ROUTES: List<KClass<*>> = listOf(
     SavingsRoute::class,
     LifestyleRoute::class,
     AnalyticsRoute::class,
+    DocumentsRoute::class,
+    DocumentRoute::class,
     AssistantHistoryRoute::class,
     AssistantMemoryRoute::class,
     AssistantModelsRoute::class,

@@ -22,6 +22,7 @@ Audited 2026-12-26 against `gradle/libs.versions.toml`. No GPL, AGPL or commerci
 | AndroidX Biometric | 1.1.0 | Apache 2.0 |
 | Jetpack Glance (app widgets) | 1.1.1 | Apache 2.0 |
 | llama.cpp and ggml (native AI engine, built from source) | tag b13721 | MIT |
+| PdfBox-Android (PDF text, `com.tom-roush:pdfbox-android`) | 2.0.27.0 | Apache 2.0 |
 
 llama.cpp is a git submodule in `third_party/llama.cpp`. Its MIT licence notice (`third_party/llama.cpp/LICENSE`) must be shown in the app's open-source notices.
 

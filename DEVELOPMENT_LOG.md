@@ -89,3 +89,13 @@
 - Tested on the phone: Insights on real data, weekly alarm set for Sunday 19:00 and kept after an update, the summary notification text (device test), "How was my week?" in the assistant. Test chat removed.
 - 211 JVM tests (debug and plain JVM modules) and 62 device tests (data 52, Insights 3, Money 5, notifications 2) pass.
 
+## 2026-12-27 — Phase 9, part 1: Documents and keyword search
+
+- Phase 9 split into three parts so each can be tested on its own: (1) documents and keyword search, no AI model needed; (2) AI helpers (summarize, ask questions about documents, study and developer helpers), using part 1's search to pick the text for the model; (3) optional meaning search with a small embedding model, downloaded only with approval.
+- `:core:documents`: reads PDF page by page (PdfBox-Android, Apache 2.0), Word .docx (its XML), TXT and Markdown (UTF-8/UTF-16 with BOM, else UTF-8, else Windows-1252). Refuses scanned, password-locked, unknown and broken files with a reason. Counts bytes as it reads, so a wrong size from the file's app cannot get past the 25 MB limit.
+- Domain `knowledge/`: `TextChunker` (about 1,000-character parts, broken at paragraphs, then sentences, with overlap; overlap removed again for reading), `KeywordSearch` (BM25, light English word forms, prefixes, Sinhala vowel signs kept), `KnowledgeSearch` over notes, AI memory and documents.
+- Database v9: `documents` and `document_chunks` (migration 8→9 and test).
+- `:feature:documents`: "Documents and search" in More: import, list, search with snippets and page numbers, reading view that jumps to and highlights the found part, rename, delete. Opening a note or memory result goes to its own screen.
+- Fixed during phone testing: "rebasing" did not find "rebase" (word-form rules made consistent, test added); size showed "0 B" when the file's app reported no size (now counted while reading).
+- Tested on the phone: database upgrade 8→9 on real data; imported a 2-page PDF and a Word file; searched; opened a result on page 2; deleted. Test documents and files removed afterwards.
+- 220 JVM tests (debug and plain JVM modules) and device tests (documents 4, database 15, data 56, documents screen 5) pass.

@@ -23,14 +23,16 @@ MVVM with Clean Architecture layers:
 :feature:finance          Money: month overview, charts, budgets, entries, categories, savings goals
 :feature:lifestyle        Health and lifestyle: water, exercise, sleep, medicine
 :feature:analytics        Insights: week and month reports (tasks, habits, focus, money, health), weekly summary switch
+:feature:documents        Documents and search: import, reading view, search over notes, memory and documents
 :feature:assistant        (Phase 6)
 :feature:settings         "More" tab: tools list and all user preferences
 :data                     Repository implementations + Hilt bindings
-:domain                   Pure Kotlin: models, repository interfaces, rules (analytics: PeriodReport, AnalyticsReporter, WeeklyReport; finance: Money, MonthReport; lifestyle: LifestyleSchedule, LifestyleStats; DayRhythm, Recurrence, TaskDraft validation, TaskQuery, ReminderPlanner, DayPlanner, calendar entries, GoalProgress, HabitStats, FocusStats)
+:domain                   Pure Kotlin: models, repository interfaces, rules (analytics: PeriodReport, AnalyticsReporter, WeeklyReport; knowledge: TextChunker, KeywordSearch, KnowledgeSearch; finance: Money, MonthReport; lifestyle: LifestyleSchedule, LifestyleStats; DayRhythm, Recurrence, TaskDraft validation, TaskQuery, ReminderPlanner, DayPlanner, calendar entries, GoalProgress, HabitStats, FocusStats)
 :core:common              Pure Kotlin: TimeSource (testable clock)
 :core:designsystem        Colours, type, shapes, shared components (column chart, bar row, money format)
 :core:database            Room database, entities, DAOs
 :core:datastore           Preferences DataStore and mapping
+:core:documents           Reads the text of PDF (PdfBox-Android), Word .docx and text files; size and text limits
 :core:notifications       Task, habit and lifestyle (medicine, water, bedtime) reminders, weekly summary, focus timer, snooze, rescheduling receivers
 build-logic/convention    Gradle convention plugins (one place for shared build settings)
 ```
@@ -57,11 +59,13 @@ core:designsystem ──> domain   (models only: enums and DayRhythm, to label t
 | Preferences (theme, day rhythm, planning) | Preferences DataStore file `user_preferences` | Written atomically; unknown or broken values fall back to defaults |
 | Tasks, subtasks, tags, categories | Room database `lifepilot.db` (version 4) | Foreign keys on; deleting a task removes its subtasks and tag links; deleting a category keeps its tasks; schema exported to `core/database/schemas` |
 | Goals, milestones, habits, habit check-ins, focus sessions | Same database (version 4) | Deleting a goal removes its milestones and keeps its tasks (`goal_id` set to null); deleting a habit removes its check-ins; deleting a task keeps its focus sessions (`task_id` set to null) |
-
 | Money: categories, entries, savings goals, deposits | Same database (version 7) | Amounts are whole minor units in a Long (never floating point). Deleting a category keeps its entries; deleting a goal removes its deposits. The currency is a preference |
 | Lifestyle: water, exercise, sleep, medicines, taken doses | Same database (version 8) | One sleep log per date; deleting a medicine removes its taken doses. Targets and reminder settings are preferences (`UserPreferences.lifestyle`); the sleep schedule is the day rhythm |
+| Documents and their text in parts (chunks of about 1,000 characters with a little overlap, each with its PDF page) | Same database (version 9) | Only the text is kept, never the original file. Deleting a document removes its chunks. Limits: 25 MB file, 600,000 characters |
 
 Analytics has no tables of its own. `AnalyticsReporter` (domain) reads the existing repositories and builds a `PeriodReport`; the Insights screen, the weekly summary notification and the assistant ("how was my week") all use it, so they always show the same numbers.
+
+Search: `KnowledgeSearch` (domain) gathers notes, memories and document chunks and ranks them with `KeywordSearch` (BM25, title words count double). It is plain Kotlin with no index to keep in sync, which is fast enough for a phone's worth of notes and documents. The Phase 9 AI helpers will use the same search to find the parts of a document to give the model.
 
 Database rules: every version bump has a migration and a migration test. Destructive migration is never used.
 

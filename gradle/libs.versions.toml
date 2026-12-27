@@ -9,6 +9,7 @@ composeBom = "2025.09.01"
 coreKtx = "1.17.0"
 biometric = "1.1.0"
 glance = "1.1.1"
+pdfbox-android = "2.0.27.0"
 coreSplashscreen = "1.0.1"
 activityCompose = "1.11.0"
 lifecycle = "2.9.4"
@@ -25,6 +26,7 @@ androidxTestRunner = "1.7.0"
 
 [libraries]
 androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
+pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfbox-android" }
 androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 androidx-glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "glance" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

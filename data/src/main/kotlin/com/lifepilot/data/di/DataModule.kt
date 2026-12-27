@@ -29,6 +29,8 @@ import com.lifepilot.data.repository.DefaultMoneyRepository
 import com.lifepilot.domain.lifestyle.LifestyleRepository
 import com.lifepilot.domain.analytics.AnalyticsReporter
 import com.lifepilot.domain.analytics.ReportReader
+import com.lifepilot.domain.knowledge.DocumentRepository
+import com.lifepilot.data.repository.DefaultDocumentRepository
 import com.lifepilot.domain.finance.MoneyRepository
 import dagger.Binds
 import dagger.Module
@@ -50,6 +52,9 @@ internal abstract class RepositoryModule {
 
     @Binds
     abstract fun bindReportReader(impl: AnalyticsReporter): ReportReader
+
+    @Binds
+    abstract fun bindDocumentRepository(impl: DefaultDocumentRepository): DocumentRepository
 
     @Binds
     abstract fun bindGoalRepository(impl: DefaultGoalRepository): GoalRepository

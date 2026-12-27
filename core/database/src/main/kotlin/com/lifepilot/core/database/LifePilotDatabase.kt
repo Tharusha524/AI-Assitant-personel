@@ -9,6 +9,7 @@ import com.lifepilot.core.database.dao.FocusDao
 import com.lifepilot.core.database.dao.GoalDao
 import com.lifepilot.core.database.dao.HabitDao
 import com.lifepilot.core.database.dao.LifestyleDao
+import com.lifepilot.core.database.dao.DocumentDao
 import com.lifepilot.core.database.dao.MoneyDao
 import com.lifepilot.core.database.dao.NoteDao
 import com.lifepilot.core.database.dao.ProjectDao
@@ -23,6 +24,8 @@ import com.lifepilot.core.database.entity.HabitCheckEntity
 import com.lifepilot.core.database.entity.HabitEntity
 import com.lifepilot.core.database.entity.ExerciseSessionEntity
 import com.lifepilot.core.database.entity.MedicationDoseEntity
+import com.lifepilot.core.database.entity.DocumentEntity
+import com.lifepilot.core.database.entity.DocumentChunkEntity
 import com.lifepilot.core.database.entity.MedicationEntity
 import com.lifepilot.core.database.entity.MilestoneEntity
 import com.lifepilot.core.database.entity.SleepLogEntity
@@ -70,8 +73,10 @@ import com.lifepilot.core.database.entity.TaskTagCrossRef
         SleepLogEntity::class,
         MedicationEntity::class,
         MedicationDoseEntity::class,
+        DocumentEntity::class,
+        DocumentChunkEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 abstract class LifePilotDatabase : RoomDatabase() {
@@ -86,6 +91,7 @@ abstract class LifePilotDatabase : RoomDatabase() {
     abstract fun conversationDao(): ConversationDao
     abstract fun moneyDao(): MoneyDao
     abstract fun lifestyleDao(): LifestyleDao
+    abstract fun documentDao(): DocumentDao
 
     companion object {
         const val NAME = "lifepilot.db"
