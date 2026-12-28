@@ -50,16 +50,16 @@ private object Skin {
 internal class FaceRenderer private constructor(private val density: Float) {
     private val add = PorterDuffXfermode(PorterDuff.Mode.ADD)
     private val mesh = FaceMesh()
-    private val head = Sheet(mesh.rows, mesh.cols, headSkin(), lineRows = headRows(), lineEvery = 2)
-    private val neck = Sheet(NECK_ROWS + 1, NECK_COLS + 1, neckSkin(), lineRows = IntArray(NECK_ROWS / 2 + 1) { it * 2 }, lineEvery = 2)
+    private val head = Sheet(mesh.rows, mesh.cols, headSkin(), lineRows = headRows(), lineEvery = 2, fine = 10)
+    private val neck = Sheet(NECK_ROWS + 1, NECK_COLS + 1, neckSkin(), lineRows = IntArray(NECK_ROWS / 2 + 1) { it * 2 }, lineEvery = 2, fine = 24)
     private val earSkin = earSkin()
-    private val ears = List(2) { Sheet(EAR_ROWS + 1, EAR_COLS + 1, earSkin, lineRows = IntArray(EAR_ROWS / 2 + 1) { it * 2 }, lineEvery = 2) }
+    private val ears = List(2) { Sheet(EAR_ROWS + 1, EAR_COLS + 1, earSkin, lineRows = IntArray(EAR_ROWS / 2 + 1) { it * 2 }, lineEvery = 2, fine = 10) }
     private val backdrop = Backdrop(density)
 
     private val skinPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 0.55f * density
+        strokeWidth = 1.3f
         color = Color.argb(190, 8, 14, 40)
     }
     private val mouthPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(5, 9, 28) }
@@ -118,6 +118,11 @@ internal class FaceRenderer private constructor(private val density: Float) {
     }
     private val fadePaint = Paint().apply {
         shader = LinearGradient(0f, 0f, 0f, 1f, 0, Color.BLACK, Shader.TileMode.CLAMP)
+    }
+
+    /** Slow, so call it off the main thread before the first [draw]. The bubble does not need it. */
+    fun prepareNet() {
+        (ears + head + neck).forEach { it.prepare() }
     }
 
     fun draw(canvas: Canvas, w: Float, h: Float, seconds: Double, motion: FaceMotion) {
@@ -269,28 +274,42 @@ internal class FaceRenderer private constructor(private val density: Float) {
         }
     }
 
-    /** A net of points with painted skin stretched over it and every second line drawn. */
-    private inner class Sheet(private val rows: Int, private val cols: Int, private val skin: Bitmap, private val lineRows: IntArray, private val lineEvery: Int) {
+    /**
+     * A net of points with painted skin stretched over it. The thin lines are painted onto a
+     * second, finer copy of the skin once: drawing thousands of lines in every frame was too
+     * slow on a real phone. [fine] is that copy's dots per cell of the net.
+     */
+    private inner class Sheet(
+        private val rows: Int,
+        private val cols: Int,
+        private val skin: Bitmap,
+        private val lineRows: IntArray,
+        private val lineEvery: Int,
+        private val fine: Int,
+    ) {
         val points = FloatArray(rows * cols * 2)
-        private val lineCols = (cols - 1) / lineEvery + 1
-        private val lines = FloatArray(4 * (lineRows.size * (cols - 1) + lineCols * (rows - 1)))
+        private val netSkin by lazy(::paintNet)
 
         fun draw(canvas: Canvas, net: Boolean) {
-            canvas.drawBitmapMesh(skin, cols - 1, rows - 1, points, 0, null, 0, skinPaint)
-            if (!net) return
-            var n = 0
-            for (r in lineRows) for (c in 0 until cols - 1) n = line(n, r * cols + c, r * cols + c + 1)
-            for (k in 0 until lineCols) for (r in 0 until rows - 1) {
-                val i = r * cols + k * lineEvery
-                n = line(n, i, i + cols)
-            }
-            canvas.drawLines(lines, 0, n, linePaint)
+            canvas.drawBitmapMesh(if (net) netSkin else skin, cols - 1, rows - 1, points, 0, null, 0, skinPaint)
         }
 
-        private fun line(n: Int, a: Int, b: Int): Int {
-            points.copyInto(lines, n, 2 * a, 2 * a + 2)
-            points.copyInto(lines, n + 2, 2 * b, 2 * b + 2)
-            return n + 4
+        /** Makes the skin with lines now, so the first frame does not wait for it. */
+        fun prepare() {
+            netSkin
+        }
+
+        private fun paintNet(): Bitmap {
+            val w = (cols - 1) * fine
+            val h = (rows - 1) * fine
+            val picture = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(picture)
+            canvas.drawBitmap(skin, null, RectF(0f, 0f, w.toFloat(), h.toFloat()), skinPaint)
+            for (r in lineRows) canvas.drawLine(0f, r * fine.toFloat(), w.toFloat(), r * fine.toFloat(), linePaint)
+            for (c in 0 until cols step lineEvery) canvas.drawLine(c * fine.toFloat(), 0f, c * fine.toFloat(), h.toFloat(), linePaint)
+            // Keeps the lines clean where the net is squeezed together, around the eyes and mouth.
+            picture.setHasMipMap(true)
+            return picture
         }
     }
 
@@ -371,7 +390,7 @@ internal class FaceRenderer private constructor(private val density: Float) {
     companion object {
         private var made: FaceRenderer? = null
 
-        /** Made once and kept (its pictures are under 1 MB), so the face opens at once the next time. */
+        /** Made once and kept (its pictures are a few MB), so the face opens at once the next time. */
         @Synchronized
         fun get(density: Float): FaceRenderer =
             made?.takeIf { it.density == density } ?: FaceRenderer(density).also { made = it }

@@ -327,7 +327,7 @@ private fun FaceView(presence: PresenceSnapshot, animate: Boolean, modifier: Mod
     val density = LocalDensity.current.density
     // Painting the head's skin takes a moment, so it is done off the main thread.
     val renderer by produceState<FaceRenderer?>(null, density) {
-        value = withContext(Dispatchers.Default) { FaceRenderer.get(density) }
+        value = withContext(Dispatchers.Default) { FaceRenderer.get(density).also { it.prepareNet() } }
     }
     val current by rememberUpdatedState(presence)
     var nanos by remember { mutableLongStateOf(0L) }

@@ -176,3 +176,9 @@
 - Fixed while testing: "6:30 a.m." at the end of a sentence was read as the evening.
 - Checked on the Android 15 emulator by typing: alarm (in the system's alarm list), timer, flashlight, volume, Wi-Fi page, opening YouTube. Not checked: the real phone and Samsung's Clock, talking the commands, Singlish and Sinhala on a device.
 - Tests: agent PhoneActionsTest 10.
+
+## 2026-12-28 — First check of Phases 10.5 and 10.6 on the phone
+
+- Installed as an update on the Samsung SM-A217F after a full backup; tasks, chats and the AI model are all still there.
+- RoboFace drew only about 17 frames a second there: its net was thousands of separate lines in every frame. The lines are now painted onto the skin once and move with it: about 50 frames a second (514 in 10 seconds), same look.
+- Still to check with the user: talking, phone commands, spoken reminders, check-ins, the bubble.
