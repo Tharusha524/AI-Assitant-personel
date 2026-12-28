@@ -131,7 +131,8 @@ object CommandParser {
             return AgentAction.ListTasks(rangeOf(trimmed))
         }
         // Last, so "open my tasks" shows LifePilot's tasks.
-        return PhoneCommands.parseOpenApp(trimmed)?.let { AgentAction.Phone(it) }
+        PhoneCommands.parseOpenApp(trimmed)?.let { return AgentAction.Phone(it) }
+        return PhoneCommands.guess(trimmed)?.let { AgentAction.GuessedPhone(it) }
     }
 
     internal fun rangeOf(text: String): TaskRange {

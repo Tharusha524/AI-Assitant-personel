@@ -41,19 +41,11 @@ class WhisperTranscriber @Inject constructor(
 
     override suspend fun transcribe(samples: FloatArray, language: SpeechLanguage): TranscribeResult = withContext(thread) {
         unloadJob?.cancel()
-        val file = models.current() ?: return@withContext TranscribeResult.NoModel
-        if (!WhisperNative.ensureLoaded(context.applicationInfo.nativeLibraryDir)) return@withContext TranscribeResult.Failed
-        if (handle == 0L || loadedPath != file.absolutePath || loadedVersion != models.version) {
-            release()
-            handle = WhisperNative.load(file.absolutePath)
-            if (handle == 0L) return@withContext TranscribeResult.Failed
-            loadedPath = file.absolutePath
-            loadedVersion = models.version
-        }
+        load()?.let { return@withContext it }
         val started = SystemClock.elapsedRealtime()
         running = handle
         val bytes = try {
-            WhisperNative.transcribe(handle, padded(samples), code(language), threads(), audioContext(samples.size))
+            WhisperNative.transcribe(handle, padded(samples), code(language), threads(), audioContext(samples.size), expected(language))
         } finally {
             running = 0L
             scheduleUnload()
@@ -63,6 +55,29 @@ class WhisperTranscriber @Inject constructor(
             bytes == null -> TranscribeResult.Failed
             else -> TranscribeResult.Text(Transcript.clean(String(bytes, Charsets.UTF_8)), SystemClock.elapsedRealtime() - started)
         }.also { cancelled = false }
+    }
+
+    /** Loads the model while the user is still talking, so writing it down starts at once. */
+    override fun prepare() {
+        scope.launch {
+            unloadJob?.cancel()
+            load()
+            scheduleUnload()
+        }
+    }
+
+    /** Null when the model is ready, else why it is not. Only on [thread]. */
+    private suspend fun load(): TranscribeResult? {
+        val file = models.current() ?: return TranscribeResult.NoModel
+        if (!WhisperNative.ensureLoaded(context.applicationInfo.nativeLibraryDir)) return TranscribeResult.Failed
+        if (handle == 0L || loadedPath != file.absolutePath || loadedVersion != models.version) {
+            release()
+            handle = WhisperNative.load(file.absolutePath)
+            if (handle == 0L) return TranscribeResult.Failed
+            loadedPath = file.absolutePath
+            loadedVersion = models.version
+        }
+        return null
     }
 
     @Volatile private var cancelled = false
@@ -93,8 +108,14 @@ class WhisperTranscriber @Inject constructor(
         SpeechLanguage.SINHALA -> "si"
     }
 
-    /** Half the cores, 2 to 4: faster than all of them on phones with only small cores, and cooler. */
-    private fun threads() = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
+    /** A plain list, not whole commands: on noise the model may repeat this, and that must not do anything. */
+    private fun expected(language: SpeechLanguage): String? = when (language) {
+        SpeechLanguage.ENGLISH -> EXPECTED_ENGLISH
+        SpeechLanguage.SINHALA -> null
+    }
+
+    /** Five of eight cores: on the test phone faster than four, and steadier than six when other apps are busy. */
+    private fun threads() = (Runtime.getRuntime().availableProcessors() * 5 / 8).coerceIn(2, 5)
 
     /**
      * Whisper always works on a 30-second window (1,500 steps). Short recordings use a smaller
@@ -110,7 +131,8 @@ class WhisperTranscriber @Inject constructor(
     private fun padded(samples: FloatArray): FloatArray =
         if (samples.size >= SAMPLE_RATE + SAMPLE_RATE / 10) samples else samples.copyOf(SAMPLE_RATE + SAMPLE_RATE / 10)
 
-    private companion object {
+    internal companion object {
+        const val EXPECTED_ENGLISH = "Phone assistant. Words: flashlight, torch, turn on, turn off, alarm, timer, volume, WhatsApp, YouTube, remind me, tasks."
         const val SAMPLE_RATE = 16_000
         const val FULL_AUDIO_CTX = 1_500
         const val MIN_AUDIO_CTX = 256

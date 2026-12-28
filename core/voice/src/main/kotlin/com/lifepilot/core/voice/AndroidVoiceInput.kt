@@ -55,6 +55,7 @@ class AndroidVoiceInput @Inject constructor(
             finishRequested = false
             cancelRequested = false
 
+            transcriber.prepare()
             val audio = record() ?: return ListenResult.MicBusy
             if (cancelRequested) return ListenResult.Cancelled
             if (!audio.heardSpeech) return ListenResult.NothingHeard

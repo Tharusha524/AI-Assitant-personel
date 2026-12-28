@@ -110,6 +110,21 @@ class PhoneActionsTest {
     }
 
     @Test
+    fun wordsHeardWronglyStillWork() = runTest {
+        // The first two are what the phone really wrote for "turn on the flash light".
+        check("One glass light" to "light true", "One flash light." to "light true", "Turn on the black light." to "light true")
+        phone.did.clear()
+        for ((text, on) in listOf("Turn in the flashlight" to true, "Turn of the flashlight" to false)) {
+            val ask = actions.ask((CommandParser.parse(text) as AgentAction.GuessedPhone).action, InputLanguage.ENGLISH) as ActionOutcome.NeedsConfirmation
+            assertEquals("Did you mean: turn ${if (on) "on" else "off"} the flashlight?", ask.message)
+        }
+        assertTrue("asked, not done", phone.did.isEmpty())
+        for (text in listOf("I lost my torch", "buy a torch", "is the flashlight on", "what is volume")) {
+            assertTrue(text, CommandParser.parse(text) !is AgentAction.GuessedPhone)
+        }
+    }
+
+    @Test
     fun changesTheVolume() = runTest {
         suspend fun after(text: String): Int { phone.level = 50; say(text); return phone.level }
         assertEquals(70, after("Volume up"))

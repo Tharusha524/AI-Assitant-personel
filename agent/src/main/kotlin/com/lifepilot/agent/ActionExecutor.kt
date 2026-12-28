@@ -1,5 +1,6 @@
 package com.lifepilot.agent
 
+import com.lifepilot.agent.phone.PhoneAction
 import com.lifepilot.agent.phone.PhoneActions
 import com.lifepilot.agent.time.WhenParser
 import com.lifepilot.core.common.TimeSource
@@ -59,6 +60,7 @@ sealed interface PendingAction {
 
     data class DeleteTask(val taskId: Long, val title: String, override val language: InputLanguage) : PendingAction
     data class ForgetMemory(val memoryId: Long, val text: String, override val language: InputLanguage) : PendingAction
+    data class Phone(val action: PhoneAction, override val language: InputLanguage) : PendingAction
 }
 
 /**
@@ -92,6 +94,7 @@ class ActionExecutor @Inject constructor(
                 is AgentAction.StartFocus -> startFocus(action.minutes, say)
                 is AgentAction.WeekSummary -> weekSummary(action.lastWeek, say)
                 is AgentAction.Phone -> phone.run(action.action, language)
+                is AgentAction.GuessedPhone -> phone.ask(action.action, language)
             }
         } catch (e: InvalidTaskException) {
             ActionOutcome.NotDone(say.failed())
@@ -111,6 +114,7 @@ class ActionExecutor @Inject constructor(
                 memories.delete(pending.memoryId)
                 ActionOutcome.Done(say.forgot(pending.text), label = LABEL_MEMORY_DELETED)
             }
+            is PendingAction.Phone -> phone.run(pending.action, pending.language)
         }
     }
 

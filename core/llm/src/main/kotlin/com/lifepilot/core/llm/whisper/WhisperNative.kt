@@ -25,6 +25,6 @@ internal object WhisperNative {
     external fun free(handle: Long)
     external fun cancel(handle: Long)
 
-    /** UTF-8 text, or null on failure or cancel. [audioCtx] 0 means the model's full window. */
-    external fun transcribe(handle: Long, samples: FloatArray, language: String, threads: Int, audioCtx: Int): ByteArray?
+    /** UTF-8 text, or null on failure or cancel. [audioCtx] 0 means the model's full window; [expect] lists likely words. */
+    external fun transcribe(handle: Long, samples: FloatArray, language: String, threads: Int, audioCtx: Int, expect: String?): ByteArray?
 }

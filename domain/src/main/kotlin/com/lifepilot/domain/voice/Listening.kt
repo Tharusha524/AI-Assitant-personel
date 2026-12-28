@@ -9,6 +9,9 @@ interface Transcriber {
 
     fun cancel()
 
+    /** Speech is about to come: get ready in the background. */
+    fun prepare() = Unit
+
     /** Whether a speech model is installed. */
     suspend fun hasModel(): Boolean
 }
@@ -60,7 +63,7 @@ interface VoiceInput {
  * [waitMillis]; it never records longer than [maxMillis].
  */
 class EndOfSpeech(
-    private val pauseMillis: Long = 1_300,
+    private val pauseMillis: Long = 1_000,
     private val waitMillis: Long = 7_000,
     private val maxMillis: Long = 30_000,
 ) {
@@ -111,10 +114,18 @@ object Transcript {
     // On silence or noise the model sometimes "hears" these words from its training videos.
     private val MADE_UP = setOf("you", "thank you for watching", "thanks for watching", "subtitles by the amara.org community", "bye")
 
+    /** The same sentence written twice in a row. */
+    private val REPEATED = Regex("^(.{4,}?[.!?])(?:\\s*\\1)+$", RegexOption.IGNORE_CASE)
+
+    /** "Turn on, turn on,": what the model writes for plain noise, from the words it was told to expect. */
+    private val EMPTY_COMMAND = Regex("(?:turn (?:on|off)[,. ]*)+", RegexOption.IGNORE_CASE)
+
     fun clean(raw: String): String = SOUND_NOTES.replace(raw, " ")
         .replace(Regex("\\s+"), " ")
         .trim()
         .trim('-', ' ')
         .let { if (it.any { c -> c.isLetterOrDigit() }) it else "" }
+        .let { REPEATED.replace(it, "$1") }
+        .let { if (EMPTY_COMMAND.matches(it)) "" else it }
         .let { if (it.lowercase().trimEnd('.', '!', ' ') in MADE_UP) "" else it }
 }

@@ -81,11 +81,11 @@ Java_com_lifepilot_core_llm_whisper_WhisperNative_cancel(JNIEnv *, jobject, jlon
 
 /**
  * Turns 16 kHz mono audio into text. Returns the text as UTF-8 bytes (Sinhala-safe),
- * or null if it failed or was cancelled. audioCtx 0 means the model's full window.
+ * or null if it failed or was cancelled. audioCtx 0 means the model's full window; expect may be null.
  */
 JNIEXPORT jbyteArray JNICALL
 Java_com_lifepilot_core_llm_whisper_WhisperNative_transcribe(
-        JNIEnv *env, jobject, jlong handle, jfloatArray samples, jstring language, jint threads, jint audioCtx) {
+        JNIEnv *env, jobject, jlong handle, jfloatArray samples, jstring language, jint threads, jint audioCtx, jstring expect) {
     auto *r = reinterpret_cast<Recognizer *>(handle);
     if (r == nullptr) return nullptr;
     r->cancel.store(false);
@@ -93,6 +93,12 @@ Java_com_lifepilot_core_llm_whisper_WhisperNative_transcribe(
     const char *lang = env->GetStringUTFChars(language, nullptr);
     const std::string lang_code = lang;
     env->ReleaseStringUTFChars(language, lang);
+    std::string expected;
+    if (expect != nullptr) {
+        const char *words = env->GetStringUTFChars(expect, nullptr);
+        expected = words;
+        env->ReleaseStringUTFChars(expect, words);
+    }
 
     whisper_full_params p = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
     p.n_threads = threads;
@@ -109,6 +115,12 @@ Java_com_lifepilot_core_llm_whisper_WhisperNative_transcribe(
     p.suppress_blank = true;
     p.suppress_nst = true;
     p.audio_ctx = audioCtx;
+    // Words the user is likely to say, so "flashlight" wins over words that only sound like it.
+    p.initial_prompt = expected.empty() ? nullptr : expected.c_str();
+    // One try only: trying again when unsure can take several times longer.
+    p.temperature_inc = 0.0f;
+    // Nobody says more than about 8 word pieces a second; without a limit noise can make it repeat itself.
+    p.max_tokens = 24 + 8 * env->GetArrayLength(samples) / 16000;
     p.abort_callback = should_abort;
     p.abort_callback_user_data = r;
 

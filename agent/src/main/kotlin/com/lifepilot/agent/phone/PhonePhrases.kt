@@ -23,11 +23,22 @@ internal class PhonePhrases private constructor(
     val settingsOpened: String,
     val settingsToSwitch: String,
     val refused: String,
+    /** "Did you mean …?" for the few commands that can be guessed. */
+    private val didYouMean: (String) -> String,
+    private val guesses: List<String>,
     private val everyDay: String,
     private val every: (String) -> String,
     private val locale: Locale,
     private val units: List<String>,
 ) {
+    fun askGuess(action: PhoneAction): String = didYouMean(
+        when (action) {
+            is PhoneAction.Flashlight -> if (action.on) guesses[0] else guesses[1]
+            is PhoneAction.Volume -> if (action.change == VolumeChange.Up) guesses[2] else guesses[3]
+            else -> error("Never guessed: $action")
+        },
+    )
+
     fun days(days: Set<DayOfWeek>): String =
         if (days.size == 7) everyDay else every(days.sorted().joinToString(", ") { it.getDisplayName(TextStyle.SHORT, locale) })
 
@@ -58,6 +69,7 @@ internal class PhonePhrases private constructor(
             settingsOpened = "I opened the settings.",
             settingsToSwitch = "Android only lets you switch that yourself. I opened the page for you.",
             refused = "Your phone didn't let me do that.",
+            didYouMean = { "Did you mean: $it?" }, guesses = listOf("turn on the flashlight", "turn off the flashlight", "volume up", "volume down"),
             everyDay = "every day", every = { "every $it" }, locale = Locale.ENGLISH, units = listOf("h", "min", "s"),
         )
         private val sinhala = PhonePhrases(
@@ -76,6 +88,7 @@ internal class PhonePhrases private constructor(
             settingsOpened = "සැකසුම් විවෘත කළා.",
             settingsToSwitch = "එය වෙනස් කරන්න Android ඉඩ දෙන්නේ ඔබට පමණයි. මම පිටුව විවෘත කළා.",
             refused = "දුරකථනය ඊට ඉඩ දුන්නේ නැහැ.",
+            didYouMean = { "ඔබ කිව්වේ $it කියලාද?" }, guesses = listOf("ටෝච් එක දාන්න", "ටෝච් එක නිවන්න", "ශබ්දය වැඩි කරන්න", "ශබ්දය අඩු කරන්න"),
             everyDay = "සෑම දිනකම", every = { "සෑම $it" }, locale = Locale.forLanguageTag("si"), units = listOf("පැය", "විනාඩි", "තත්පර"),
         )
         private val singlish = PhonePhrases(
@@ -94,6 +107,7 @@ internal class PhonePhrases private constructor(
             settingsOpened = "Settings open kala.",
             settingsToSwitch = "Eka on off karanna Android denne oyata witharai. Mama page eka open kala.",
             refused = "Phone eka ekata ida dunne nehe.",
+            didYouMean = { "Oya kiwwe \"$it\" kiyalada?" }, guesses = listOf("torch eka danna", "torch eka niwanna", "sadde wadi karanna", "sadde adu karanna"),
             everyDay = "hemadama", every = { "hema $it" }, locale = Locale.ENGLISH, units = listOf("h", "min", "s"),
         )
     }

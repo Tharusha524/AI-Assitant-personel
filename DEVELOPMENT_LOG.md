@@ -182,3 +182,13 @@
 - Installed as an update on the Samsung SM-A217F after a full backup; tasks, chats and the AI model are all still there.
 - RoboFace drew only about 17 frames a second there: its net was thousands of separate lines in every frame. The lines are now painted onto the skin once and move with it: about 50 frames a second (514 in 10 seconds), same look.
 - Still to check with the user: talking, phone commands, spoken reminders, check-ins, the bubble.
+
+## 2026-12-28 — Spoken commands: heard better, done sooner
+
+- Reported by the user: "turn on the flash light" took very long and did nothing. The phone had written "One glass light" and "One flash light."; no rule matched, so the language model answered after 53 and 41 seconds.
+- Hearing: Whisper is now given a list of likely words (`EXPECTED_ENGLISH`), tries once only, and has a length limit. Before, short commands were often written twice or repeated for up to 7.6 seconds.
+- Speed: the speech model loads while the user talks, listening ends after 1 second of quiet (was 1.3), five cores instead of four, and the phone's voice is started when RoboFace opens.
+- Words: "flash/glass/black light" count as flashlight. A short sentence that is nearly a flashlight or volume command gets "Did you mean…?" (`PhoneCommands.guess`) instead of the language model; nothing happens without a yes.
+- Measured on the phone with speech made by its own voice: 1.8 seconds to write down a command (2.2 with four cores; six was between 1.6 and 2.6). With noise at a quarter of the voice's loudness all were right; at half, "Open YouTube" was wrong for one of two noises, and "6 AM" was heard as "50m".
+- Not checked: a real person's voice with the new version. The word list is for English only.
+- Tests: agent PhoneActionsTest 11, domain ListeningTest extended, phone WhisperTranscriberTest 3.

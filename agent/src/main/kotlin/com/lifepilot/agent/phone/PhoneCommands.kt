@@ -35,7 +35,8 @@ object PhoneCommands {
         .replace(Regex("^(?:(?:hey|hi|ok|okay)[, ]+)?(?:(?:can|could|will|would)\\s+you\\s+)?(?:please\\s+|pls\\s+)?", ic), "")
         .replace(Regex("[,\\s]*(?:please|pls)?\\s*[.!?]*\\s*$", ic), "")
         .replace(Regex("\\bwi[- ]fi\\b", ic), "wifi")
-        .replace(Regex("\\bflash[- ]light\\b", ic), "flashlight")
+        // The last ones are what speech recognition has made of it.
+        .replace(Regex("\\b(?:flash|glass|flesh|flush|black)[- ]?lights?\\b", ic), "flashlight")
         .trim()
 
     private fun words(text: String): List<String> =
@@ -170,6 +171,31 @@ object PhoneCommands {
     private val onWords = setOf("on", "danna", "dannako", "දාන්න", "ඔන්")
     private val offWords = setOf("off", "niwanna", "nivanna", "නිවන්න", "ඕෆ්")
 
+    /**
+     * A short sentence that is nearly a phone command, for example because one word was heard
+     * wrongly. The user is asked first ("Did you mean…?"), which is much quicker than the
+     * language model, and the model could not do it anyway.
+     */
+    fun guess(text: String): PhoneAction? {
+        if ('?' in text) return null
+        val clean = clean(text)
+        val words = words(clean)
+        if (words.size > 6 || words.any { it in notCommands }) return null
+        val strange = words.count { !(it in lights || it in sounds || it in soundOther || it in up || it in down || it in polite || it in doing || it in onWords || it in offWords || it == "one") }
+        return when {
+            words.any { it == "flashlight" || it == "torch" } && strange <= 1 -> PhoneAction.Flashlight(on = words.none { it in offWords || it == "of" })
+            "volume" in words && strange <= 1 && words.any { it in up } != words.any { it in down } ->
+                PhoneAction.Volume(if (words.any { it in up }) VolumeChange.Up else VolumeChange.Down)
+            else -> null
+        }
+    }
+
+    /** Words of a normal sentence about a light or the volume, not a command. */
+    private val notCommands = setOf(
+        "what", "why", "how", "who", "when", "where", "which", "is", "are", "was", "does", "do", "did", "i", "buy", "bought", "find", "lost",
+        "need", "want", "tell", "explain", "about", "add", "task", "note", "remind", "remember", "delete", "not", "don",
+    )
+
     private fun onOff(words: List<String>): Boolean? {
         val off = words.any { it in offWords }
         // "off eka danna" does not exist, but "on" and "off" together are unclear.
@@ -184,8 +210,9 @@ object PhoneCommands {
     private val lights = setOf("flashlight", "torch", "torchlight", "flash", "light", "ටෝච්", "ෆ්ලෑෂ්")
 
     private fun flashlight(words: List<String>): PhoneAction? {
-        if (words.none { it in lights } || !words.all { it in lights || it in polite || it in doing || it in onWords || it in offWords }) return null
-        return onOff(words)?.let { PhoneAction.Flashlight(it) }
+        if (words.none { it in lights } || !words.all { it == "one" || it in lights || it in polite || it in doing || it in onWords || it in offWords }) return null
+        // "On flashlight" is often heard as "one flashlight".
+        return onOff(words.map { if (it == "one") "on" else it })?.let { PhoneAction.Flashlight(it) }
     }
 
     private val sounds = setOf("volume", "sound", "audio", "media", "music", "sadde", "saddaya", "සද්දය", "සද්දෙ", "ශබ්දය", "වොලියුම්")

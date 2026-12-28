@@ -5,6 +5,7 @@ import com.lifepilot.agent.ActionOutcome
 import com.lifepilot.agent.Choice
 import com.lifepilot.agent.ChosenAction
 import com.lifepilot.agent.InputLanguage
+import com.lifepilot.agent.PendingAction
 import com.lifepilot.agent.Phrases
 import com.lifepilot.agent.TextMatch
 import com.lifepilot.agent.time.WhenParser
@@ -40,6 +41,10 @@ class PhoneActions @Inject constructor(private val phone: PhoneControl, private 
                 result(phone.openSettings(action.page), if (action.toSwitch) say.settingsToSwitch else say.settingsOpened, say)
         }
     }
+
+    /** Asks first; nothing happens until the user says yes. */
+    fun ask(guess: PhoneAction, language: InputLanguage): ActionOutcome =
+        ActionOutcome.NeedsConfirmation(PhonePhrases.of(language).askGuess(guess), PendingAction.Phone(guess, language))
 
     fun open(app: PhoneApp, language: InputLanguage): ActionOutcome {
         val say = PhonePhrases.of(language)

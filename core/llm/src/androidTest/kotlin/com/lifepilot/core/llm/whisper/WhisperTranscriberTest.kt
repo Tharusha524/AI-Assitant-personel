@@ -9,6 +9,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.lifepilot.domain.voice.SpeechLanguage
 import com.lifepilot.domain.voice.TranscribeResult
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -60,6 +61,21 @@ class WhisperTranscriberTest {
         val result = transcriber.transcribe(FloatArray(16_000 * 2), SpeechLanguage.ENGLISH) as TranscribeResult.Text
         Log.i(TAG, "silence -> \"${result.text}\" in ${result.millis} ms")
         assertTrue("silence gave \"${result.text}\"", result.text.isEmpty())
+    }
+
+    /** Steady background noise at a quarter of the voice's loudness. At half, "Open YouTube" is still sometimes misheard. */
+    @Test
+    fun phoneCommandsAreHeardInANoisyRoom() = runBlocking {
+        val transcriber = WhisperTranscriber(context, models)
+        val random = java.util.Random(1)
+        for (command in listOf("Turn on the flashlight", "Open YouTube", "Volume up")) {
+            val clean = speak(command)
+            val loudness = kotlin.math.sqrt(clean.sumOf { it.toDouble() * it } / clean.size).toFloat()
+            val noisy = FloatArray(clean.size + 16_000) { i -> clean.getOrElse(i - 2_000) { 0f } + random.nextGaussian().toFloat() * loudness * 0.25f }
+            val heard = transcriber.transcribe(noisy, SpeechLanguage.ENGLISH) as TranscribeResult.Text
+            Log.i(TAG, "\"$command\" -> \"${heard.text}\" in ${heard.millis} ms")
+            assertEquals(command.lowercase(), heard.text.lowercase().trimEnd('.'))
+        }
     }
 
     /** Speaks [text] into a WAV file with the phone's voice and returns it as 16 kHz samples. */

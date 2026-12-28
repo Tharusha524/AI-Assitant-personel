@@ -30,6 +30,7 @@ import com.lifepilot.domain.voice.RoboFaceSettings
 import com.lifepilot.domain.voice.RoboFaceSettingsRepository
 import com.lifepilot.domain.voice.Speaker
 import com.lifepilot.domain.voice.SpeakerState
+import com.lifepilot.domain.voice.SpeechLanguage
 import com.lifepilot.domain.voice.SpeechText
 import com.lifepilot.domain.voice.SpokenReminder
 import com.lifepilot.domain.voice.VoiceInput
@@ -116,6 +117,8 @@ class RoboFaceViewModel @Inject constructor(
 
     init {
         // Opened by tapping a reminder or check-in: say it, once (not again after the screen is rebuilt).
+        // The phone's voice takes a moment to start; ready now means the first answer is not late.
+        viewModelScope.launch { speaker.supports(SpeechLanguage.ENGLISH) }
         val alreadySaid = savedState.get<Boolean>(SAID) == true
         savedState[SAID] = true
         viewModelScope.launch {

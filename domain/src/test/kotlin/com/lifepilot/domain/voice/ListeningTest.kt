@@ -18,9 +18,9 @@ class ListeningTest {
         assertFalse(end.feed(0.001f, 5)) // quiet room
         assertFalse(end.feed(0.05f, 20)) // two seconds of talking
         assertTrue(end.heardSpeech)
-        assertFalse(end.feed(0.001f, 12)) // a short pause in the middle of a sentence
+        assertFalse(end.feed(0.001f, 9)) // a short pause in the middle of a sentence
         assertFalse(end.feed(0.05f, 5))
-        assertTrue(end.feed(0.001f, 14)) // 1.4 s of quiet: finished
+        assertTrue(end.feed(0.001f, 10)) // 1 s of quiet: finished
     }
 
     @Test
@@ -62,6 +62,8 @@ class ListeningTest {
         assertEquals("Add milk to my list.", Transcript.clean("*coughs* Add milk to my list. [Music]"))
         assertEquals("අද මගේ වැඩ මොනවාද?", Transcript.clean(" අද මගේ වැඩ මොනවාද?"))
         assertEquals("", Transcript.clean(" you"))
+        assertEquals("", Transcript.clean(" Turn on, turn on, turn on,"))
+        assertEquals("Turn on the flashlight.", Transcript.clean(" Turn on the flashlight. Turn on the flashlight."))
         assertEquals("", Transcript.clean(" Thanks for watching!"))
         assertEquals("Thank you, that is all.", Transcript.clean("Thank you, that is all."))
     }

@@ -25,6 +25,9 @@ sealed interface AgentAction {
 
     /** Something on the phone itself. Only [CommandParser] makes these, never the language model. */
     data class Phone(val action: PhoneAction) : AgentAction
+
+    /** Probably [action], but not said clearly: the user is asked first. */
+    data class GuessedPhone(val action: PhoneAction) : AgentAction
 }
 
 enum class TaskRange { TODAY, TOMORROW, WEEK, OVERDUE, ALL }
