@@ -127,20 +127,7 @@ internal class FaceRenderer private constructor(private val density: Float) {
         val half = min(0.41f * w, 0.205f * h)
         val cx = w / 2
         val cy = 0.385f * h + 2f * density * motion.breath
-        val turn = motion.turn * MAX_TURN
-        val nod = motion.nod * MAX_NOD
-        drawRings(canvas, cx, cy, half, motion)
-
-        placeNeck(neck.points, cx, cy, half)
-        neck.draw(canvas)
-        for (i in 0..1) {
-            placeEar(ears[i].points, if (i == 0) -1 else 1, turn, nod, cx, cy, half)
-            ears[i].draw(canvas)
-        }
-        mesh.place(head.points, motion.eyesOpen, motion.mouthOpen, motion.smile, turn, nod, cx, cy, half)
-        head.draw(canvas)
-        if (motion.mouthOpen > 0.02f) drawMouth(canvas)
-        for (side in SIDES) drawEye(canvas, side, turn, nod, cx, cy, half, motion)
+        drawHead(canvas, cx, cy, half, motion)
 
         // The shoulders sink into the dark behind the buttons.
         canvas.save()
@@ -148,14 +135,35 @@ internal class FaceRenderer private constructor(private val density: Float) {
         canvas.scale(1f, 0.15f * h)
         canvas.drawRect(0f, 0f, w, 2f, fadePaint)
         canvas.restore()
+    }
+
+    /**
+     * Only the head, with its middle at [cx], [cy] and [half] a face wide; also used alone by the
+     * floating bubble. [net] draws the thin lines, which are too fine for a small face.
+     */
+    fun drawHead(canvas: Canvas, cx: Float, cy: Float, half: Float, motion: FaceMotion, net: Boolean = true) {
+        val turn = motion.turn * MAX_TURN
+        val nod = motion.nod * MAX_NOD
+        drawRings(canvas, cx, cy, half, motion)
+
+        placeNeck(neck.points, cx, cy, half)
+        neck.draw(canvas, net)
+        for (i in 0..1) {
+            placeEar(ears[i].points, if (i == 0) -1 else 1, turn, nod, cx, cy, half)
+            ears[i].draw(canvas, net)
+        }
+        mesh.place(head.points, motion.eyesOpen, motion.mouthOpen, motion.smile, turn, nod, cx, cy, half)
+        head.draw(canvas, net)
+        if (motion.mouthOpen > 0.02f) drawMouth(canvas)
+        for (side in SIDES) drawEye(canvas, side, turn, nod, cx, cy, half, motion)
 
         if (motion.presence == Presence.THINKING) {
             // A scan line sweeps down the face.
             val p = (motion.sinceChange % 1.8f) / 1.8f
             canvas.save()
             canvas.translate(0f, cy + (FaceShape.TOP + p * (FaceShape.BOTTOM - FaceShape.TOP)) * half)
-            canvas.scale(1f, 22f * density)
-            canvas.drawRect(0f, -1f, w, 1f, scanPaint)
+            canvas.scale(1f, 0.13f * half)
+            canvas.drawRect(cx - 3f * half, -1f, cx + 3f * half, 1f, scanPaint)
             canvas.restore()
         }
     }
@@ -166,7 +174,7 @@ internal class FaceRenderer private constructor(private val density: Float) {
             Presence.LISTENING -> for (k in 0 until 3) {
                 val p = (motion.sinceChange * 0.7f + k / 3f) % 1f
                 ringPaint.alpha = ((1f - p) * 200 * (0.6f + motion.level)).toInt().coerceIn(0, 255)
-                canvas.drawCircle(cx, cy, half * (1.05f + 0.75f * p) + motion.level * 30f * density, ringPaint)
+                canvas.drawCircle(cx, cy, half * (1.05f + 0.75f * p) + motion.level * 0.18f * half, ringPaint)
             }
             Presence.HAPPY -> if (motion.sinceChange < 1f) {
                 ringPaint.alpha = ((1f - motion.sinceChange) * 230).toInt()
@@ -267,8 +275,9 @@ internal class FaceRenderer private constructor(private val density: Float) {
         private val lineCols = (cols - 1) / lineEvery + 1
         private val lines = FloatArray(4 * (lineRows.size * (cols - 1) + lineCols * (rows - 1)))
 
-        fun draw(canvas: Canvas) {
+        fun draw(canvas: Canvas, net: Boolean) {
             canvas.drawBitmapMesh(skin, cols - 1, rows - 1, points, 0, null, 0, skinPaint)
+            if (!net) return
             var n = 0
             for (r in lineRows) for (c in 0 until cols - 1) n = line(n, r * cols + c, r * cols + c + 1)
             for (k in 0 until lineCols) for (r in 0 until rows - 1) {

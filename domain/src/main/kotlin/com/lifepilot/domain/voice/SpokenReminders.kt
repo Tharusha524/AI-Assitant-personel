@@ -17,6 +17,9 @@ data class RoboFaceSettings(
     val morningAt: LocalTime = LocalTime.of(7, 30),
     val eveningCheckIn: Boolean = false,
     val eveningAt: LocalTime = LocalTime.of(20, 30),
+    /** The small floating face over other apps. Also needs Android's "display over other apps". */
+    val bubble: Boolean = false,
+    val bubblePlace: BubblePlace = BubblePlace(),
 ) {
     /** Whether [time] is in the quiet hours, which may run past midnight. Equal times mean all day. */
     fun isQuiet(time: LocalTime): Boolean = quietHours && when {
@@ -50,6 +53,8 @@ interface RoboFaceSettingsRepository {
     suspend fun setQuietTimes(from: LocalTime, until: LocalTime)
     suspend fun setCheckIn(kind: CheckInKind, enabled: Boolean)
     suspend fun setCheckInTime(kind: CheckInKind, at: LocalTime)
+    suspend fun setBubble(enabled: Boolean)
+    suspend fun setBubblePlace(place: BubblePlace)
 }
 
 /** What the phone is doing at this moment, as far as speaking aloud is concerned. */

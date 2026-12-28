@@ -44,4 +44,13 @@
     <string name="feature_roboface_evening_desc">Tells you what you finished and what is left</string>
     <string name="feature_roboface_check_in_time">Time</string>
     <string name="feature_roboface_check_in_blocked">Check-ins need notifications. Allow them in the phone\'s Settings, Apps, LifePilot, then try again.</string>
+    <string name="feature_roboface_bubble">Floating bubble</string>
+    <string name="feature_roboface_bubble_desc">A small face over other apps. Tap it to open RoboFace, or drag it to the cross to remove it</string>
+    <string name="feature_roboface_bubble_ask">Android must allow this first. On the next page choose LifePilot, turn on \"Display over other apps\", then come back.</string>
+    <string name="feature_roboface_bubble_allow">Open the page</string>
+    <string name="feature_roboface_bubble_open">Open RoboFace</string>
+    <string name="feature_roboface_bubble_on">The floating bubble is on</string>
+    <string name="feature_roboface_bubble_on_desc">Tap to open RoboFace</string>
+    <string name="feature_roboface_bubble_off">Turn off the bubble</string>
+    <string name="feature_roboface_bubble_channel_desc">A quiet notification while the floating bubble is on</string>
 </resources>

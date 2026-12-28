@@ -8,6 +8,7 @@ import com.lifepilot.core.notifications.HabitReminderSync
 import com.lifepilot.core.notifications.LifestyleReminderSync
 import com.lifepilot.core.notifications.ReminderSync
 import com.lifepilot.core.notifications.WeeklyReportSync
+import com.lifepilot.feature.roboface.bubble.BubbleController
 import com.lifepilot.feature.widget.WidgetSync
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -31,6 +32,8 @@ class LifePilotApplication : Application() {
 
     @Inject lateinit var widgetSync: WidgetSync
 
+    @Inject lateinit var bubble: BubbleController
+
     @Inject
     @field:ApplicationScope
     lateinit var scope: CoroutineScope
@@ -44,6 +47,8 @@ class LifePilotApplication : Application() {
         weeklyReportSync.start()
         checkInSync.start()
         widgetSync.start()
+        // Only does something when the user turned the floating bubble on.
+        bubble.start(this)
         focusTimer.createChannels()
         // A focus session may have ended, or its notification been lost, while the app was closed.
         scope.launch { focusTimer.restore() }

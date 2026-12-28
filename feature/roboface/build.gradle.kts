@@ -11,4 +11,5 @@ dependencies {
     implementation(project(":agent"))
     // Says a tapped reminder with the same rules as the reminders themselves.
     implementation(project(":core:notifications"))
+    implementation(libs.androidx.core.ktx)
 }

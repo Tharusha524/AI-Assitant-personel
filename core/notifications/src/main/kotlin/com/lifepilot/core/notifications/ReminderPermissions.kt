@@ -33,6 +33,13 @@ object ReminderPermissions {
             null
         }
 
+    /** "Display over other apps", which only the floating bubble uses. */
+    fun overlayAllowed(context: Context): Boolean = Settings.canDrawOverlays(context)
+
+    /** From Android 11 on this opens the list of all apps, and the user picks LifePilot there. */
+    fun overlaySettingsIntent(context: Context): Intent =
+        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+
     /** The system list of battery-optimized apps. Needs no extra permission. */
     fun batterySettingsIntent(): Intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
 }

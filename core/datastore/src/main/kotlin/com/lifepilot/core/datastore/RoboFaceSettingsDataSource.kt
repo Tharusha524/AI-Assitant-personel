@@ -5,8 +5,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.lifepilot.domain.voice.BubblePlace
 import com.lifepilot.domain.voice.CheckInKind
 import com.lifepilot.domain.voice.RoboFaceSettings
 import com.lifepilot.domain.voice.RoboFaceSettingsRepository
@@ -40,6 +42,11 @@ class RoboFaceSettingsDataSource @Inject constructor(
                 morningAt = prefs[MORNING_AT].toTime() ?: default.morningAt,
                 eveningCheckIn = prefs[EVENING] ?: default.eveningCheckIn,
                 eveningAt = prefs[EVENING_AT].toTime() ?: default.eveningAt,
+                bubble = prefs[BUBBLE] ?: default.bubble,
+                bubblePlace = BubblePlace(
+                    rightSide = prefs[BUBBLE_RIGHT] ?: default.bubblePlace.rightSide,
+                    height = prefs[BUBBLE_HEIGHT] ?: default.bubblePlace.height,
+                ),
             )
         }
         .distinctUntilChanged()
@@ -75,6 +82,17 @@ class RoboFaceSettingsDataSource @Inject constructor(
         dataStore.edit { it[if (kind == CheckInKind.MORNING) MORNING_AT else EVENING_AT] = at.toMinute() }
     }
 
+    override suspend fun setBubble(enabled: Boolean) {
+        dataStore.edit { it[BUBBLE] = enabled }
+    }
+
+    override suspend fun setBubblePlace(place: BubblePlace) {
+        dataStore.edit {
+            it[BUBBLE_RIGHT] = place.rightSide
+            it[BUBBLE_HEIGHT] = place.height
+        }
+    }
+
     private fun LocalTime.toMinute() = hour * 60 + minute
 
     private fun Int?.toTime(): LocalTime? = this?.takeIf { it in 0 until 24 * 60 }?.let { LocalTime.of(it / 60, it % 60) }
@@ -90,5 +108,8 @@ class RoboFaceSettingsDataSource @Inject constructor(
         val MORNING_AT = intPreferencesKey("roboface_morning_minute")
         val EVENING = booleanPreferencesKey("roboface_evening_check_in")
         val EVENING_AT = intPreferencesKey("roboface_evening_minute")
+        val BUBBLE = booleanPreferencesKey("roboface_bubble")
+        val BUBBLE_RIGHT = booleanPreferencesKey("roboface_bubble_right")
+        val BUBBLE_HEIGHT = floatPreferencesKey("roboface_bubble_height")
     }
 }

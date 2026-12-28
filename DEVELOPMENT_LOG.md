@@ -158,3 +158,12 @@
 - Checked on the Android 15 emulator with its clock moved: both arrive and are spoken with the app closed, open RoboFace when tapped, and the next day's alarm is set; Plan tomorrow opens tomorrow's plan; the mouth moves while speaking. Not checked on the phone.
 - Tests: domain CheckInTest 6.
 - Next: optional floating bubble.
+
+## 2026-12-28 — Phase 10.5, part 4: floating bubble
+
+- Optional small round RoboFace over other apps, off by default (RoboFace settings, Floating bubble). Turning it on explains and opens Android's "Display over other apps" page; the switch turns on by itself on coming back. New permissions, only for this: display over other apps, foreground service (special use).
+- Tap opens RoboFace (through the normal app lock). Drag to move; it rests on the nearer edge and remembers its place. Drop it on the cross, or use the button on its quiet notification, to turn it off. It hides while LifePilot is open, shows no user text, and moves its mouth when a reminder or check-in is spoken.
+- Battery: still when idle except a short blink about every 9 seconds; nothing is drawn with the screen off; no idle movement in battery saver.
+- The emulator itself crashed twice (a fault in the emulator program, cause not proven) with the first version, which bent the face's mesh on the graphics chip. The face is now drawn into a small picture first; no crash since.
+- Checked on the Android 15 emulator: permission flow, drag, cross, notification button, turning the phone, tap, speaking, permission taken away and given back, and coming back after a restart (restart checked with the first version). Idle: 62 frames in 27 seconds; screen off: 0. Not checked: the real phone, Samsung's battery limits, app lock with the bubble, battery saver.
+- Tests: domain BubblePlaceTest 3, feature:roboface BubblePaceTest 3.

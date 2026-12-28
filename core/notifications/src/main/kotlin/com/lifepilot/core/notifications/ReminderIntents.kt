@@ -20,6 +20,9 @@ object ReminderIntents {
     /** Put on the launch intent by the home screen widget's "+" button: the app opens a new task. */
     const val SCREEN_NEW_TASK = "new_task"
 
+    /** RoboFace on its own, from the floating bubble. */
+    const val SCREEN_ROBOFACE_HOME = "roboface"
+
     /** RoboFace showing one task's reminder: "roboface/<task id>". */
     private const val SCREEN_ROBOFACE = "roboface/"
 
@@ -53,7 +56,8 @@ object ReminderIntents {
     /** Notification ids and request codes are ints; task ids are longs. */
     internal fun intId(taskId: Long): Int = (taskId xor (taskId ushr 32)).toInt()
 
-    internal fun openScreen(context: Context, screen: String): Intent? =
+    /** Opens the app at one of the screens above. */
+    fun openScreen(context: Context, screen: String): Intent? =
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
             putExtra(EXTRA_OPEN_SCREEN, screen)
             data = Uri.parse("lifepilot://open/$screen")

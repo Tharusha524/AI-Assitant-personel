@@ -127,6 +127,7 @@ fun LifePilotApp(
             ReminderIntents.SCREEN_ANALYTICS -> navController.navigateToAnalytics()
             ReminderIntents.SCREEN_FOCUS -> navController.navigateToFocus()
             ReminderIntents.SCREEN_NEW_TASK -> navController.navigateToTaskEditor(dueToday = true)
+            ReminderIntents.SCREEN_ROBOFACE_HOME -> navController.navigateToRoboFace()
         }
         // A task reminder that opens RoboFace, if the user chose that.
         openScreen?.let(ReminderIntents::roboFaceTaskId)?.let { navController.navigateToRoboFace(it) }

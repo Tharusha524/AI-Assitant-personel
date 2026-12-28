@@ -14,6 +14,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,6 +25,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.lifepilot.core.designsystem.component.LpSectionHeader
@@ -78,6 +81,8 @@ class RoboFaceSettingsViewModel @Inject constructor(
 
     fun setCheckIn(kind: CheckInKind, on: Boolean) = save { setCheckIn(kind, on) }
     fun setCheckInTime(kind: CheckInKind, at: LocalTime) = save { setCheckInTime(kind, at) }
+
+    fun setBubble(on: Boolean) = save { setBubble(on) }
 
     private fun save(change: suspend RoboFaceSettingsRepository.() -> Unit) {
         viewModelScope.launch { repository.change() }
@@ -137,6 +142,7 @@ fun RoboFaceSettingsScreen(onBack: () -> Unit, viewModel: RoboFaceSettingsViewMo
             LpSectionHeader(stringResource(R.string.feature_roboface_check_ins), Modifier.padding(horizontal = LpSpacing.l))
             CheckInRow(CheckInKind.MORNING, settings, is24, viewModel)
             CheckInRow(CheckInKind.EVENING, settings, is24, viewModel)
+            BubbleRow(settings.bubble, viewModel::setBubble)
             Text(
                 stringResource(R.string.feature_roboface_settings_note),
                 style = MaterialTheme.typography.bodySmall,
@@ -183,6 +189,42 @@ private fun CheckInRow(kind: CheckInKind, settings: RoboFaceSettings, is24Hour: 
             is24Hour = is24Hour,
             onTimeChange = { viewModel.setCheckInTime(kind, it) },
             modifier = Modifier.fillMaxWidth().padding(horizontal = LpSpacing.l, vertical = LpSpacing.s),
+        )
+    }
+}
+
+/** On only when it is both chosen here and allowed by Android; the permission is asked for when turning it on. */
+@Composable
+private fun BubbleRow(on: Boolean, onChange: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(ReminderPermissions.overlayAllowed(context)) }
+    var explain by rememberSaveable { mutableStateOf(false) }
+    var asked by rememberSaveable { mutableStateOf(false) }
+    // Looks again on coming back from Android's page.
+    LifecycleResumeEffect(Unit) {
+        allowed = ReminderPermissions.overlayAllowed(context)
+        if (asked) {
+            asked = false
+            if (allowed) onChange(true)
+        }
+        onPauseOrDispose {}
+    }
+    SwitchRow(R.string.feature_roboface_bubble, R.string.feature_roboface_bubble_desc, on && allowed, "roboface_bubble") { turnOn ->
+        if (turnOn && !allowed) explain = true else onChange(turnOn)
+    }
+    if (explain) {
+        AlertDialog(
+            onDismissRequest = { explain = false },
+            title = { Text(stringResource(R.string.feature_roboface_bubble)) },
+            text = { Text(stringResource(R.string.feature_roboface_bubble_ask)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    explain = false
+                    // A few phones have no such page; then the switch simply stays off.
+                    asked = runCatching { context.startActivity(ReminderPermissions.overlaySettingsIntent(context)) }.isSuccess
+                }) { Text(stringResource(R.string.feature_roboface_bubble_allow)) }
+            },
+            dismissButton = { TextButton(onClick = { explain = false }) { Text(stringResource(R.string.feature_roboface_cancel)) } },
         )
     }
 }
