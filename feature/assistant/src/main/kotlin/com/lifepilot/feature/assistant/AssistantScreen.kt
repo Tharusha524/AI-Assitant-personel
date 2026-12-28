@@ -296,6 +296,7 @@ private fun Welcome(hasModel: Boolean, onSuggestion: (String) -> Unit) {
         stringResource(R.string.feature_assistant_try_2),
         stringResource(R.string.feature_assistant_try_3),
         stringResource(R.string.feature_assistant_try_4),
+        stringResource(R.string.feature_assistant_try_5),
     )
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -576,5 +577,6 @@ private fun actionLabel(label: String?): String? = when (label) {
     "memory_deleted" -> stringResource(R.string.feature_assistant_label_memory_deleted)
     "habit_done" -> stringResource(R.string.feature_assistant_label_habit_done)
     "focus_started" -> stringResource(R.string.feature_assistant_label_focus_started)
+    "phone_done" -> stringResource(R.string.feature_assistant_label_phone)
     else -> null
 }

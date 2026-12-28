@@ -1,5 +1,7 @@
 package com.lifepilot.agent
 
+import com.lifepilot.agent.phone.PhoneCommands
+
 /**
  * Recognises clear, common commands with plain rules, in English, Singlish and Sinhala.
  * These need no language model, so they are instant and work before any model is set up.
@@ -120,13 +122,16 @@ object CommandParser {
         completeStart.find(trimmed)?.let { m -> return AgentAction.CompleteTask(m.groupValues[1]) }
         doneSuffix.find(trimmed)?.let { m -> return AgentAction.CompleteTask(m.groupValues[1]) }
 
+        PhoneCommands.parse(trimmed)?.let { return AgentAction.Phone(it) }
+
         if (weekEnglish.containsMatchIn(trimmed) || weekSinglish.containsMatchIn(trimmed) || weekSinhala.containsMatchIn(trimmed)) {
             return AgentAction.WeekSummary(lastWeek = lastWeekWords.containsMatchIn(trimmed) || "පසුගිය" in trimmed)
         }
         if (listEnglish.containsMatchIn(trimmed) || listSinglish.containsMatchIn(trimmed) || listSinhala.containsMatchIn(trimmed)) {
             return AgentAction.ListTasks(rangeOf(trimmed))
         }
-        return null
+        // Last, so "open my tasks" shows LifePilot's tasks.
+        return PhoneCommands.parseOpenApp(trimmed)?.let { AgentAction.Phone(it) }
     }
 
     internal fun rangeOf(text: String): TaskRange {

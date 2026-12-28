@@ -1,5 +1,7 @@
 package com.lifepilot.agent
 
+import com.lifepilot.agent.phone.PhoneAction
+
 /**
  * Everything the assistant can do. Each action is carried out by [ActionExecutor] with the
  * app's own repositories, the same code the screens use, so nothing is simulated.
@@ -20,6 +22,9 @@ sealed interface AgentAction {
 
     /** "How was my week?": read from the same report as the Insights screen. */
     data class WeekSummary(val lastWeek: Boolean) : AgentAction
+
+    /** Something on the phone itself. Only [CommandParser] makes these, never the language model. */
+    data class Phone(val action: PhoneAction) : AgentAction
 }
 
 enum class TaskRange { TODAY, TOMORROW, WEEK, OVERDUE, ALL }

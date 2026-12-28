@@ -167,3 +167,12 @@
 - The emulator itself crashed twice (a fault in the emulator program, cause not proven) with the first version, which bent the face's mesh on the graphics chip. The face is now drawn into a small picture first; no crash since.
 - Checked on the Android 15 emulator: permission flow, drag, cross, notification button, turning the phone, tap, speaking, permission taken away and given back, and coming back after a restart (restart checked with the first version). Idle: 62 frames in 27 seconds; screen off: 0. Not checked: the real phone, Samsung's battery limits, app lock with the bubble, battery saver.
 - Tests: domain BubblePlaceTest 3, feature:roboface BubblePaceTest 3.
+
+## 2026-12-28 — Phase 10.6: phone actions
+
+- New `:core:phone` and `agent/phone`. By chat or voice: open an app, set an alarm (once, every day, weekdays or named days) or a timer through the phone's Clock app, flashlight on/off, media volume, and settings pages. English, Singlish and Sinhala; works without a model.
+- Limits, said plainly in the replies: alarms that ring once must be within 24 hours; alarms and timers cannot be changed or cancelled by the app (it opens the Clock); Wi-Fi, Bluetooth, mobile data, hotspot, airplane mode and location can only be switched by the user, so the page is opened.
+- Only new permission: set alarms (Android gives it without asking). The names of installed apps are read when an app is asked for, and not kept.
+- Fixed while testing: "6:30 a.m." at the end of a sentence was read as the evening.
+- Checked on the Android 15 emulator by typing: alarm (in the system's alarm list), timer, flashlight, volume, Wi-Fi page, opening YouTube. Not checked: the real phone and Samsung's Clock, talking the commands, Singlish and Sinhala on a device.
+- Tests: agent PhoneActionsTest 10.

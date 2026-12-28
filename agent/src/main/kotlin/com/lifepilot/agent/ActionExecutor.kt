@@ -1,5 +1,6 @@
 package com.lifepilot.agent
 
+import com.lifepilot.agent.phone.PhoneActions
 import com.lifepilot.agent.time.WhenParser
 import com.lifepilot.core.common.TimeSource
 import com.lifepilot.domain.ai.Memory
@@ -13,6 +14,7 @@ import com.lifepilot.domain.model.NoteDraft
 import com.lifepilot.domain.model.Priority
 import com.lifepilot.domain.model.Task
 import com.lifepilot.domain.model.TaskDraft
+import com.lifepilot.domain.phone.PhoneApp
 import com.lifepilot.domain.repository.FocusTimer
 import com.lifepilot.domain.repository.HabitRepository
 import com.lifepilot.domain.repository.NoteRepository
@@ -48,6 +50,7 @@ sealed interface ChosenAction {
     data class DeleteTask(val taskId: Long, override val language: InputLanguage) : ChosenAction
     data class Forget(val memoryId: Long, override val language: InputLanguage) : ChosenAction
     data class LogHabit(val habitId: Long, override val language: InputLanguage) : ChosenAction
+    data class OpenApp(val app: PhoneApp, override val language: InputLanguage) : ChosenAction
 }
 
 /** A sensitive action waiting for the user's confirmation. */
@@ -70,6 +73,7 @@ class ActionExecutor @Inject constructor(
     private val memories: MemoryRepository,
     private val reports: ReportReader,
     private val time: TimeSource,
+    private val phone: PhoneActions,
 ) {
 
     suspend fun run(action: AgentAction, language: InputLanguage): ActionOutcome {
@@ -87,6 +91,7 @@ class ActionExecutor @Inject constructor(
                 is AgentAction.LogHabit -> logHabit(action.query, say, language)
                 is AgentAction.StartFocus -> startFocus(action.minutes, say)
                 is AgentAction.WeekSummary -> weekSummary(action.lastWeek, say)
+                is AgentAction.Phone -> phone.run(action.action, language)
             }
         } catch (e: InvalidTaskException) {
             ActionOutcome.NotDone(say.failed())
@@ -121,6 +126,7 @@ class ActionExecutor @Inject constructor(
                 ?.let { askForget(it, say, chosen.language) } ?: ActionOutcome.NotDone(say.failed())
             is ChosenAction.LogHabit -> habits.observeHabits().first().find { it.id == chosen.habitId && !it.archived }
                 ?.let { logHabit(it, say) } ?: ActionOutcome.NotDone(say.failed())
+            is ChosenAction.OpenApp -> phone.open(chosen.app, chosen.language)
         }
     }
 
@@ -341,5 +347,6 @@ class ActionExecutor @Inject constructor(
         const val LABEL_MEMORY_DELETED = "memory_deleted"
         const val LABEL_HABIT_DONE = "habit_done"
         const val LABEL_FOCUS_STARTED = "focus_started"
+        const val LABEL_PHONE = "phone_done"
     }
 }

@@ -326,7 +326,7 @@ class Assistant @Inject constructor(
         val DONE_LABELS = setOf(
             ActionExecutor.LABEL_TASK_ADDED, ActionExecutor.LABEL_REMINDER_ADDED, ActionExecutor.LABEL_TASK_DONE,
             ActionExecutor.LABEL_NOTE_SAVED, ActionExecutor.LABEL_MEMORY_SAVED, ActionExecutor.LABEL_HABIT_DONE,
-            ActionExecutor.LABEL_FOCUS_STARTED,
+            ActionExecutor.LABEL_FOCUS_STARTED, ActionExecutor.LABEL_PHONE,
         )
         const val RESERVED_TOKENS = 500
         const val CHARS_PER_TOKEN = 3

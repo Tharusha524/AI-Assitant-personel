@@ -40,7 +40,7 @@ class AssistantTest {
             ReportData(tasks.tasks.value, emptyList(), emptyList(), null, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), LifestyleSettings()),
         )
     }
-    private val executor = ActionExecutor(tasks, notes, habits, focus, memories, reports, time)
+    private val executor = ActionExecutor(tasks, notes, habits, focus, memories, reports, time, com.lifepilot.agent.phone.PhoneActions(com.lifepilot.agent.phone.FakePhone(), time))
     private val assistant = Assistant(model, executor, FakeSettings(), memories, tasks, time, helperFor(model))
 
     private val today = LocalDate.of(2026, 12, 26)

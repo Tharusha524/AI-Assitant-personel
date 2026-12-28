@@ -33,6 +33,7 @@ include(":core:notifications")
 include(":core:llm")
 include(":core:documents")
 include(":core:voice")
+include(":core:phone")
 
 include(":domain")
 include(":agent")

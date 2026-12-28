@@ -28,6 +28,7 @@
     <string name="feature_assistant_try_2">What are my tasks today?</string>
     <string name="feature_assistant_try_3">heta ude 8ta gym yanna mathak karanna</string>
     <string name="feature_assistant_try_4">අද මගේ වැඩ මොනවාද?</string>
+    <string name="feature_assistant_try_5">Set an alarm for 6 AM</string>
 
     <string name="feature_assistant_label_task_added">Task added</string>
     <string name="feature_assistant_label_reminder_added">Reminder set</string>
@@ -38,6 +39,7 @@
     <string name="feature_assistant_label_memory_deleted">Forgotten</string>
     <string name="feature_assistant_label_habit_done">Habit checked</string>
     <string name="feature_assistant_label_focus_started">Focus timer started</string>
+    <string name="feature_assistant_label_phone">Phone action</string>
 
     <string name="feature_assistant_back">Back</string>
     <string name="feature_assistant_history_empty">No chats yet</string>

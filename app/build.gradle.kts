@@ -46,6 +46,7 @@ dependencies {
     implementation(project(":core:llm"))
     implementation(project(":core:documents"))
     implementation(project(":core:voice"))
+    implementation(project(":core:phone"))
     implementation(project(":data"))
     implementation(project(":domain"))
     implementation(project(":agent"))
