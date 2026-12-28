@@ -63,6 +63,10 @@ import com.lifepilot.feature.documents.navigation.DocumentRoute
 import com.lifepilot.feature.documents.navigation.DocumentsRoute
 import com.lifepilot.feature.documents.navigation.documentScreens
 import com.lifepilot.feature.documents.navigation.navigateToDocuments
+import com.lifepilot.feature.roboface.navigation.RoboFaceRoute
+import com.lifepilot.feature.roboface.navigation.RoboFaceSettingsRoute
+import com.lifepilot.feature.roboface.navigation.navigateToRoboFace
+import com.lifepilot.feature.roboface.navigation.roboFaceScreens
 import com.lifepilot.feature.study.navigation.StudyRoute
 import com.lifepilot.feature.study.navigation.navigateToStudy
 import com.lifepilot.feature.study.navigation.studyScreen
@@ -124,6 +128,9 @@ fun LifePilotApp(
             ReminderIntents.SCREEN_FOCUS -> navController.navigateToFocus()
             ReminderIntents.SCREEN_NEW_TASK -> navController.navigateToTaskEditor(dueToday = true)
         }
+        // A task reminder that opens RoboFace, if the user chose that.
+        openScreen?.let(ReminderIntents::roboFaceTaskId)?.let { navController.navigateToRoboFace(it) }
+        openScreen?.let(ReminderIntents::checkInKind)?.let { navController.navigateToRoboFace(checkIn = it) }
         if (openScreen != null) onScreenOpened()
     }
     val currentDestination = backStackEntry?.destination
@@ -205,7 +212,12 @@ fun LifePilotApp(
                 onBack = { navController.popBackStack() },
                 onOpenTask = { navController.navigateToTaskEditor(it) },
             )
-            assistantScreens(navController)
+            assistantScreens(navController, onOpenRoboFace = { navController.navigateToRoboFace() })
+            roboFaceScreens(
+                navController,
+                onOpenTask = { navController.navigateToTaskEditor(it) },
+                onPlanDay = { date -> navController.navigateToPlan(date) },
+            )
             settingsScreen(
                 MoreTools(
                     onOpenGoals = { navController.navigateToGoals() },
@@ -218,6 +230,7 @@ fun LifePilotApp(
                     onOpenInsights = { navController.navigateToAnalytics() },
                     onOpenDocuments = { navController.navigateToDocuments() },
                     onOpenStudy = { navController.navigateToStudy() },
+                    onOpenRoboFace = { navController.navigateToRoboFace() },
                     onOpenAiModels = { navController.navigateToAssistantModels() },
                     onOpenAiMemory = { navController.navigateToAssistantMemory() },
                     onAddWidget = if (TodayWidgetPin.isSupported(context)) {
@@ -298,6 +311,8 @@ private val FULL_SCREEN_ROUTES: List<KClass<*>> = listOf(
     AssistantHistoryRoute::class,
     AssistantMemoryRoute::class,
     AssistantModelsRoute::class,
+    RoboFaceRoute::class,
+    RoboFaceSettingsRoute::class,
 )
 
 private fun NavDestination?.isInHierarchy(route: KClass<*>): Boolean =

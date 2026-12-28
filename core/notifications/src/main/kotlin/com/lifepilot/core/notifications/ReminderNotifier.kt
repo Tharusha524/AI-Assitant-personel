@@ -40,7 +40,7 @@ class ReminderNotifier @Inject constructor(@param:ApplicationContext private val
     }
 
     /** Returns false when the user has not allowed notifications. */
-    fun show(task: Task, today: LocalDate, timeFormat: TimeFormat): Boolean {
+    fun show(task: Task, today: LocalDate, timeFormat: TimeFormat, openRoboFace: Boolean = false): Boolean {
         if (!notificationsAllowed(context)) return false
         val id = ReminderIntents.intId(task.id)
         val builder = NotificationCompat.Builder(context, CHANNEL_REMINDERS)
@@ -54,7 +54,8 @@ class ReminderNotifier @Inject constructor(@param:ApplicationContext private val
         if (task.description.isNotBlank()) {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(task.description))
         }
-        ReminderIntents.openTask(context, task.id)?.let { open ->
+        val tap = if (openRoboFace) ReminderIntents.openScreen(context, ReminderIntents.roboFaceScreen(task.id)) else ReminderIntents.openTask(context, task.id)
+        tap?.let { open ->
             builder.setContentIntent(
                 PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
             )

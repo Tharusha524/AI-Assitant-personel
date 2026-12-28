@@ -7,10 +7,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.lifepilot.core.datastore.AiSettingsDataSource
 import com.lifepilot.core.datastore.AiStore
+import com.lifepilot.core.datastore.RoboFaceSettingsDataSource
 import com.lifepilot.core.datastore.SecurityStore
 import com.lifepilot.core.datastore.VoiceSettingsDataSource
 import com.lifepilot.core.datastore.VoiceStore
 import com.lifepilot.domain.ai.AiSettingsRepository
+import com.lifepilot.domain.voice.RoboFaceSettingsRepository
 import com.lifepilot.domain.voice.VoiceSettingsRepository
 import dagger.Module
 import dagger.Provides
@@ -66,4 +68,7 @@ object DataStoreModule {
 
     @Provides
     fun provideVoiceSettingsRepository(source: VoiceSettingsDataSource): VoiceSettingsRepository = source
+
+    @Provides
+    fun provideRoboFaceSettingsRepository(source: RoboFaceSettingsDataSource): RoboFaceSettingsRepository = source
 }

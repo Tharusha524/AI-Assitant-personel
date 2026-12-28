@@ -7,6 +7,8 @@ import com.lifepilot.domain.model.Task
 import com.lifepilot.domain.model.reminderTrigger
 import com.lifepilot.domain.repository.TaskRepository
 import com.lifepilot.domain.repository.UserPreferencesRepository
+import com.lifepilot.domain.voice.RoboFaceSettingsRepository
+import com.lifepilot.domain.voice.SpokenReminder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -30,6 +32,7 @@ class ReminderSync @Inject constructor(
     private val alarms: ReminderAlarms,
     private val notifier: ReminderNotifier,
     private val time: TimeSource,
+    private val roboFace: RoboFaceSettingsRepository,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
     private val mutex = Mutex()
@@ -57,16 +60,21 @@ class ReminderSync @Inject constructor(
      */
     suspend fun syncNow(force: Boolean = false) = apply(tasks.observeTasks().first(), force)
 
-    /** Called by the alarm. Shows the reminder if it is still wanted at this time. */
-    suspend fun onAlarm(taskId: Long, at: Instant) {
+    /**
+     * Called by the alarm. Shows the reminder if it is still wanted at this time, and returns
+     * what to say aloud; null if nothing was shown.
+     */
+    suspend fun onAlarm(taskId: Long, at: Instant): SpokenReminder? {
         val task = tasks.observeTask(taskId).first()
+        var fired: SpokenReminder? = null
         mutex.withLock {
             scheduled.remove(taskId)
             if (task != null && task.reminderTrigger(time.zone()) == at && task.lastReminderAt != at && shown[taskId] != at) {
-                show(task, at)
+                if (show(task, at)) fired = SpokenReminder.Task(task.title)
             }
         }
         syncNow()
+        return fired
     }
 
     suspend fun snooze(taskId: Long, option: SnoozeOption) {
@@ -112,13 +120,14 @@ class ReminderSync @Inject constructor(
         }
     }
 
-    /** Call with [mutex] held. */
-    private suspend fun show(task: Task, at: Instant) {
+    /** Call with [mutex] held. False when notifications are turned off. */
+    private suspend fun show(task: Task, at: Instant): Boolean {
         val prefs = preferences.preferences.first()
-        notifier.show(task, time.today(), prefs.timeFormat)
+        val visible = notifier.show(task, time.today(), prefs.timeFormat, openRoboFace = roboFace.settings.first().openFromReminders)
         shown[task.id] = at
         // Recorded even when notifications are off, so the reminder does not pop up later
         // as "missed" once they are turned on.
         tasks.markReminderShown(task.id, at)
+        return visible
     }
 }

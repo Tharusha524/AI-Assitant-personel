@@ -31,6 +31,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".CheckInReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".FocusTimerReceiver"
             android:exported="false" />
 

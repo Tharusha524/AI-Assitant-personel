@@ -23,6 +23,10 @@ import com.lifepilot.domain.knowledge.KnowledgeSource
 import com.lifepilot.domain.repository.TaskRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
+import com.lifepilot.agent.presence.AssistantMood
 import kotlinx.coroutines.flow.first
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -69,9 +73,19 @@ class Assistant @Inject constructor(
     private val tasks: TaskRepository,
     private val time: TimeSource,
     private val helper: KnowledgeHelper,
+    /** Shows others (RoboFace) when an answer is being worked on and how it went. */
+    private val mood: AssistantMood = AssistantMood(),
 ) {
 
-    fun respond(message: String, history: List<Turn>, mode: AssistantMode = AssistantMode.CHAT): Flow<AssistantEvent> = channelFlow {
+    fun respond(message: String, history: List<Turn>, mode: AssistantMode = AssistantMode.CHAT): Flow<AssistantEvent> {
+        var last: AssistantEvent.Finished? = null
+        return answer(message, history, mode)
+            .onStart { mood.started() }
+            .onEach { if (it is AssistantEvent.Finished) last = it }
+            .onCompletion { mood.finished(didSomething = last?.label in DONE_LABELS) }
+    }
+
+    private fun answer(message: String, history: List<Turn>, mode: AssistantMode): Flow<AssistantEvent> = channelFlow {
         val config = settings.settings.first()
         // The language the user asked for in settings, or else the one they wrote in. App
         // messages (confirmations, errors) and the model's replies both use it.
@@ -199,9 +213,11 @@ class Assistant @Inject constructor(
     private fun words(text: String): Set<String> =
         text.lowercase().split(Regex("[^\\p{L}\\p{M}\\p{N}:.]+")).map { it.trim('.') }.filter { it.isNotEmpty() }.toSet()
 
-    suspend fun confirm(pending: PendingAction): AssistantEvent.Finished = finish(executor.confirm(pending), usedModel = false)
+    suspend fun confirm(pending: PendingAction): AssistantEvent.Finished = finish(executor.confirm(pending), usedModel = false).also(::react)
 
-    suspend fun choose(choice: Choice): AssistantEvent.Finished = finish(executor.choose(choice.action), usedModel = false)
+    suspend fun choose(choice: Choice): AssistantEvent.Finished = finish(executor.choose(choice.action), usedModel = false).also(::react)
+
+    private fun react(result: AssistantEvent.Finished) = mood.react(didSomething = result.label in DONE_LABELS)
 
     fun decline(pending: PendingAction): AssistantEvent.Finished = finish(executor.decline(pending), usedModel = false)
 
@@ -306,6 +322,12 @@ class Assistant @Inject constructor(
     }
 
     private companion object {
+        /** Labels of actions that changed something: RoboFace looks pleased. */
+        val DONE_LABELS = setOf(
+            ActionExecutor.LABEL_TASK_ADDED, ActionExecutor.LABEL_REMINDER_ADDED, ActionExecutor.LABEL_TASK_DONE,
+            ActionExecutor.LABEL_NOTE_SAVED, ActionExecutor.LABEL_MEMORY_SAVED, ActionExecutor.LABEL_HABIT_DONE,
+            ActionExecutor.LABEL_FOCUS_STARTED,
+        )
         const val RESERVED_TOKENS = 500
         const val CHARS_PER_TOKEN = 3
         const val MAX_HISTORY_TURNS = 8

@@ -29,7 +29,7 @@ private const val OPEN_CONVERSATION = "open_conversation"
 fun NavController.navigateToAssistantModels() = navigate(AssistantModelsRoute) { launchSingleTop = true }
 fun NavController.navigateToAssistantMemory() = navigate(AssistantMemoryRoute) { launchSingleTop = true }
 
-fun NavGraphBuilder.assistantScreens(navController: NavController) {
+fun NavGraphBuilder.assistantScreens(navController: NavController, onOpenRoboFace: () -> Unit = {}) {
     composable<AssistantRoute> { entry ->
         val openId by entry.savedStateHandle.getStateFlow<Long?>(OPEN_CONVERSATION, null).collectAsStateWithLifecycle()
         AssistantScreen(
@@ -38,6 +38,7 @@ fun NavGraphBuilder.assistantScreens(navController: NavController) {
             onOpenHistory = { navController.navigate(AssistantHistoryRoute) { launchSingleTop = true } },
             onOpenMemory = { navController.navigateToAssistantMemory() },
             onOpenModels = { navController.navigateToAssistantModels() },
+            onOpenRoboFace = onOpenRoboFace,
         )
     }
     composable<AssistantHistoryRoute> {

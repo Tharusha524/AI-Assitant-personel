@@ -120,6 +120,7 @@
     <string name="feature_assistant_talk">Talk</string>
     <string name="feature_assistant_listening">Listening… stop talking or tap ✓ when done</string>
     <string name="feature_assistant_transcribing">Writing down what you said…</string>
+    <string name="feature_assistant_roboface">Talk face to face</string>
     <string name="feature_assistant_listen_done">Done talking</string>
     <string name="feature_assistant_listen_nothing">I didn\'t hear anything. Try again a little closer to the phone.</string>
     <string name="feature_assistant_listen_no_model">Talking needs a speech model. Add one in AI models and settings, Voice.</string>

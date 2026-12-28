@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Stop
@@ -108,6 +109,7 @@ fun AssistantScreen(
     onOpenMemory: () -> Unit,
     onOpenModels: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenRoboFace: () -> Unit = {},
     viewModel: ChatViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -173,6 +175,9 @@ fun AssistantScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.feature_assistant_title)) },
                 actions = {
+                    IconButton(onClick = onOpenRoboFace, modifier = Modifier.testTag("chat_roboface")) {
+                        Icon(Icons.Outlined.Face, contentDescription = stringResource(R.string.feature_assistant_roboface))
+                    }
                     IconButton(onClick = { viewModel.open(null) }, enabled = !state.busy, modifier = Modifier.testTag("chat_new")) {
                         Icon(Icons.Outlined.EditNote, contentDescription = stringResource(R.string.feature_assistant_new_chat))
                     }

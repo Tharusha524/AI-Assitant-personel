@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.lifepilot.domain.model.FocusKind
 import com.lifepilot.domain.model.SnoozeOption
+import com.lifepilot.domain.voice.CheckInKind
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -20,7 +21,9 @@ internal interface ReminderEntryPoint {
     fun habitReminderSync(): HabitReminderSync
     fun lifestyleReminderSync(): LifestyleReminderSync
     fun weeklyReportSync(): WeeklyReportSync
+    fun checkInSync(): CheckInSync
     fun focusTimer(): FocusTimerController
+    fun reminderVoice(): ReminderVoice
 
     @ApplicationScope
     fun scope(): CoroutineScope
@@ -49,7 +52,9 @@ class ReminderReceiver : BroadcastReceiver() {
         val taskId = intent.getLongExtra(ReminderIntents.EXTRA_TASK_ID, -1L)
         val at = intent.getLongExtra(ReminderIntents.EXTRA_TRIGGER_AT, -1L)
         if (taskId < 0 || at < 0) return
-        runAsync(context) { it.reminderSync().onAlarm(taskId, Instant.ofEpochMilli(at)) }
+        runAsync(context) { entry ->
+            entry.reminderSync().onAlarm(taskId, Instant.ofEpochMilli(at))?.let { entry.reminderVoice().sayFromReceiver(it) }
+        }
     }
 }
 
@@ -74,6 +79,7 @@ class RescheduleReceiver : BroadcastReceiver() {
             runCatching { it.habitReminderSync().syncNow(force = true) }
             runCatching { it.lifestyleReminderSync().syncNow(force = true) }
             runCatching { it.weeklyReportSync().syncNow(force = true) }
+            runCatching { it.checkInSync().syncNow(force = true) }
             runCatching { it.focusTimer().restore() }
         }
     }
@@ -97,7 +103,9 @@ class HabitReminderReceiver : BroadcastReceiver() {
         when (intent.action) {
             HabitReminderSync.ACTION_FIRE -> {
                 val at = intent.getLongExtra(ReminderIntents.EXTRA_TRIGGER_AT, -1L)
-                if (at >= 0) runAsync(context) { it.habitReminderSync().onAlarm(habitId, Instant.ofEpochMilli(at)) }
+                if (at >= 0) runAsync(context) { entry ->
+                    entry.habitReminderSync().onAlarm(habitId, Instant.ofEpochMilli(at))?.let { entry.reminderVoice().sayFromReceiver(it) }
+                }
             }
             HabitReminderSync.ACTION_DONE -> runAsync(context) { it.habitReminderSync().markDoneToday(habitId) }
         }
@@ -112,7 +120,9 @@ class LifestyleReminderReceiver : BroadcastReceiver() {
                 val kind = intent.getStringExtra(LifestyleReminderSync.EXTRA_KIND) ?: return
                 val id = intent.getLongExtra(LifestyleReminderSync.EXTRA_ID, 0L)
                 val at = intent.getLongExtra(ReminderIntents.EXTRA_TRIGGER_AT, -1L)
-                if (at >= 0) runAsync(context) { it.lifestyleReminderSync().onAlarm(kind, id, Instant.ofEpochMilli(at)) }
+                if (at >= 0) runAsync(context) { entry ->
+                    entry.lifestyleReminderSync().onAlarm(kind, id, Instant.ofEpochMilli(at))?.let { entry.reminderVoice().sayFromReceiver(it) }
+                }
             }
             LifestyleReminderSync.ACTION_TAKEN -> {
                 val id = intent.getLongExtra(LifestyleReminderSync.EXTRA_ID, -1L)
@@ -133,6 +143,15 @@ class WeeklyReportReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != WeeklyReportSync.ACTION_FIRE) return
         runAsync(context) { it.weeklyReportSync().onAlarm() }
+    }
+}
+
+/** A morning or evening check-in alarm. */
+class CheckInReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != CheckInSync.ACTION_FIRE) return
+        val kind = CheckInKind.entries.firstOrNull { it.name == intent.getStringExtra(CheckInSync.EXTRA_KIND) } ?: return
+        runAsync(context) { entry -> entry.checkInSync().onAlarm(kind)?.let { entry.reminderVoice().sayFromReceiver(it) } }
     }
 }
 

@@ -15,6 +15,7 @@ import com.lifepilot.domain.model.HabitStats
 import com.lifepilot.domain.model.nextReminder
 import com.lifepilot.domain.repository.HabitRepository
 import com.lifepilot.domain.repository.UserPreferencesRepository
+import com.lifepilot.domain.voice.SpokenReminder
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
@@ -67,17 +68,20 @@ class HabitReminderSync @Inject constructor(
     suspend fun syncNow(force: Boolean = false) =
         apply(habits.observeHabits().first(), firstDayOfWeek().first(), force)
 
-    /** Called by the alarm. Shows the reminder if the habit is still wanted at [at]. */
-    suspend fun onAlarm(habitId: Long, at: Instant) {
+    /** Called by the alarm. Shows the reminder if the habit is still wanted at [at]; returns what to say aloud. */
+    suspend fun onAlarm(habitId: Long, at: Instant): SpokenReminder? {
+        var fired: SpokenReminder? = null
         val habit = habits.observeHabit(habitId).first()
         val firstDay = firstDayOfWeek().first()
         mutex.withLock {
             scheduled.remove(habitId)
             if (habit != null && habit.isDueAt(at, time.zone(), firstDay) && habit.lastReminderAt != at && shown[habitId] != at) {
                 show(habit, at, firstDay)
+                if (ReminderNotifier.notificationsAllowed(context)) fired = SpokenReminder.Habit(habit.title)
             }
         }
         syncNow()
+        return fired
     }
 
     /** The "Done" button on the reminder. */

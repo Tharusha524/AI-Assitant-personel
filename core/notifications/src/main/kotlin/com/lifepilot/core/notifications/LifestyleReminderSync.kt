@@ -18,6 +18,7 @@ import com.lifepilot.domain.model.UserPreferences
 import com.lifepilot.domain.model.minuteOfDayToLocalTime
 import com.lifepilot.domain.model.toMinuteOfDay
 import com.lifepilot.domain.repository.UserPreferencesRepository
+import com.lifepilot.domain.voice.SpokenReminder
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
@@ -76,7 +77,9 @@ class LifestyleReminderSync @Inject constructor(
     /** [force] is for restart, clock and time-zone events, after which alarms may be gone. */
     suspend fun syncNow(force: Boolean = false) = apply(force)
 
-    suspend fun onAlarm(kind: String, id: Long, at: Instant) {
+    /** Returns what to say aloud; null if nothing was shown. */
+    suspend fun onAlarm(kind: String, id: Long, at: Instant): SpokenReminder? {
+        var fired: SpokenReminder? = null
         mutex.withLock {
             scheduled.remove(key(kind, id))
             val prefs = preferences.preferences.first()
@@ -87,18 +90,26 @@ class LifestyleReminderSync @Inject constructor(
                     val dose = LifestyleSchedule.Dose(zoned.toLocalDate(), zoned.toLocalTime().withSecond(0).withNano(0), at)
                     if (med != null && med.active && dose.time in med.times && !isTaken(med.id, dose.date, dose.time) && med.lastReminderAt != at) {
                         showMedication(med, dose)
+                        fired = SpokenReminder.Medicine
                     }
                 }
                 KIND_WATER -> {
                     val settings = prefs.lifestyle
                     val today = time.today()
                     val drunk = LifestyleStats.waterOn(today, lifestyle.observeWater(today, today).first())
-                    if (settings.waterReminderHours != null && drunk < settings.waterGoalMl) showWater(drunk, prefs)
+                    if (settings.waterReminderHours != null && drunk < settings.waterGoalMl) {
+                        showWater(drunk, prefs)
+                        fired = SpokenReminder.Water
+                    }
                 }
-                KIND_BEDTIME -> if (prefs.lifestyle.bedtimeReminderMinutes != null) showBedtime(prefs)
+                KIND_BEDTIME -> prefs.lifestyle.bedtimeReminderMinutes?.let { minutes ->
+                    showBedtime(prefs)
+                    fired = SpokenReminder.Bedtime(minutes)
+                }
             }
         }
         apply(force = false)
+        return fired.takeIf { ReminderNotifier.notificationsAllowed(context) }
     }
 
     /** The "Taken" button on a medicine reminder. */

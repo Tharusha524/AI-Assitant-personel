@@ -64,4 +64,8 @@
     <string name="core_notifications_hours_minutes">%1$d h %2$d min</string>
     <string name="core_notifications_hours">%1$d h</string>
     <string name="core_notifications_minutes">%1$d min</string>
+    <string name="core_notifications_channel_check_in">Check-ins</string>
+    <string name="core_notifications_channel_check_in_desc">A short morning and evening message from RoboFace, if you turn them on.</string>
+    <string name="core_notifications_check_in_morning">Good morning</string>
+    <string name="core_notifications_check_in_evening">Your day</string>
 </resources>

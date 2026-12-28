@@ -131,3 +131,30 @@
 - Tests: domain ListeningTest 6; on the phone core:llm 2 (Whisper), feature:assistant 5, core:voice 3.
 - Not done yet: a test with a real person talking, Sinhala speech, and voice history.
 
+
+## 2026-12-27 — Phase 10.5, part 1: RoboFace screen
+
+- New `:feature:roboface`. A full-screen dark face you talk to: tap the mic, speak, and it answers out loud with the same assistant as the chat (the talk is saved as a normal conversation). A spoken "yes" or "no" answers its questions (`SpokenAnswer`), or tap Yes/No; "which one?" buttons work too.
+- Shared state in `agent/presence`: `AssistantMood` and `PresenceFeed` (listening, thinking, speaking, happy, sorry, idle). The assistant reports start and finish; RoboFace only draws.
+- The face: first tried as the user's own picture bent with a mesh; replaced, at the user's request, by a face drawn entirely in code with no picture. The first drawn face (code characters) did not have a clear enough shape, so it became a blue 3D mesh head with ears and neck: `FaceShape` is the lit 3D surface, `FaceMesh` the net of points that bends around the eyes, nose and mouth, and `FaceRenderer` stretches the painted skin over it and draws the lines, glowing eyes, floating hexagons and sparks behind, rings while listening and a scan line while thinking. The head turns and nods a little. Eyelids close to blink; lips part and the chin drops while speaking. The screen stays on while it is open.
+- Opened from More (RoboFace) and the face button in the Assistant.
+- On the phone (picture version): blinking, listening rings and auto-stop on silence work. Fixed a crash from wrong text drawing arguments. The mouth movement was checked in a preview on the computer with the same math; a real talk test by the user is pending.
+- Tests: agent 69 (SpokenAnswer 2, PresenceFeed 2), feature:roboface 12 (FaceMesh 6, FaceShape 3, FaceMotion 3).
+
+## 2026-12-28 — Phase 10.5, part 2: spoken reminders and RoboFace settings
+
+- Reminders can be said aloud (off by default): tasks, habits, medicine, water and bedtime. The rules are in `ReminderSpeech` (domain): never in quiet hours, on silent or vibrate, in Do Not Disturb, during a call, or while LifePilot is already speaking or listening. Medicine names are never said; with the app lock on, task and habit names are not said either. The notification always appears; the voice (`ReminderVoice`) is an extra.
+- Optional: tapping a task reminder opens RoboFace, which says it and offers Done, In 10 minutes and Open.
+- RoboFace settings screen (gear on the face): name, speak reminders, quiet hours, open from reminders. Voice speed stays in AI models and settings.
+- Checked on an Android 15 emulator (no phone connected): the new face, the settings, a task reminder spoken with the app fully closed, tapping it to open RoboFace, and Done. Not checked: smoothness of the face, the sound itself, and anything on the real phone.
+- Fixed there: a slow-starting voice engine made the first spoken reminder silent (speaking now outlives the alarm's receiver); the clock and battery icons were unreadable in the light theme; the face took too long to appear (skin painted on all cores, then kept, and faded in).
+- Tests: domain SpokenRemindersTest 6.
+
+## 2026-12-28 — Phase 10.5, part 3: morning and evening check-ins
+
+- Two optional daily check-ins (off by default, 7:30 and 20:30, times can be changed). Morning: today's tasks and the first one, overdue tasks, habits to do. Evening: tasks finished, tasks and habits left; not sent if there is nothing to tell. `CheckIn` (domain) counts and words them; the AI is not used and nothing runs between alarms (`CheckInSync`, `CheckInReader`).
+- Spoken under the same rules as reminders. The lock screen shows only the title. Tapping one opens RoboFace, which reads the day again, says it and offers Plan my day / Plan tomorrow.
+- Turning one on asks for the notification permission if needed.
+- Checked on the Android 15 emulator with its clock moved: both arrive and are spoken with the app closed, open RoboFace when tapped, and the next day's alarm is set; Plan tomorrow opens tomorrow's plan; the mouth moves while speaking. Not checked on the phone.
+- Tests: domain CheckInTest 6.
+- Next: optional floating bubble.

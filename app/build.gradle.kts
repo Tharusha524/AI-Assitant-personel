@@ -68,6 +68,7 @@ dependencies {
     // FragmentActivity, for the fingerprint prompt of the app lock.
     implementation(libs.androidx.biometric)
     implementation(project(":feature:assistant"))
+    implementation(project(":feature:roboface"))
     implementation(project(":feature:settings"))
 
     implementation(libs.androidx.core.ktx)

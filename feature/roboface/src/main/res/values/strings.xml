@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_roboface_title">RoboFace</string>
+    <string name="feature_roboface_back">Back</string>
+    <string name="feature_roboface_talk">Talk</string>
+    <string name="feature_roboface_done">Done talking</string>
+    <string name="feature_roboface_stop">Stop the answer</string>
+    <string name="feature_roboface_quiet">Stop speaking</string>
+    <string name="feature_roboface_cancel">Cancel</string>
+    <string name="feature_roboface_yes">Yes</string>
+    <string name="feature_roboface_no">No</string>
+    <string name="feature_roboface_status_idle">Tap the mic and talk to me</string>
+    <string name="feature_roboface_status_listening">Listening…</string>
+    <string name="feature_roboface_status_thinking">Thinking…</string>
+    <string name="feature_roboface_status_speaking">Speaking… tap to stop</string>
+    <string name="feature_roboface_status_done">Done!</string>
+    <string name="feature_roboface_status_sorry">Sorry about that</string>
+    <string name="feature_roboface_listen_nothing">I didn\'t hear anything. Try again a little closer to the phone.</string>
+    <string name="feature_roboface_listen_no_model">Talking needs a speech model. Add one in AI models and settings, Voice.</string>
+    <string name="feature_roboface_listen_no_permission">LifePilot needs the microphone to hear you. You can allow it in the phone\'s Settings, Apps, LifePilot.</string>
+    <string name="feature_roboface_listen_mic_busy">The microphone is being used by another app.</string>
+    <string name="feature_roboface_listen_failed">Something went wrong while writing down what you said. Try again.</string>
+    <string name="feature_roboface_reminder">Reminder</string>
+    <string name="feature_roboface_reminder_done">Done</string>
+    <string name="feature_roboface_reminder_later">In 10 minutes</string>
+    <string name="feature_roboface_reminder_open">Open</string>
+    <string name="feature_roboface_settings">RoboFace settings</string>
+    <string name="feature_roboface_name">Name</string>
+    <string name="feature_roboface_speak_reminders">Speak reminders</string>
+    <string name="feature_roboface_speak_reminders_desc">Says task, habit, medicine, water and bedtime reminders and check-ins out loud</string>
+    <string name="feature_roboface_quiet_hours">Quiet hours</string>
+    <string name="feature_roboface_quiet_hours_desc">Reminders still appear, but are not spoken</string>
+    <string name="feature_roboface_quiet_from">From</string>
+    <string name="feature_roboface_quiet_until">Until</string>
+    <string name="feature_roboface_open_from_reminders">Open from reminders</string>
+    <string name="feature_roboface_open_from_reminders_desc">Tapping a task reminder opens RoboFace instead of the task</string>
+    <string name="feature_roboface_settings_note">Reminders are never spoken on silent or vibrate, in Do Not Disturb or during a call. Medicine names are never said out loud. With the app lock on, task and habit names are not said either.</string>
+    <string name="feature_roboface_plan_today">Plan my day</string>
+    <string name="feature_roboface_plan_tomorrow">Plan tomorrow</string>
+    <string name="feature_roboface_check_ins">Check-ins</string>
+    <string name="feature_roboface_morning">Morning check-in</string>
+    <string name="feature_roboface_morning_desc">Tells you what is planned for the day</string>
+    <string name="feature_roboface_evening">Evening check-in</string>
+    <string name="feature_roboface_evening_desc">Tells you what you finished and what is left</string>
+    <string name="feature_roboface_check_in_time">Time</string>
+    <string name="feature_roboface_check_in_blocked">Check-ins need notifications. Allow them in the phone\'s Settings, Apps, LifePilot, then try again.</string>
+</resources>

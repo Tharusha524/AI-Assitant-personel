@@ -154,6 +154,6 @@ class AndroidSpeaker @Inject constructor(
     private companion object {
         /** Below the engine's limit (TextToSpeech.getMaxSpeechInputLength() is 4,000). */
         const val MAX_PIECE = 3_000
-        const val START_TIMEOUT_MS = 10_000L
+        const val START_TIMEOUT_MS = 20_000L
     }
 }
