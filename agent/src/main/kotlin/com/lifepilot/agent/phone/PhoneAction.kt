@@ -18,6 +18,9 @@ sealed interface PhoneAction {
 
     /** [toSwitch]: the user asked to turn it on or off, which Android leaves to the user. */
     data class OpenSettings(val page: SettingsPage, val toSwitch: Boolean) : PhoneAction
+
+    /** A Google search in the browser. */
+    data class SearchWeb(val query: String) : PhoneAction
 }
 
 sealed interface VolumeChange {

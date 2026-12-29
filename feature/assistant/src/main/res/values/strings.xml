@@ -22,7 +22,7 @@
     <string name="feature_assistant_loading">Loading the AI model…</string>
     <string name="feature_assistant_set_up">Set up</string>
     <string name="feature_assistant_welcome_title">How can I help?</string>
-    <string name="feature_assistant_welcome">Everything runs on this phone. Ask a question, or tell me to add a task, set a reminder, save a note or remember something.</string>
+    <string name="feature_assistant_welcome">The AI runs on this phone. Ask a question, or tell me to add a task, set a reminder, save a note or remember something.</string>
     <string name="feature_assistant_welcome_no_model">Commands like the ones below work now. For questions and conversation, add an AI model.</string>
     <string name="feature_assistant_try_1">Remind me to call Amma tomorrow at 6 pm</string>
     <string name="feature_assistant_try_2">What are my tasks today?</string>
@@ -107,7 +107,11 @@
     <string name="feature_assistant_status_idle">Not in memory (loads when you ask something)</string>
     <string name="feature_assistant_status_ready">In memory: %1$s</string>
     <string name="feature_assistant_unload_now">Free memory now</string>
-    <string name="feature_assistant_privacy">Models run on this phone. Nothing you type is sent anywhere.</string>
+    <string name="feature_assistant_privacy">Models run on this phone. Nothing you type is sent anywhere, unless you turn on looking things up online below.</string>
+    <string name="feature_assistant_online">Online answers</string>
+    <string name="feature_assistant_online_lookup">Look things up in Wikipedia</string>
+    <string name="feature_assistant_online_lookup_desc">For questions like \"what is dengue?\". Uses the internet and sends only the search words to Wikipedia, never your tasks, notes or chats. Everything else keeps working offline.</string>
+    <string name="feature_assistant_open_article">Open the article</string>
     <string name="feature_assistant_read_aloud">Read aloud</string>
     <string name="feature_assistant_stop_reading">Stop reading</string>
     <string name="feature_assistant_voice_no_voice">This phone has no voice for this language. You can add one in the phone\'s Settings, Text-to-speech.</string>

@@ -42,6 +42,22 @@ object PhoneCommands {
     private fun words(text: String): List<String> =
         text.lowercase().split(Regex("[^\\p{L}\\p{M}\\p{N}]+")).filter { it.isNotEmpty() }
 
+    // ---- Google search in the browser
+    private val webSearch = listOf(
+        Regex("^(?:google|search\\s+(?:(?:on|in)\\s+)?google)\\s+(?:for\\s+|about\\s+)?(.+)$", ic),
+        Regex("^(?:search|look\\s+up|find)\\s+(?:for\\s+)?(.+?)\\s+(?:on|in|with)\\s+google$", ic),
+        Regex("^google\\s+(?:eken|eke)\\s+(.+?)\\s+(?:hoyanna|balanna|search\\s+karanna)$", ic),
+        Regex("^(?:google|ගූගල්)\\s*(?:එකෙන්|එකේ)\\s+(.+?)\\s+(?:හොයන්න|බලන්න)$", ic),
+    )
+    /** "google maps" is an app; "google is slow" and "google's founder" are not searches. */
+    private val notSearched = Regex("^(?:maps?|play|chrome|drive|photos?|docs?|pay|translate|earth|meet|is|was|are|and|has|eken|eke|එකෙන්|එකේ)\\b", ic)
+
+    fun parseWebSearch(text: String): PhoneAction.SearchWeb? {
+        val clean = clean(text)
+        return webSearch.reversed().firstNotNullOfOrNull { it.find(clean) }?.groupValues?.get(1)?.trim()
+            ?.takeIf { it.length in 2..200 && !notSearched.containsMatchIn(it) }?.let(PhoneAction::SearchWeb)
+    }
+
     // ---- Open an app
     private val OPEN = listOf(
         Regex("^(?:open|launch)\\s+(?:up\\s+)?(?:the\\s+|my\\s+)?(?:app\\s+)?(.+?)(?:\\s+(?:app|application))?$", ic),

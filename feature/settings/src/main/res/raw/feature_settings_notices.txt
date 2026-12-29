@@ -1,5 +1,7 @@
 LifePilot is built with these open-source projects. Thank you to everyone who made them.
 
+Answers looked up online show short parts of Wikipedia articles, written by their authors and shared under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Each answer links to its article.
+
 llama.cpp and ggml (runs the AI model)
 whisper.cpp (writes down speech)
 

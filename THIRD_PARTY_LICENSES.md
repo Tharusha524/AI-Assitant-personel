@@ -27,6 +27,10 @@ Audited 2026-12-26 against `gradle/libs.versions.toml`. No GPL, AGPL or commerci
 
 llama.cpp and whisper.cpp are git submodules in `third_party/`. Their MIT licence notices (`third_party/llama.cpp/LICENSE`, `third_party/whisper.cpp/LICENSE`) must be shown in the app's open-source notices.
 
+## Text shown from the internet
+
+When the user turns on online answers, short parts of Wikipedia articles are shown. The text is by Wikipedia's authors under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Each answer names the article and links to it, where the authors are listed. No Wikipedia text is shipped in the app.
+
 ## Build and test only (not shipped)
 
 | Tool | Licence |

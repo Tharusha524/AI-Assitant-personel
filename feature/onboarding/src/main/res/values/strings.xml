@@ -10,7 +10,7 @@
     <string name="feature_onboarding_welcome_title">Welcome to LifePilot</string>
     <string name="feature_onboarding_welcome_subtitle">Your tasks, plans, habits and goals in one calm place.</string>
     <string name="feature_onboarding_promise_private">Everything stays on your phone. No account needed.</string>
-    <string name="feature_onboarding_promise_offline">Works fully offline.</string>
+    <string name="feature_onboarding_promise_offline">Works offline. Looking things up online is optional and off.</string>
     <string name="feature_onboarding_promise_free">Free, with no ads and no tracking.</string>
 
     <string name="feature_onboarding_time_title">Date and time</string>

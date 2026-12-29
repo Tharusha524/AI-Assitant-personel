@@ -17,7 +17,7 @@ Last updated: 2026-12-29
 | 6 — AI Brain (English first, tool calls, memory, model manager, Sinhala text) | Verified on physical device (Samsung SM-A217F); Sinhala/Singlish free answers weak |
 | 7 — Finance and lifestyle | Done (verified on physical device) |
 | 8 — Analytics | Done (verified on physical device) |
-| 9 — Documents, knowledge search, study and developer helpers | Parts 1 and 2 verified on physical device; part 3 (search by meaning, optional model) verified on physical device with short notes |
+| 9 — Documents, knowledge search, study and developer helpers | Parts 1 and 2 verified on physical device; part 3 (search by meaning, optional model) verified on physical device with short notes; part 4 (online answers from Wikipedia, off by default) verified on physical device by chat in English |
 | 10 — Voice (English first; Sinhala experimental) | Spoken replies and offline speech recognition (whisper.cpp) on physical device; talking used by the user with real commands; male voice; voice history; Sinhala speech not yet tried |
 | 10.5 — RoboFace companion (animated face, speaks reminders) | Part 1 (face screen, talk by voice) on physical device; parts 2 to 4 (spoken reminders, settings, check-ins, floating bubble) checked on an emulator, not yet on the phone |
 | 10.6 — Phone actions (open apps, alarms, timers, flashlight, volume, settings pages) | Flashlight and opening apps used on the phone by voice; the rest checked on an emulator |

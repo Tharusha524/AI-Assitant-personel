@@ -122,6 +122,7 @@ object CommandParser {
         completeStart.find(trimmed)?.let { m -> return AgentAction.CompleteTask(m.groupValues[1]) }
         doneSuffix.find(trimmed)?.let { m -> return AgentAction.CompleteTask(m.groupValues[1]) }
 
+        PhoneCommands.parseWebSearch(trimmed)?.let { return AgentAction.Phone(it) }
         PhoneCommands.parse(trimmed)?.let { return AgentAction.Phone(it) }
 
         if (weekEnglish.containsMatchIn(trimmed) || weekSinglish.containsMatchIn(trimmed) || weekSinhala.containsMatchIn(trimmed)) {

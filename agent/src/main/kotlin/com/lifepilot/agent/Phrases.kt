@@ -39,6 +39,13 @@ internal interface Phrases {
     fun quietWeek(lastWeek: Boolean): String
     fun notInFiles(): String
     fun fromSources(names: String): String
+    fun fromWikipedia(titles: String): String
+    /** After an answer the model gave alone because Wikipedia could not be reached. */
+    fun notCheckedOnline(): String
+    fun seeDoctor(): String
+    fun askGoogle(): String
+    fun lookupIsOff(): String
+    fun wikipediaUnreachable(): String
     /** Starts with "⚠" so the chat shows it as a warning. */
     fun dangerous(commands: String): String
 
@@ -97,6 +104,12 @@ private object EnglishPhrases : Phrases {
     override fun focusStarted(minutes: Int) = "Started a $minutes-minute focus timer."
     override fun notInFiles() = "I couldn't find anything about that in your notes, memory or documents."
     override fun fromSources(names: String) = "From: $names"
+    override fun fromWikipedia(titles: String) = "From Wikipedia: $titles"
+    override fun notCheckedOnline() = "I could not reach the internet, so this is from my own memory and may be wrong."
+    override fun seeDoctor() = "This is general information. For your own health, please see a doctor."
+    override fun askGoogle() = "I looked in Wikipedia but found no clear answer. Shall I search Google in your browser?"
+    override fun lookupIsOff() = "Looking things up online is off. You can turn it on in More > AI models."
+    override fun wikipediaUnreachable() = "I could not reach Wikipedia. Check the internet connection and try again."
     override fun dangerous(commands: String) = "⚠ Careful: $commands can delete your work. Check before running it."
     override fun cancelled() = "OK, I didn't change anything."
     override fun failed() = "Sorry, that didn't work. Nothing was changed."
@@ -166,6 +179,12 @@ private object SinhalaPhrases : Phrases {
     override fun focusStarted(minutes: Int) = "විනාඩි $minutes ක focus timer එකක් පටන් ගත්තා."
     override fun notInFiles() = "ඔබේ සටහන්, මතකය හෝ ලේඛනවල ඒ ගැන කිසිවක් හමු වුණේ නැහැ."
     override fun fromSources(names: String) = "මූලාශ්‍ර: $names"
+    override fun fromWikipedia(titles: String) = "විකිපීඩියාවෙන්: $titles"
+    override fun notCheckedOnline() = "අන්තර්ජාලයට සම්බන්ධ වෙන්න බැරි වුණා. මේ උත්තරය මගේ මතකයෙන්, ඒ නිසා වැරදි වෙන්න පුළුවන්."
+    override fun seeDoctor() = "මේ සාමාන්‍ය තොරතුරු පමණයි. ඔබේ සෞඛ්‍යය ගැන වෛද්‍යවරයෙක් හමුවන්න."
+    override fun askGoogle() = "විකිපීඩියාවේ පැහැදිලි උත්තරයක් හමු වුණේ නැහැ. ඔබේ browser එකේ Google සෙවුමක් කරන්නද?"
+    override fun lookupIsOff() = "අන්තර්ජාලයෙන් සෙවීම නිවා දමා ඇත. More > AI models තුළ එය සක්‍රිය කරන්න පුළුවන්."
+    override fun wikipediaUnreachable() = "විකිපීඩියාවට සම්බන්ධ වෙන්න බැරි වුණා. අන්තර්ජාල සම්බන්ධතාව බලා නැවත උත්සාහ කරන්න."
     override fun dangerous(commands: String) = "⚠ පරිස්සමින්: $commands මගින් ඔබේ වැඩ මැකී යා හැක. ධාවනය කිරීමට පෙර පරීක්ෂා කරන්න."
     override fun cancelled() = "හරි, කිසිවක් වෙනස් කළේ නැහැ."
     override fun failed() = "සමාවන්න, එය සාර්ථක වුණේ නැහැ. කිසිවක් වෙනස් වුණේ නැහැ."
@@ -239,6 +258,12 @@ private object SinglishPhrases : Phrases {
     override fun focusStarted(minutes: Int) = "Minithtu $minutes ka focus timer ekak start kala."
     override fun notInFiles() = "Oyage notes, memory, documents wala eka gana mukuth hambune nehe."
     override fun fromSources(names: String) = "From: $names"
+    override fun fromWikipedia(titles: String) = "Wikipedia eken: $titles"
+    override fun notCheckedOnline() = "Internet ekata connect wenna bari una. Me uththaraya mage mathakayen, e nisa waradi wenna puluwan."
+    override fun seeDoctor() = "Me samanya thorathuru witharai. Oyage saukyaya gana doctor kenek hamuwenna."
+    override fun askGoogle() = "Wikipedia eke pahadili uththarayak hambune nehe. Browser eke Google search ekak karannada?"
+    override fun lookupIsOff() = "Online hoyana eka off. More > AI models walin on karanna puluwan."
+    override fun wikipediaUnreachable() = "Wikipedia ekata connect wenna bari una. Internet eka balala aye try karanna."
     override fun dangerous(commands: String) = "⚠ Parissamen: $commands nisa oyage wada makila yanna puluwan. Run karanna kalin check karanna."
     override fun cancelled() = "Hari, mukuth wenas kale nehe."
     override fun failed() = "Sorry, eka une nehe. Mukuth wenas une nehe."

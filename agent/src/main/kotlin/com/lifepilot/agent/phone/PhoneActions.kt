@@ -39,6 +39,7 @@ class PhoneActions @Inject constructor(private val phone: PhoneControl, private 
             is PhoneAction.Volume -> volume(action.change, say)
             is PhoneAction.OpenSettings ->
                 result(phone.openSettings(action.page), if (action.toSwitch) say.settingsToSwitch else say.settingsOpened, say)
+            is PhoneAction.SearchWeb -> result(phone.searchWeb(action.query), say.searching(action.query), say)
         }
     }
 

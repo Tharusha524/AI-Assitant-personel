@@ -4,9 +4,13 @@ import com.lifepilot.agent.knowledge.AssistantMode
 import com.lifepilot.agent.knowledge.DangerCheck
 import com.lifepilot.agent.knowledge.HelperError
 import com.lifepilot.agent.knowledge.KnowledgeHelper
+import com.lifepilot.agent.knowledge.Source
 import com.lifepilot.agent.knowledge.SourceRef
 import com.lifepilot.agent.knowledge.TextEvent
 import com.lifepilot.agent.knowledge.TextTask
+import com.lifepilot.agent.knowledge.WebAnswer
+import com.lifepilot.agent.knowledge.WebQuestion
+import com.lifepilot.agent.phone.PhoneAction
 import com.lifepilot.agent.time.WhenParser
 import com.lifepilot.core.common.TimeSource
 import com.lifepilot.domain.ai.AiSettingsRepository
@@ -21,6 +25,10 @@ import com.lifepilot.domain.ai.ModelUnavailableException
 import com.lifepilot.domain.ai.ReplyLanguage
 import com.lifepilot.domain.knowledge.KnowledgeSource
 import com.lifepilot.domain.repository.TaskRepository
+import com.lifepilot.domain.web.LookupResult
+import com.lifepilot.domain.web.OnlineLookup
+import com.lifepilot.domain.web.WebArticle
+import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.onCompletion
@@ -59,9 +67,10 @@ sealed interface AssistantEvent {
 /**
  * Decides what to do with a message and does it:
  * 1. Clear commands are handled by [CommandParser] at once, with no model.
- * 2. Everything else goes to the local model, which must answer with one JSON action
+ * 2. If the user turned it on, a knowledge question is looked up in Wikipedia ([lookUp]).
+ * 3. Everything else goes to the local model, which must answer with one JSON action
  *    (see [ModelProtocol]); the action is then run by [ActionExecutor].
- * 3. Without a model, the user is told plainly what works and how to add one.
+ * 4. Without a model, the user is told plainly what works and how to add one.
  * In the "my files", study and code modes, messages go to [KnowledgeHelper] instead: it only
  * writes text (with sources from the user's files where it used them) and never runs actions.
  */
@@ -73,6 +82,7 @@ class Assistant @Inject constructor(
     private val tasks: TaskRepository,
     private val time: TimeSource,
     private val helper: KnowledgeHelper,
+    private val online: OnlineLookup,
     /** Shows others (RoboFace) when an answer is being worked on and how it went. */
     private val mood: AssistantMood = AssistantMood(),
 ) {
@@ -128,6 +138,25 @@ class Assistant @Inject constructor(
         }
 
         send(AssistantEvent.Thinking)
+        val question = WebQuestion.of(message)
+        if (question != null && question.explicit && !config.onlineLookup) {
+            send(AssistantEvent.Finished(say.lookupIsOff(), usedModel = false))
+            return@channelFlow
+        }
+        var notChecked = false
+        if (question != null && config.onlineLookup && !inMemories(question)) {
+            val answered = lookUp(question, message, language, say)
+            if (answered != null) {
+                send(answered)
+                return@channelFlow
+            }
+            notChecked = true
+        }
+        // What the model says alone, with what the user should know about it.
+        fun reply(text: String) = AssistantEvent.Finished(
+            listOfNotNull(text, say.notCheckedOnline().takeIf { notChecked }, say.seeDoctor().takeIf { question?.health == true }).joinToString("\n\n"),
+            usedModel = true,
+        )
         val streamer = ModelProtocol.ReplyStreamer()
         val request = GenerationRequest(
             messages = buildMessages(message, history, language, config.contextSize),
@@ -152,7 +181,7 @@ class Assistant @Inject constructor(
             return@channelFlow
         }
         loopAt?.let { at ->
-            send(AssistantEvent.Finished(streamer.replyText.take(at).trimEnd(), usedModel = true))
+            send(reply(streamer.replyText.take(at).trimEnd()))
             return@channelFlow
         }
 
@@ -170,12 +199,63 @@ class Assistant @Inject constructor(
 
         val action = ModelProtocol.parse(result.text)
         when {
-            action is AgentAction.Reply -> send(AssistantEvent.Finished(action.text, usedModel = true))
+            action is AgentAction.Reply -> send(reply(action.text))
             action != null -> send(finish(executor.run(grounded(action, message), language), usedModel = true))
             // Cut off by the length limit in the middle of a reply: keep what was said.
-            streamer.isReply && streamer.replyText.isNotBlank() -> send(AssistantEvent.Finished(streamer.replyText.trim() + "…", usedModel = true))
+            streamer.isReply && streamer.replyText.isNotBlank() -> send(reply(streamer.replyText.trim() + "…"))
             else -> send(AssistantEvent.Finished(say.failed(), usedModel = true))
         }
+    }
+
+    /**
+     * Answers from Wikipedia, or returns null when it cannot be reached and the model should
+     * answer alone. "What is X" and all Sinhala and Singlish questions are answered with the
+     * article's own sentences (quick, and a small model writes poor Sinhala); for other
+     * questions the model picks the answer out of the article.
+     */
+    private suspend fun ProducerScope<AssistantEvent>.lookUp(question: WebQuestion, message: String, language: InputLanguage, say: Phrases): AssistantEvent.Finished? {
+        val articles = when (val found = online.find(question.query, question.sinhala)) {
+            is LookupResult.Found -> found.articles
+            LookupResult.NothingFound -> emptyList()
+            LookupResult.Unavailable ->
+                return if (question.explicit) AssistantEvent.Finished(say.wikipediaUnreachable(), usedModel = false) else null
+        }
+        fun answer(text: String, used: List<WebArticle>, usedModel: Boolean): AssistantEvent.Finished {
+            val health = question.health || used.any { WebQuestion.isHealth(it.text.take(HEALTH_AREA)) }
+            return AssistantEvent.Finished(
+                if (health) text + "\n\n" + say.seeDoctor() else text,
+                label = say.fromWikipedia(used.joinToString(", ") { it.title }) + "\n" + used.first().url,
+                usedModel = usedModel,
+            )
+        }
+        if (question.definition) WebAnswer.definition(question, articles)?.let { return answer(it.text, listOf(it.article), usedModel = false) }
+
+        if (language == InputLanguage.ENGLISH && articles.isNotEmpty()) {
+            val parts = WebAnswer.excerpts(question, message, articles, EXCERPTS)
+            val sources = parts.mapIndexed { i, part -> Source(SourceRef(KnowledgeSource.DOCUMENT, i.toLong(), part.article.title), part.text) }
+            var last: TextEvent? = null
+            helper.write(TextTask.AskLookedUp(message, sources)).collect { event ->
+                if (event is TextEvent.Partial) send(AssistantEvent.Partial(event.text))
+                last = event
+            }
+            val result = last
+            if (result is TextEvent.Finished) {
+                // An answer that points to no source came from the part it shares most words with.
+                val used = if (CITED.containsMatchIn(result.text)) result.sources.map { parts[it.itemId.toInt()].article } else listOf(WebAnswer.origin(result.text, parts))
+                return answer(result.text.replace(CITED, ""), used, usedModel = true)
+            }
+            if (result is TextEvent.Failed && result.error == HelperError.CANCELLED) {
+                return AssistantEvent.Finished(result.partialText.ifBlank { say.cancelled() }, usedModel = true)
+            }
+        }
+        WebAnswer.bestSentences(question, message, articles)?.let { return answer(it.text, listOf(it.article), usedModel = false) }
+        return AssistantEvent.Finished(say.askGoogle(), pending = PendingAction.Phone(PhoneAction.SearchWeb(question.query), language), usedModel = false)
+    }
+
+    /** "Who is Kamal?" is about the user's own life when a memory mentions Kamal: it is not sent. */
+    private suspend fun inMemories(question: WebQuestion): Boolean {
+        val asked = words(question.query)
+        return asked.isNotEmpty() && memories.observeMemories().first().any { words(it.text).containsAll(asked) }
     }
 
     /**
@@ -328,6 +408,10 @@ class Assistant @Inject constructor(
             ActionExecutor.LABEL_NOTE_SAVED, ActionExecutor.LABEL_MEMORY_SAVED, ActionExecutor.LABEL_HABIT_DONE,
             ActionExecutor.LABEL_FOCUS_STARTED, ActionExecutor.LABEL_PHONE,
         )
+        /** Characters of Wikipedia text the model reads: about ten seconds on a slow phone. */
+        const val EXCERPTS = 1_100
+        const val HEALTH_AREA = 300
+        val CITED = Regex("\\s*\\[\\d{1,2}]")
         const val RESERVED_TOKENS = 500
         const val CHARS_PER_TOKEN = 3
         const val MAX_HISTORY_TURNS = 8

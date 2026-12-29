@@ -212,3 +212,14 @@
 - The chat model list refuses this kind of model, with a hint where to add it.
 - Correction: the unit test count of 328 in earlier notes counted 29 tests twice; it was 293, now 299.
 - Tests: domain MeaningSearchTest 6, phone MeaningSearchModelTest 3.
+
+## 2026-12-29 — Phase 9 part 4: online answers from Wikipedia
+
+- Asked for by the user: the small offline model is often wrong on knowledge questions. Off by default (More, AI models, Look things up in Wikipedia). This is the first use of the internet permission, so the in-app texts and the privacy policy were corrected.
+- "What is X" is answered with the article's own first sentences, without the model: about 3 seconds, and nothing can be invented. Other questions are answered by the model from about 1,100 characters of the best articles and checked by `Grounding`: 22 to 25 seconds.
+- The article and its link are under the answer. Health questions end with "please see a doctor". Without internet the model answers and says it may be wrong. When nothing fits, he offers a Google search in the browser; "search Google for…" also works.
+- Sent: only the search words. Questions about the user, live things (weather, time) and opinions ("most beautiful country") are not looked up.
+- Wikipedia refuses many searches in a row (seen from the computer); one search per question is fine.
+- Fixed after the phone test: an answer without a source number named three articles; now only the one it came from.
+- Not tried: Sinhala questions and spoken questions on the phone.
+- Tests: agent OnlineAnswerTest 11, core:web WikipediaAnswerTest 4.

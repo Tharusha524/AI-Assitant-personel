@@ -266,3 +266,18 @@ How the limits were chosen: 40 short notes and 60 searches (44 with a right answ
 | After taking off each text's closeness to 8 neutral queries | 32 |
 
 With the limits in `MeaningMerge` the right text is among the results in 36 of 44, with 26 unrelated extras in all, and none of the 8 unrelated searches held back found anything. The limits were chosen on this same set, so real notes may do somewhat worse.
+
+## Online answers from Wikipedia — 2026-12-29
+
+| What | Where | Result |
+|---|---|---|
+| All unit tests | Computer | 320 passed, 0 failed |
+| "what is the kidney problems" | Phone, release build | Correct, from Wikipedia, with the doctor note |
+| "what is dengue", "what is photosynthesis" | Phone | Correct, 3 and 4 seconds |
+| "how tall is mount everest", "who invented the telephone" | Phone | Correct, 22 and 25 seconds (the model reads the article) |
+| Nonsense word | Phone | Offers a Google search; "yes" was not tapped |
+| Tap on the source line | Phone | Android asks which browser to use |
+| Wi-Fi off, "what is malaria" | Phone | Own answer in 16 seconds, says it may be wrong |
+| "what are my tasks today" | Phone | Answered as before |
+
+Not tested on the phone: Sinhala and Singlish questions, asking by voice, the source line in RoboFace.

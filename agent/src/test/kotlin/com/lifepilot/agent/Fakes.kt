@@ -140,6 +140,7 @@ class FakeSettings(model: String? = "test.gguf") : AiSettingsRepository {
     override suspend fun setUnloadAfterMinutes(minutes: Int) = Unit
     override suspend fun setBatterySaver(enabled: Boolean) = Unit
     override suspend fun setReplyLanguage(language: ReplyLanguage) = Unit
+    override suspend fun setOnlineLookup(enabled: Boolean) { settings.value = settings.value.copy(onlineLookup = enabled) }
 }
 
 /** Answers with a fixed text, streamed in small pieces like the real engine. */
@@ -190,3 +191,12 @@ fun helperFor(
     settings,
     com.lifepilot.agent.knowledge.SourcePicker(com.lifepilot.domain.knowledge.KnowledgeSearch(notes, memories, documents), documents),
 )
+
+/** Answers like Wikipedia would and remembers what was asked. */
+class FakeOnline(var result: com.lifepilot.domain.web.LookupResult = com.lifepilot.domain.web.LookupResult.NothingFound) : com.lifepilot.domain.web.OnlineLookup {
+    val asked = mutableListOf<String>()
+    override suspend fun find(query: String, sinhala: Boolean): com.lifepilot.domain.web.LookupResult {
+        asked += query
+        return result
+    }
+}

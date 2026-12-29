@@ -7,6 +7,7 @@ import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
 import android.provider.AlarmClock
 import android.provider.Settings
@@ -113,6 +114,10 @@ class AndroidPhoneControl @Inject constructor(@param:ApplicationContext private 
         }
         return start(intent)
     }
+
+    override fun searchWeb(query: String): Boolean = start(
+        Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search").buildUpon().appendQueryParameter("q", query).build()),
+    )
 
     private fun start(intent: Intent): Boolean = try {
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

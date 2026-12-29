@@ -61,6 +61,10 @@ class AiSettingsDataSource @Inject constructor(
         dataStore.edit { it[LANGUAGE] = language.name }
     }
 
+    override suspend fun setOnlineLookup(enabled: Boolean) {
+        dataStore.edit { it[ONLINE] = enabled }
+    }
+
     private fun Preferences.toSettings() = AiSettings(
         activeModelFile = this[MODEL],
         contextSize = (this[CONTEXT] ?: AiSettings.DEFAULT_CONTEXT).coerceIn(512, 8192),
@@ -68,6 +72,7 @@ class AiSettingsDataSource @Inject constructor(
         unloadAfterMinutes = (this[UNLOAD] ?: AiSettings.DEFAULT_UNLOAD_MINUTES).coerceIn(1, 60),
         batterySaver = this[BATTERY] ?: false,
         replyLanguage = ReplyLanguage.entries.firstOrNull { it.name == this[LANGUAGE] } ?: ReplyLanguage.SAME_AS_USER,
+        onlineLookup = this[ONLINE] ?: false,
     )
 
     private companion object {
@@ -76,6 +81,7 @@ class AiSettingsDataSource @Inject constructor(
         val THREADS = intPreferencesKey("threads")
         val UNLOAD = intPreferencesKey("unload_minutes")
         val BATTERY = booleanPreferencesKey("battery_saver")
+        val ONLINE = booleanPreferencesKey("online_lookup")
         val LANGUAGE = stringPreferencesKey("reply_language")
     }
 }

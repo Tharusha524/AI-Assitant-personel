@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only for looking up knowledge questions in Wikipedia, which is off until the user turns it on. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

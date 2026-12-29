@@ -30,6 +30,7 @@ class FakePhone : PhoneControl {
     override fun volume() = level
     override fun setVolume(percent: Int): Int? { if (!works) return null; level = percent; return percent }
     override fun openSettings(page: SettingsPage) = note("settings $page")
+    override fun searchWeb(query: String) = note("google $query")
 }
 
 /** Goes through [CommandParser], as a real message does. It is Saturday 26 December 2026, 10:00. */

@@ -68,6 +68,8 @@ data class RoboFaceUiState(
     val name: String = RoboFaceSettings.DEFAULT_NAME,
     /** The task whose reminder was tapped, until it is done or snoozed. */
     val reminder: Task? = null,
+    /** Where a looked-up answer came from. */
+    val source: String? = null,
 )
 
 private data class Talk(
@@ -77,6 +79,8 @@ private data class Talk(
     val choices: List<Choice> = emptyList(),
     val problem: ListenResult? = null,
     val checkIn: CheckInKind? = null,
+    /** "From Wikipedia: Kidney" under an answer that was looked up. */
+    val source: String? = null,
 )
 
 /**
@@ -112,7 +116,7 @@ class RoboFaceViewModel @Inject constructor(
     private var job: Job? = null
 
     val state: StateFlow<RoboFaceUiState> = combine(presenceFeed.state, talk, roboFaceSettings.settings, reminder) { presence, t, settings, task ->
-        RoboFaceUiState(presence, t.heard, t.reply, t.pending, t.choices, t.problem, t.checkIn, settings.name, task)
+        RoboFaceUiState(presence, t.heard, t.reply, t.pending, t.choices, t.problem, t.checkIn, settings.name, task, t.source)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RoboFaceUiState())
 
     init {
@@ -206,7 +210,7 @@ class RoboFaceViewModel @Inject constructor(
                 is AssistantEvent.Partial -> talk.update { it.copy(reply = (it.reply ?: "") + event.text) }
                 is AssistantEvent.Finished -> {
                     val saved = conversations.addMessage(id, ChatRole.ASSISTANT, event.text, event.label)
-                    talk.update { it.copy(reply = event.text, pending = event.pending, choices = event.choices) }
+                    talk.update { it.copy(reply = event.text, pending = event.pending, choices = event.choices, source = event.label?.takeIf { l -> "\nhttps://" in l }?.substringBefore('\n')) }
                     say(saved, event.text)
                 }
             }
@@ -225,7 +229,7 @@ class RoboFaceViewModel @Inject constructor(
     private suspend fun resolve(confirmed: Boolean, said: String?) {
         val action = talk.value.pending ?: return
         val id = conversationId ?: return
-        talk.update { it.copy(heard = said ?: it.heard, pending = null, choices = emptyList()) }
+        talk.update { it.copy(heard = said ?: it.heard, source = null, pending = null, choices = emptyList()) }
         if (said != null) conversations.addMessage(id, ChatRole.USER, said, byVoice = true)
         val result = if (confirmed) assistant.confirm(action) else assistant.decline(action)
         val saved = conversations.addMessage(id, ChatRole.ASSISTANT, result.text, result.label)

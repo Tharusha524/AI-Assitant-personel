@@ -31,4 +31,7 @@ interface PhoneControl {
     /** Returns the volume the phone really has afterwards. */
     fun setVolume(percent: Int): Int?
     fun openSettings(page: SettingsPage): Boolean
+
+    /** Opens a Google search in the user's browser. LifePilot itself sends nothing and does not see the results. */
+    fun searchWeb(query: String): Boolean
 }

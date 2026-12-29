@@ -41,7 +41,7 @@ class AssistantTest {
         )
     }
     private val executor = ActionExecutor(tasks, notes, habits, focus, memories, reports, time, com.lifepilot.agent.phone.PhoneActions(com.lifepilot.agent.phone.FakePhone(), time))
-    private val assistant = Assistant(model, executor, FakeSettings(), memories, tasks, time, helperFor(model))
+    private val assistant = Assistant(model, executor, FakeSettings(), memories, tasks, time, helperFor(model), FakeOnline())
 
     private val today = LocalDate.of(2026, 12, 26)
 
@@ -187,8 +187,8 @@ class AssistantTest {
     @Test
     fun noWarmUpInBatterySaverOrWithoutAModel() = runTest {
         val saver = FakeSettings().apply { settings.value = settings.value.copy(batterySaver = true) }
-        Assistant(model, executor, saver, memories, tasks, time, helperFor(model)).warmUp()
-        Assistant(model, executor, FakeSettings(model = null), memories, tasks, time, helperFor(model)).warmUp()
+        Assistant(model, executor, saver, memories, tasks, time, helperFor(model), FakeOnline()).warmUp()
+        Assistant(model, executor, FakeSettings(model = null), memories, tasks, time, helperFor(model), FakeOnline()).warmUp()
         assertTrue(model.requests.isEmpty())
     }
 
@@ -233,7 +233,7 @@ class AssistantTest {
     @Test
     fun confirmationsFollowTheReplyLanguageSetting() = runTest {
         val sinhala = FakeSettings().apply { settings.value = settings.value.copy(replyLanguage = ReplyLanguage.SINHALA) }
-        val result = Assistant(model, executor, sinhala, memories, tasks, time, helperFor(model))
+        val result = Assistant(model, executor, sinhala, memories, tasks, time, helperFor(model), FakeOnline())
             .respond("Remind me to buy rice tomorrow at 8 PM", emptyList()).filterIsInstance<AssistantEvent.Finished>().last()
 
         assertEquals("Buy rice", tasks.tasks.value.single().title)
@@ -281,7 +281,7 @@ class AssistantTest {
     @Test
     fun codeModeWarnsAboutDangerousCommands() = kotlinx.coroutines.test.runTest {
         val risky = FakeModel("Use:\n```\ngit reset --hard HEAD\n```")
-        val assistant = Assistant(risky, executor, FakeSettings(), memories, tasks, time, helperFor(risky))
+        val assistant = Assistant(risky, executor, FakeSettings(), memories, tasks, time, helperFor(risky), FakeOnline())
         val done = assistant.respond("undo my last commit", emptyList(), com.lifepilot.agent.knowledge.AssistantMode.CODE)
             .toList().last() as AssistantEvent.Finished
         assertTrue(done.label!!.startsWith("⚠"))
@@ -294,7 +294,7 @@ class AssistantTest {
         val docs = FakeDocuments()
         docs.put("Biology", listOf("Photosynthesis makes oxygen in the leaves.", "Plants need light and water.", "Photosynthesis also makes glucose for the plant."))
         val grounded = FakeModel("{\"found\": true, \"answer\": \"It makes oxygen [1] and glucose [2].\"}")
-        val assistant = Assistant(grounded, executor, FakeSettings(), memories, tasks, time, helperFor(grounded, documents = docs))
+        val assistant = Assistant(grounded, executor, FakeSettings(), memories, tasks, time, helperFor(grounded, documents = docs), FakeOnline())
         val done = assistant.respond("What does photosynthesis make?", emptyList(), com.lifepilot.agent.knowledge.AssistantMode.MY_FILES)
             .toList().last() as AssistantEvent.Finished
         assertEquals("From: Biology (p. 1, 3)", done.label)

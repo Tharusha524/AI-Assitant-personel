@@ -3,12 +3,13 @@
 A private, offline-first personal manager for Android: tasks, planning, calendar, reminders, goals, habits, projects, notes and an on-device AI assistant.
 
 - All data stays on the phone. No account, no ads, no tracking, no paid APIs.
+- Uses the internet only for one optional thing, off by default: looking up knowledge questions in Wikipedia.
 - Built with Kotlin, Jetpack Compose and Material 3.
 - Works fully without the AI component.
 
 ## Current state
 
-All planned features are built except search by meaning (optional, needs an extra model). The app has tasks, calendar and "Plan my day", reminders, goals, habits, a focus timer, projects, notes, money, lifestyle, insights, documents and study tools, an on-device assistant with memory, offline voice, a talking robot face (RoboFace) and simple phone actions (open an app, alarm, timer, flashlight, volume). See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+All planned features are built. The app has tasks, calendar and "Plan my day", reminders, goals, habits, a focus timer, projects, notes, money, lifestyle, insights, documents and study tools, an on-device assistant with memory, offline voice, a talking robot face (RoboFace) and simple phone actions (open an app, alarm, timer, flashlight, volume). See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Build
 

@@ -230,6 +230,9 @@ internal fun RoboFaceContent(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.testTag("roboface_reply"),
                 )
+                state.source?.let {
+                    Text(it, color = InkSoft, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, modifier = Modifier.testTag("roboface_source"))
+                }
                 Spacer(Modifier.height(12.dp))
             }
             state.checkIn?.let { kind ->

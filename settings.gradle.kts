@@ -34,6 +34,7 @@ include(":core:llm")
 include(":core:documents")
 include(":core:voice")
 include(":core:phone")
+include(":core:web")
 
 include(":domain")
 include(":agent")

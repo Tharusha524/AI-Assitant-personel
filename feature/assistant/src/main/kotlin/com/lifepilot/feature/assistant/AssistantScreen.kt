@@ -1,5 +1,6 @@
 package com.lifepilot.feature.assistant
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +27,7 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -72,6 +75,7 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Check
@@ -357,10 +361,25 @@ internal fun MessageBubble(message: StoredMessage, speaking: Boolean = false, on
                     val action = actionLabel(raw)
                     // A label starting with "⚠" warns about a dangerous command in a code answer.
                     val warning = action == null && raw.startsWith("⚠")
+                    // Under an answer from Wikipedia the second line is the article's address.
+                    val article = raw.substringAfter('\n', "").takeIf { it.startsWith("https://") }
+                    val links = LocalUriHandler.current
                     val color = if (warning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LpSpacing.xs)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(LpSpacing.xs),
+                        modifier = if (article == null) {
+                            Modifier
+                        } else {
+                            Modifier
+                                // A phone without a browser has nothing to open it with.
+                                .clickable(onClickLabel = stringResource(R.string.feature_assistant_open_article)) { runCatching { links.openUri(article) } }
+                                .heightIn(min = 48.dp)
+                        },
+                    ) {
                         Icon(
                             when {
+                                article != null -> Icons.Outlined.Public
                                 action != null -> Icons.Outlined.CheckCircle
                                 warning -> Icons.Outlined.WarningAmber
                                 else -> Icons.Outlined.Description
@@ -370,7 +389,7 @@ internal fun MessageBubble(message: StoredMessage, speaking: Boolean = false, on
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
-                            if (warning) raw.removePrefix("⚠").trim() else action ?: raw,
+                            if (warning) raw.removePrefix("⚠").trim() else action ?: raw.substringBefore('\n'),
                             style = MaterialTheme.typography.labelMedium,
                             color = color,
                             modifier = Modifier.testTag(

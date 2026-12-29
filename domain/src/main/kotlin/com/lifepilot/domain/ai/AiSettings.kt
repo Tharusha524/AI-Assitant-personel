@@ -16,6 +16,8 @@ data class AiSettings(
     val batterySaver: Boolean = false,
     /** Language the assistant answers in. */
     val replyLanguage: ReplyLanguage = ReplyLanguage.SAME_AS_USER,
+    /** Look knowledge questions up in Wikipedia. Sends the search words over the internet, so it is off until the user turns it on. */
+    val onlineLookup: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_CONTEXT = 2048
@@ -36,4 +38,5 @@ interface AiSettingsRepository {
     suspend fun setUnloadAfterMinutes(minutes: Int)
     suspend fun setBatterySaver(enabled: Boolean)
     suspend fun setReplyLanguage(language: ReplyLanguage)
+    suspend fun setOnlineLookup(enabled: Boolean)
 }

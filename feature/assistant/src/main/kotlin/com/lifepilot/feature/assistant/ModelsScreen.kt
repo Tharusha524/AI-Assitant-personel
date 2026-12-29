@@ -186,6 +186,7 @@ class ModelsViewModel @Inject constructor(
     fun unloadNow() = viewModelScope.launch { model.unload() }
     fun setContext(tokens: Int) = viewModelScope.launch { settingsRepository.setContextSize(tokens) }
     fun setUnload(minutes: Int) = viewModelScope.launch { settingsRepository.setUnloadAfterMinutes(minutes) }
+    fun setOnlineLookup(on: Boolean) = viewModelScope.launch { settingsRepository.setOnlineLookup(on) }
     fun setBattery(on: Boolean) = viewModelScope.launch { settingsRepository.setBatterySaver(on) }
     fun setLanguage(language: ReplyLanguage) = viewModelScope.launch { settingsRepository.setReplyLanguage(language) }
 
@@ -354,6 +355,17 @@ fun ModelsScreen(onBack: () -> Unit, viewModel: ModelsViewModel = hiltViewModel(
                 trailingContent = { Switch(checked = settings.batterySaver, onCheckedChange = null) },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
                 modifier = Modifier.toggleable(value = settings.batterySaver, role = Role.Switch, onValueChange = viewModel::setBattery),
+            )
+
+            LpSectionHeader(stringResource(R.string.feature_assistant_online))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.feature_assistant_online_lookup)) },
+                supportingContent = { Text(stringResource(R.string.feature_assistant_online_lookup_desc)) },
+                trailingContent = { Switch(checked = settings.onlineLookup, onCheckedChange = null) },
+                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+                modifier = Modifier
+                    .toggleable(value = settings.onlineLookup, role = Role.Switch, onValueChange = viewModel::setOnlineLookup)
+                    .testTag("online_lookup"),
             )
 
             LpSectionHeader(stringResource(R.string.feature_assistant_voice))
