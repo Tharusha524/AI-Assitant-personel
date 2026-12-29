@@ -105,7 +105,8 @@ class ModelManager @Inject constructor(
                 if (c.moveToFirst()) (c.getString(0) ?: "model.gguf") to (if (c.isNull(1)) -1L else c.getLong(1)) else null
             } ?: ("model.gguf" to -1L)
 
-            resolver.openInputStream(uri)?.use(GgufReader::read) ?: throw IOException("The file could not be opened.")
+            val header = resolver.openInputStream(uri)?.use(GgufReader::read) ?: throw IOException("The file could not be opened.")
+            if (header.isTextEmbedder) return@withContext fail("This model is for search by meaning. Add it lower on this page, under Search by meaning.")
 
             val freeAfter = StatFs(context.filesDir.absolutePath).availableBytes - size
             if (size > 0 && freeAfter < STORAGE_MARGIN) {

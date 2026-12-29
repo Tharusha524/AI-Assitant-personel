@@ -14,6 +14,9 @@ import com.lifepilot.data.repository.DefaultHabitRepository
 import com.lifepilot.data.repository.DefaultNoteRepository
 import com.lifepilot.data.repository.DefaultProjectRepository
 import com.lifepilot.data.repository.DefaultTaskRepository
+import com.lifepilot.domain.knowledge.MeaningIndex
+import com.lifepilot.domain.knowledge.TextEmbedder
+import com.lifepilot.domain.knowledge.VectorStore
 import com.lifepilot.domain.model.AppLockSettings
 import com.lifepilot.domain.model.GoalDraft
 import com.lifepilot.domain.model.HabitDraft
@@ -54,6 +57,19 @@ private class FixedClock(private val instant: Instant) : TimeSource {
 }
 
 /** The app lock is not part of backups; these tests only need a stand-in. */
+private object NoEmbedder : TextEmbedder {
+    override suspend fun modelId(): String? = null
+    override suspend fun passage(text: String): FloatArray? = null
+    override suspend fun query(text: String): FloatArray? = null
+}
+
+private class CountingStore : VectorStore {
+    var cleared = 0
+    override suspend fun load(modelId: String) = emptyMap<String, FloatArray>()
+    override suspend fun save(modelId: String, vectors: Map<String, FloatArray>) = Unit
+    override suspend fun clear() { cleared++ }
+}
+
 private object NoLock : AppLockRepository {
     override val settings = flowOf(AppLockSettings())
     override suspend fun setPin(pin: CharArray) = Unit
@@ -75,6 +91,7 @@ class BackupRepositoryTest {
 
     private lateinit var db: LifePilotDatabase
     private lateinit var prefs: UserPreferencesDataSource
+    private val vectors = CountingStore()
     private lateinit var backup: DefaultBackupRepository
     private lateinit var tasks: DefaultTaskRepository
     private lateinit var notes: DefaultNoteRepository
@@ -84,7 +101,7 @@ class BackupRepositoryTest {
         prefsFile.delete()
         db = Room.inMemoryDatabaseBuilder(context, LifePilotDatabase::class.java).build()
         prefs = UserPreferencesDataSource(PreferenceDataStoreFactory.create(scope = prefsScope, produceFile = { prefsFile }))
-        backup = DefaultBackupRepository(DatabaseSnapshot(db), prefs, clock, context, NoLock)
+        backup = DefaultBackupRepository(DatabaseSnapshot(db), prefs, clock, context, NoLock, MeaningIndex(NoEmbedder, vectors))
         tasks = DefaultTaskRepository(db.taskDao(), db.categoryDao(), clock)
         notes = DefaultNoteRepository(db.noteDao(), clock)
     }
@@ -211,6 +228,7 @@ class BackupRepositoryTest {
     fun deleteAllDataEmptiesEveryTableAndResetsSettings() = runTest {
         fillWithData()
         backup.deleteAllData()
+        assertEquals("search numbers must go too", 1, vectors.cleared)
         assertTrue(DatabaseSnapshot(db).read().all { it.rows.isEmpty() })
         assertFalse(prefs.preferences.first().onboardingCompleted)
         assertEquals(25, prefs.preferences.first().focusMinutes)

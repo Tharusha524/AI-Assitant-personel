@@ -11,6 +11,7 @@ LifePilot keeps your information on your phone.
 | Projects and notes | App-private database on the phone | To keep them for you |
 | Income, expenses, budgets and savings you enter | App-private database on the phone | To show your money reports |
 | Water, exercise, sleep, medicines and doses you enter | App-private database on the phone | To show them and remind you |
+| Numbers made from your notes, AI memory and documents, only if you add a search model. They hold no text. Numbers of deleted texts are removed the next time Documents and search is open, and all of them with "delete all data" or with the search model | App-private storage on the phone | Search by meaning |
 | Documents you add (their text) and AI models you add | App-private storage on the phone | To read, search and answer from them |
 | Chats with the assistant and RoboFace, whether a message was spoken, and what you ask it to remember | App-private database on the phone | Chat history and memory; you can delete them |
 | Goals, milestones, habits and the days you ticked them, and focus sessions (start, length, linked task) | App-private database on the phone | To show progress, streaks and focus time |

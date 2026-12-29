@@ -17,6 +17,9 @@ data class GgufInfo(
     val hasChatTemplate: Boolean,
     val license: String?,
 ) {
+    /** True for models that only turn text into numbers (search by meaning) and cannot chat. */
+    val isTextEmbedder: Boolean get() = architecture?.contains("bert", ignoreCase = true) == true
+
     /** A readable quantization name such as "Q4_0", from llama.cpp's file type numbers. */
     val quantization: String? get() = fileType?.let { FILE_TYPES[it] }
 

@@ -61,6 +61,7 @@ import com.lifepilot.core.designsystem.util.currentLocale
 import com.lifepilot.domain.knowledge.Document
 import com.lifepilot.domain.knowledge.DocumentKind
 import com.lifepilot.domain.knowledge.DocumentReadError
+import com.lifepilot.domain.knowledge.IndexProgress
 import com.lifepilot.domain.knowledge.KnowledgeSource
 import com.lifepilot.domain.knowledge.SearchHit
 import java.time.ZoneId
@@ -87,6 +88,7 @@ fun DocumentsScreen(
     val query by viewModel.query.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
     val importing by viewModel.importing.collectAsStateWithLifecycle()
+    val preparing by viewModel.preparing.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.import(uri.toString())
@@ -122,6 +124,7 @@ fun DocumentsScreen(
             }
         },
         onOpenDocument = { onOpenDocument(it, null) },
+        preparing = preparing,
     )
 }
 
@@ -147,6 +150,7 @@ fun DocumentsContent(
     onImport: () -> Unit,
     onOpenHit: (SearchHit) -> Unit,
     onOpenDocument: (Long) -> Unit,
+    preparing: IndexProgress? = null,
 ) {
     Scaffold(
         topBar = {
@@ -190,6 +194,14 @@ fun DocumentsContent(
                     Text(stringResource(R.string.feature_documents_importing), style = MaterialTheme.typography.bodySmall)
                     LinearProgressIndicator(Modifier.fillMaxWidth().testTag("documents_importing"))
                 }
+            }
+            preparing?.let {
+                Text(
+                    stringResource(R.string.feature_documents_preparing, it.done, it.total),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = LpSpacing.l).testTag("documents_preparing"),
+                )
             }
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 when {
@@ -292,7 +304,7 @@ private fun HitRow(hit: SearchHit, onOpen: (SearchHit) -> Unit) {
         item.title.isBlank() -> stringResource(R.string.feature_documents_untitled_note)
         else -> item.title
     }
-    val where = listOfNotNull(source.takeIf { item.source != KnowledgeSource.MEMORY }, item.page?.let { stringResource(R.string.feature_documents_page, it) })
+    val where = listOfNotNull(source.takeIf { item.source != KnowledgeSource.MEMORY }, item.page?.let { stringResource(R.string.feature_documents_page, it) }, stringResource(R.string.feature_documents_similar).takeIf { hit.byMeaning })
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,

@@ -8,6 +8,7 @@ import com.lifepilot.domain.knowledge.DocumentReadError
 import com.lifepilot.domain.knowledge.DocumentReadException
 import com.lifepilot.domain.knowledge.DocumentRepository
 import com.lifepilot.domain.knowledge.DocumentTextReader
+import com.lifepilot.domain.knowledge.IndexProgress
 import com.lifepilot.domain.knowledge.KnowledgeSearch
 import com.lifepilot.domain.knowledge.SearchHit
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,7 +26,9 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -51,14 +54,30 @@ class DocumentsViewModel @Inject constructor(
     val documents: StateFlow<List<Document>?> = repository.observeDocuments()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Searches again when the query or any document changes. */
-    val results: StateFlow<SearchState?> = combine(query.debounce(SEARCH_DELAY_MS), repository.observeDocuments()) { q, _ -> q.trim() }
+    /**
+     * Makes new texts ready for search by meaning, only while this screen is open, and counts
+     * how often that finished. Does nothing without a meaning model.
+     */
+    private val prepared: StateFlow<Int> = repository.observeDocuments()
+        .transformLatest {
+            search.prepareMeaning()
+            emit(Unit)
+        }
+        .runningFold(0) { count, _ -> count + 1 }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    val preparing: StateFlow<IndexProgress?> = search.preparing.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Searches again when the query or any document changes, or more is ready for search by meaning. */
+    val results: StateFlow<SearchState?> = combine(query.debounce(SEARCH_DELAY_MS), repository.observeDocuments(), prepared) { q, _, _ -> q.trim() }
         .flatMapLatest { q ->
             if (q.isEmpty()) {
                 flow<SearchState?> { emit(null) }
             } else {
                 flow<SearchState?> {
-                    emit(SearchState(q, null))
+                    // Words are instant; the meaning takes a moment longer the first time.
+                    emit(SearchState(q, search.searchWords(q).ifEmpty { null }))
                     emit(SearchState(q, search.search(q)))
                 }.flowOn(Dispatchers.Default) // ranking is CPU work; keep it off the main thread
             }

@@ -136,6 +136,11 @@
     <string name="feature_assistant_speech_language">Language you speak</string>
     <string name="feature_assistant_speech_en">English</string>
     <string name="feature_assistant_speech_si">Sinhala (experimental)</string>
+    <string name="feature_assistant_meaning">Search by meaning</string>
+    <string name="feature_assistant_meaning_none">Optional. With a small extra model, searching “exercise” in Documents and search can also find “gym”. Add the file multilingual-e5-small-q8_0.gguf (132 MB). Without it, search finds words only.</string>
+    <string name="feature_assistant_meaning_installed">%1$s, %2$s. Works without internet. New texts are made ready while Documents and search is open.</string>
+    <string name="feature_assistant_meaning_add">Add search model</string>
+    <string name="feature_assistant_meaning_delete">Delete search model</string>
     <string name="feature_assistant_speech_model">Speech model</string>
     <string name="feature_assistant_speech_model_none">No speech model yet. Add a Whisper model file (ggml .bin) to talk to LifePilot.</string>
     <string name="feature_assistant_speech_model_installed">Whisper %1$s, %2$s. Works without internet; what you say is not saved.</string>

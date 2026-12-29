@@ -50,6 +50,11 @@ android {
         sourceSets.getByName("androidTest").assets.srcDir(dir)
     }
 
+    // The same for the meaning-search test: -PmeaningTestModelDir=D:/models/meaning
+    providers.gradleProperty("meaningTestModelDir").orNull?.let { dir ->
+        sourceSets.getByName("androidTest").assets.srcDir(dir)
+    }
+
     externalNativeBuild {
         cmake {
             path("src/main/cpp/CMakeLists.txt")

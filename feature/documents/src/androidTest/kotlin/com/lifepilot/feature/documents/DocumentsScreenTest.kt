@@ -68,7 +68,7 @@ class DocumentsScreenTest {
         var typed = ""
         var hit: SearchHit? = null
         val docHit = SearchHit(SearchItem(KnowledgeSource.DOCUMENT, 4, "Biology notes", "cells", 2, 2), 3.0, "…the cell makes energy…")
-        val noteHit = SearchHit(SearchItem(KnowledgeSource.NOTE, 9, "", "cells", null, null), 1.0, "cell notes")
+        val noteHit = SearchHit(SearchItem(KnowledgeSource.NOTE, 9, "", "cells", null, null), 1.0, "cell notes", byMeaning = true)
         showList(listOf(doc), query = "cell", results = SearchState("cell", listOf(docHit, noteHit)), onQuery = { typed = it }, onOpenHit = { hit = it })
 
         compose.onNodeWithTag("documents_import").assertDoesNotExist()

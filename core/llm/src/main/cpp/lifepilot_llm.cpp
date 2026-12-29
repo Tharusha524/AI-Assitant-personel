@@ -475,4 +475,80 @@ Java_com_lifepilot_core_llm_LlamaNative_generate(
     return finish(reason);
 }
 
+// ---- Meaning search: a small model turns a text into numbers (a vector); texts that mean
+// similar things get similar vectors.
+
+struct Embedder {
+    llama_model *model = nullptr;
+    llama_context *ctx = nullptr;
+    int n_ctx = 0;
+};
+
+JNIEXPORT jlong JNICALL
+Java_com_lifepilot_core_llm_LlamaNative_embedLoad(JNIEnv *env, jobject, jstring path, jint nThreads) {
+    llama_model_params mparams = llama_model_default_params();
+    mparams.n_gpu_layers = 0;
+    llama_model *model = llama_model_load_from_file(to_utf8(env, path).c_str(), mparams);
+    if (model == nullptr) return 0;
+
+    llama_context_params cparams = llama_context_default_params();
+    const int trained = llama_model_n_ctx_train(model);
+    const int n_ctx = trained > 0 ? std::min(512, trained) : 512;
+    cparams.n_ctx = n_ctx;
+    // These models read a whole text in one step, so a step must hold the longest text.
+    cparams.n_batch = n_ctx;
+    cparams.n_ubatch = n_ctx;
+    cparams.n_threads = std::max(1, (int) nThreads);
+    cparams.n_threads_batch = cparams.n_threads;
+    cparams.embeddings = true;
+    llama_context *ctx = llama_init_from_model(model, cparams);
+    // Without pooling there is no single vector for a text: not a model made for this.
+    if (ctx == nullptr || llama_pooling_type(ctx) == LLAMA_POOLING_TYPE_NONE || llama_pooling_type(ctx) == LLAMA_POOLING_TYPE_RANK) {
+        if (ctx) llama_free(ctx);
+        llama_model_free(model);
+        return 0;
+    }
+    auto *e = new Embedder{model, ctx, n_ctx};
+    LOGI("Meaning model loaded: %d numbers per text, threads %d", llama_model_n_embd(model), (int) nThreads);
+    return reinterpret_cast<jlong>(e);
+}
+
+JNIEXPORT void JNICALL
+Java_com_lifepilot_core_llm_LlamaNative_embedFree(JNIEnv *, jobject, jlong handle) {
+    auto *e = reinterpret_cast<Embedder *>(handle);
+    if (e == nullptr) return;
+    llama_free(e->ctx);
+    llama_model_free(e->model);
+    delete e;
+}
+
+// The vector of [text], scaled to length 1, or null on failure. A text longer than the model
+// can read is cut at the end.
+JNIEXPORT jfloatArray JNICALL
+Java_com_lifepilot_core_llm_LlamaNative_embed(JNIEnv *env, jobject, jlong handle, jstring text) {
+    auto *e = reinterpret_cast<Embedder *>(handle);
+    if (e == nullptr) return nullptr;
+    const llama_vocab *vocab = llama_model_get_vocab(e->model);
+    std::vector<llama_token> tokens = common_tokenize(vocab, to_utf8(env, text), true, false);
+    if (tokens.empty()) return nullptr;
+    if ((int) tokens.size() > e->n_ctx) {
+        const llama_token last = tokens.back(); // the model's end mark
+        tokens.resize(e->n_ctx);
+        tokens.back() = last;
+    }
+    llama_memory_t mem = llama_get_memory(e->ctx);
+    if (mem != nullptr) llama_memory_clear(mem, true);
+    common_batch batch(e->ctx);
+    for (size_t i = 0; i < tokens.size(); i++) batch.add(tokens[i], (llama_pos) i, 0, true);
+    if (llama_process(e->ctx, LLAMA_PROCESS_TYPE_DECODE, batch.get()) != 0) return nullptr;
+    const float *raw = llama_get_embeddings_seq(e->ctx, 0);
+    if (raw == nullptr) return nullptr;
+    const int n = llama_model_n_embd(e->model);
+    std::vector<float> out((size_t) n);
+    common_embd_normalize(raw, out.data(), n, 2);
+    jfloatArray arr = env->NewFloatArray(n);
+    env->SetFloatArrayRegion(arr, 0, n, out.data());
+    return arr;
+}
+
 } // extern "C"

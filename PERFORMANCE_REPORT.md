@@ -29,3 +29,13 @@ Samsung Galaxy A21s unless said otherwise. Another app (Gmail) was using about t
 | Opening the release app, **emulator only** | 1.5 to 2.2 s |
 
 Not measured: the release build on the phone.
+
+## 2026-12-29 — Release build and search by meaning, Samsung Galaxy A21s
+
+| Measurement | Result |
+|---|---|
+| Opening the release app after a force-stop | 1.0, 0.9, 0.7 s |
+| AI answer in the release app ("What is the capital of Japan?") | 5.6 s, model already loaded |
+| Meaning model: loading | 0.9 s |
+| Meaning model: one part of a document (1,000 characters) | 0.88 s with 2 threads, 0.46 s with 4, 0.32 s with 6; the app uses 4 |
+| Meaning model: one search | 0.03 s, plus loading the first time |

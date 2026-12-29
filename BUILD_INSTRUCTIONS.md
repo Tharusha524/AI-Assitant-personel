@@ -32,6 +32,8 @@ The speech recognition test (`:core:llm:connectedDebugAndroidTest`) needs a Whis
 .\build.ps1 :core:llm:connectedDebugAndroidTest '-PwhisperTestModelDir=D:/models/whisper'
 ```
 
+The search-by-meaning test works the same way with '-PmeaningTestModelDir=D:/models/meaning' (see AI_MODEL_LICENSES.md for the file).
+
 Without it the test is skipped.
 
 Run on-device tests per library module only. Never run `connectedDebugAndroidTest` for `:app` or for all modules on a phone with real data: it uninstalls the app and deletes its data.

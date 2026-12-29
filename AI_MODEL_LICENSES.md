@@ -24,6 +24,14 @@ The weights licence is separate from the runtime licence. A model is listed here
 
 Added in AI models and settings → Voice → Add speech model, and kept in the app's private folder (`files/speech`). The app checks the file starts like a Whisper ggml file before copying. It is loaded when the user taps the microphone and leaves memory after a minute without use.
 
+### Search by meaning
+
+| Model | File | Size | Licence | Source | SHA-256 |
+|---|---|---|---|---|---|
+| multilingual-e5-small (Q8_0) | `multilingual-e5-small-q8_0.gguf` | 132,439,008 bytes | MIT (intfloat) | huggingface.co/TwinSunsLLC/multilingual-e5-small-gguf | `e011debc1208e31bf7b6aebee2d9fc8bd2ca11694a77ed66ac9d0c9d0a877c93` |
+
+Added in AI models and settings → Search by meaning → Add search model. Not every conversion works: keisuke-miyako/multilingual-e5-small-gguf-q8_0 has the wrong word table and is refused by the app.
+
 The text models are candidates for the test phone (Galaxy A21s, about 3.7 GB RAM, no dot-product instructions). Results from the phone are in TESTING_REPORT.md.
 
 ## How a model is checked

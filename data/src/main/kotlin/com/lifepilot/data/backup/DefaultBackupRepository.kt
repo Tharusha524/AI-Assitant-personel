@@ -5,6 +5,7 @@ import com.lifepilot.core.common.TimeSource
 import com.lifepilot.core.database.DatabaseSnapshot
 import com.lifepilot.core.database.SnapshotRejectedException
 import com.lifepilot.core.datastore.UserPreferencesDataSource
+import com.lifepilot.domain.knowledge.MeaningIndex
 import com.lifepilot.domain.repository.AppLockRepository
 import com.lifepilot.domain.repository.BackupError
 import com.lifepilot.domain.repository.BackupException
@@ -22,6 +23,7 @@ internal class DefaultBackupRepository @Inject constructor(
     private val time: TimeSource,
     @param:ApplicationContext private val context: Context,
     private val appLock: AppLockRepository,
+    private val meaning: MeaningIndex,
 ) : BackupRepository {
 
     private val codec = BackupCodec()
@@ -59,6 +61,7 @@ internal class DefaultBackupRepository @Inject constructor(
     override suspend fun deleteAllData() {
         database.clear()
         preferences.clear()
+        meaning.clear()
         appLock.disable()
     }
 

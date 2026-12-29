@@ -15,7 +15,13 @@ data class SearchItem(
     val page: Int? = null,
 )
 
-data class SearchHit(val item: SearchItem, val score: Double, val snippet: String)
+data class SearchHit(
+    val item: SearchItem,
+    val score: Double,
+    val snippet: String,
+    /** Found because it means something similar; it has none of the words. */
+    val byMeaning: Boolean = false,
+)
 
 /**
  * Keyword search with BM25 ranking: rare words count more than common ones, and a short text

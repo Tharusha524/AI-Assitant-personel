@@ -203,3 +203,12 @@
 - Checked on the Android 15 emulator with the release build: onboarding, every tool in More, adding a task by chat, data kept after a restart, 6,000 random taps without a crash, large text and dark mode on Home. Fixed there: bottom bar names broke over two lines with large text; the bubble showed a grey square while a keyboard was used.
 - Not checked: the release build on the real phone (it was locked), so the AI and speech recognition in the release build are unproven: the emulator cannot run them. Also spoken reminders, check-ins and the bubble on the phone.
 - Not built: search by meaning (Phase 9 part 3). It needs one more model to be downloaded, which needs the user's yes.
+
+## 2026-12-29 — Release app on the phone; Phase 9 part 3: search by meaning
+
+- **Release app on the phone:** installed beside the debug app, data moved with the app's own backup and restore, and the debug app removed at the user's request after the backup was compared row by row. AI answers, a reminder with the app closed (on time), flashlight and RoboFace work; the user tried talking. The bubble was tested: permission page, shows, moves, tap opens RoboFace, cross removes it.
+- **Search by meaning:** optional. A small model (multilingual-e5-small, MIT) turns each text into 384 numbers; near numbers mean near meaning. `MeaningIndex` (domain) prepares only new or changed texts and forgets deleted ones, `LlamaTextEmbedder` runs the model with llama.cpp, `FileVectorStore` keeps the numbers next to the model. `KnowledgeSearch` joins word and meaning results, so the Documents screen, My files answers and questions about a document all use it. No database change; the numbers are not in backups and are made again.
+- **Two problems found by measuring.** The first model file downloaded had the wrong word table: it loaded, but read every word as "unknown". The app now tries a model when it is added and refuses such a file. And some short texts looked close to every search; each text's closeness to 8 neutral queries is now taken off (right text first: 28 to 32 of 44).
+- The chat model list refuses this kind of model, with a hint where to add it.
+- Correction: the unit test count of 328 in earlier notes counted 29 tests twice; it was 293, now 299.
+- Tests: domain MeaningSearchTest 6, phone MeaningSearchModelTest 3.

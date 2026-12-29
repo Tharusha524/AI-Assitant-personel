@@ -238,7 +238,7 @@ Recorded with each phase in DEVELOPMENT_LOG.md and DEVELOPMENT_STATUS.md.
 
 | What | Where | Result |
 |---|---|---|
-| All unit tests | Computer | 328 passed, 0 failed |
+| All unit tests | Computer | 293 passed, 0 failed (first written here as 328, which counted 29 tests twice) |
 | `core:database` (migrations 1 to 10, tasks) | Phone | 16 passed |
 | `data` (repositories, backup, 3,000 tasks) | Phone | 57 passed |
 | `feature:assistant` | Phone | 5 passed |
@@ -248,3 +248,21 @@ Recorded with each phase in DEVELOPMENT_LOG.md and DEVELOPMENT_STATUS.md.
 | Release build: 6,000 random events | Emulator, Android 15 | No crash |
 
 Not run again this time: the screen tests of the other feature modules. Not tested: the release build on the phone, TalkBack, fingerprint unlock, several days of use.
+
+## Search by meaning (Phase 9 part 3) — 2026-12-29
+
+| What | Where | Result |
+|---|---|---|
+| All unit tests | Computer | 299 passed, 0 failed |
+| `core:llm` meaning search with the real model, wrong files refused, vector file | Phone | 3 passed (the speech tests were skipped: no speech model given) |
+| `data` (with "delete all data" clearing the vectors) | Phone | 57 passed |
+| `feature:documents` | Phone | 8 passed |
+
+How the limits were chosen: 40 short notes and 60 searches (44 with a right answer, 16 with none), English and Sinhala, multilingual-e5-small Q8_0 on the Galaxy A21s.
+
+| | Right text first, of 44 |
+|---|---|
+| Closeness as the model gives it | 28 |
+| After taking off each text's closeness to 8 neutral queries | 32 |
+
+With the limits in `MeaningMerge` the right text is among the results in 36 of 44, with 26 unrelated extras in all, and none of the 8 unrelated searches held back found anything. The limits were chosen on this same set, so real notes may do somewhat worse.

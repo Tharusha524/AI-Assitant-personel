@@ -48,4 +48,11 @@ internal object LlamaNative {
         seed: Int,
         sink: TokenSink,
     ): IntArray
+
+    /** Loads a meaning-search model; a handle, or 0 if it cannot be loaded or is another kind. */
+    external fun embedLoad(path: String, nThreads: Int): Long
+    external fun embedFree(handle: Long)
+
+    /** The text as numbers, scaled to length 1; null on failure. */
+    external fun embed(handle: Long, text: String): FloatArray?
 }

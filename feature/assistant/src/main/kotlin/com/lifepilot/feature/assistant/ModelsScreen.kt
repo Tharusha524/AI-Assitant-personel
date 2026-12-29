@@ -64,6 +64,8 @@ import com.lifepilot.domain.ai.EngineState
 import com.lifepilot.domain.ai.LanguageModel
 import com.lifepilot.domain.ai.ReplyLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.lifepilot.core.llm.meaning.MeaningModel
+import com.lifepilot.core.llm.meaning.MeaningModels
 import com.lifepilot.core.llm.whisper.SpeechModel
 import com.lifepilot.core.llm.whisper.SpeechModels
 import com.lifepilot.domain.voice.SpeakResult
@@ -90,7 +92,21 @@ class ModelsViewModel @Inject constructor(
     private val voiceRepository: VoiceSettingsRepository,
     private val speaker: Speaker,
     private val speechModels: SpeechModels,
+    private val meaningModels: MeaningModels,
 ) : ViewModel() {
+    val meaningModel = MutableStateFlow<MeaningModel?>(null)
+    val meaningImport: StateFlow<ImportState> = meaningModels.importState
+
+    fun refreshMeaning() = viewModelScope.launch { meaningModel.value = meaningModels.installed() }
+    fun importMeaning(uri: Uri) = viewModelScope.launch {
+        meaningModels.import(uri)
+        refreshMeaning()
+    }
+    fun deleteMeaning() = viewModelScope.launch {
+        meaningModels.delete()
+        refreshMeaning()
+    }
+
     val speechModel = MutableStateFlow<SpeechModel?>(null)
     val speechImport: StateFlow<ImportState> = speechModels.importState
 
@@ -163,7 +179,10 @@ class ModelsViewModel @Inject constructor(
         refresh()
     }
 
-    fun clearImport() = manager.clearImportState()
+    fun clearImport() {
+        manager.clearImportState()
+        if (meaningModels.importState.value !is ImportState.Copying) meaningModels.clearImportState()
+    }
     fun unloadNow() = viewModelScope.launch { model.unload() }
     fun setContext(tokens: Int) = viewModelScope.launch { settingsRepository.setContextSize(tokens) }
     fun setUnload(minutes: Int) = viewModelScope.launch { settingsRepository.setUnloadAfterMinutes(minutes) }
@@ -195,7 +214,11 @@ fun ModelsScreen(onBack: () -> Unit, viewModel: ModelsViewModel = hiltViewModel(
     LaunchedEffect(Unit) {
         viewModel.checkVoices()
         viewModel.refreshSpeech()
+        viewModel.refreshMeaning()
     }
+    val meaningModel by viewModel.meaningModel.collectAsStateWithLifecycle()
+    val meaningImport by viewModel.meaningImport.collectAsStateWithLifecycle()
+    val meaningPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) viewModel.importMeaning(uri) }
     var toDelete by remember { mutableStateOf<InstalledModel?>(null) }
     fun size(bytes: Long) = Formatter.formatShortFileSize(context, bytes)
 
@@ -414,6 +437,30 @@ fun ModelsScreen(onBack: () -> Unit, viewModel: ModelsViewModel = hiltViewModel(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("voice_sinhala"),
                 )
+            }
+
+            LpSectionHeader(stringResource(R.string.feature_assistant_meaning))
+            Text(
+                meaningModel?.let { stringResource(R.string.feature_assistant_meaning_installed, it.fileName, size(it.sizeBytes)) }
+                    ?: stringResource(R.string.feature_assistant_meaning_none),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag("meaning_model"),
+            )
+            when (val s = meaningImport) {
+                is ImportState.Copying -> {
+                    val percent = if (s.totalBytes > 0) (s.copiedBytes * 100 / s.totalBytes).toInt() else 0
+                    LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+                }
+                is ImportState.Failed -> Text(s.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                else -> Unit
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(LpSpacing.s)) {
+                OutlinedButton(onClick = { meaningPicker.launch(arrayOf("application/octet-stream", "*/*")) }, enabled = meaningImport !is ImportState.Copying) {
+                    Text(stringResource(R.string.feature_assistant_meaning_add))
+                }
+                if (meaningModel != null) {
+                    TextButton(onClick = viewModel::deleteMeaning) { Text(stringResource(R.string.feature_assistant_meaning_delete)) }
+                }
             }
         }
     }

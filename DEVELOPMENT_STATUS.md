@@ -17,12 +17,12 @@ Last updated: 2026-12-29
 | 6 — AI Brain (English first, tool calls, memory, model manager, Sinhala text) | Verified on physical device (Samsung SM-A217F); Sinhala/Singlish free answers weak |
 | 7 — Finance and lifestyle | Done (verified on physical device) |
 | 8 — Analytics | Done (verified on physical device) |
-| 9 — Documents, knowledge search, study and developer helpers | Parts 1 and 2 verified on physical device; part 3 (meaning search, optional model) not started |
+| 9 — Documents, knowledge search, study and developer helpers | Parts 1 and 2 verified on physical device; part 3 (search by meaning, optional model) verified on physical device with short notes |
 | 10 — Voice (English first; Sinhala experimental) | Spoken replies and offline speech recognition (whisper.cpp) on physical device; talking used by the user with real commands; male voice; voice history; Sinhala speech not yet tried |
 | 10.5 — RoboFace companion (animated face, speaks reminders) | Part 1 (face screen, talk by voice) on physical device; parts 2 to 4 (spoken reminders, settings, check-ins, floating bubble) checked on an emulator, not yet on the phone |
 | 10.6 — Phone actions (open apps, alarms, timers, flashlight, volume, settings pages) | Flashlight and opening apps used on the phone by voice; the rest checked on an emulator |
 | 11 — Optimization | Tested: long lists, startup, battery at rest measured; battery while talking and several days of use not measured |
-| 12 — Final testing and release | Signed release build tested on an emulator; not yet on the phone |
+| 12 — Final testing and release | Signed release build in daily use on the phone since 2026-12-29 |
 
 ## Features
 
@@ -73,7 +73,7 @@ Last updated: 2026-12-29
 | Documents: summary, study notes, ask questions with page sources, save as note (needs the AI model) | 9 | Verified on physical device (summary 43 s, answer 27 s on the test phone) |
 | **Answers checked against your files** (added): the model must say if the sources have the answer; invented names or numbers are reported as "not found" | 9 | Verified on physical device |
 | **Knowledge search** (added): keyword search (BM25) over notes, AI memory and documents, opens the found page | 9 | Verified on physical device |
-| Knowledge search by meaning (local embeddings, optional model) | 9 | Not started |
+| **Knowledge search by meaning** (added): with an optional small model the user adds, search also finds related texts with no word in common, also between Sinhala and English; at most 3 extra results, marked "Similar meaning" | 9 | Verified on physical device (release app: adding the model, two test notes found by meaning, an unrelated word finds nothing); long documents not tried |
 | Database v9 (documents, document chunks) with migration from v8 and v1 | 9 | Verified on physical device (migration tests on the phone; phone app upgraded from v8) |
 | **Study helper** (added): quizzes (multiple choice, score), flashcards, revision plans that become tasks; from a topic or a document; explain topics in the assistant's Study mode | 9 | Verified on physical device (quiz, flashcards); revision plan unit- and screen-tested |
 | **Developer helper** (added): assistant Code mode for code, errors, SQL and Git, with code blocks, a checked Git/SQL cheat sheet and a warning on commands that delete work | 9 | Verified on physical device |
@@ -110,7 +110,7 @@ Last updated: 2026-12-29
 - Speed on the test phone: summary about 45 s, answer about 30 s, quiz about 70 s, flashcards about 60 s.
 
 - Scanned PDFs (pictures of pages) have no text and are refused with a clear message; there is no OCR.
-- Search matches words, not meaning: "car" does not find "vehicle". Meaning search needs a separate small embedding model (planned, optional, download only with approval).
+- Search by meaning needs an extra model (132 MB) that the user adds; without it search matches words only. The model is small: in a test of 44 searches the right text was first in 32 and among the results in 36. New texts are made ready only while Documents and search is open (about half a second per part of a document).
 - Word forms: a light English rule set ("rebasing" finds "rebase"); Sinhala words must match as typed.
 - Old .doc Word files, .odt and slides are not supported.
 
