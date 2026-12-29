@@ -83,6 +83,22 @@ class OnlineAnswerTest {
     }
 
     @Test
+    fun whoIsThePresidentIsAnsweredWithTheName() = runTest {
+        settings.setOnlineLookup(true)
+        val post = article(
+            "President of Sri Lanka",
+            "The president of Sri Lanka is the head of state of the Democratic Socialist Republic of Sri Lanka. The powers of the president are set by the current Constitution of Sri Lanka. " +
+                "Anura Kumara Dissanayake is the 10th and current president, having assumed office on 23 September 2024.",
+        )
+        val list = article("List of presidents of Sri Lanka", "The president of Sri Lanka is the elected head of state. The office was created in 1972.")
+        online.result = LookupResult.Found(listOf(list, post))
+        val answer = ask("who is the president of sri lanka")
+        assertTrue(answer.text, answer.text.startsWith("Anura Kumara Dissanayake is the 10th"))
+        assertEquals("From Wikipedia: President of Sri Lanka\n${post.url}", answer.label)
+        assertTrue(model.requests.isEmpty())
+    }
+
+    @Test
     fun withoutInternetTheModelAnswersAndSaysSo() = runTest {
         settings.setOnlineLookup(true)
         online.result = LookupResult.Unavailable

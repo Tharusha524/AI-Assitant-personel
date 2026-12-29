@@ -221,5 +221,6 @@
 - Sent: only the search words. Questions about the user, live things (weather, time) and opinions ("most beautiful country") are not looked up.
 - Wikipedia refuses many searches in a row (seen from the computer); one search per question is fine.
 - Fixed after the phone test: an answer without a source number named three articles; now only the one it came from.
-- Not tried: Sinhala questions and spoken questions on the phone.
-- Tests: agent OnlineAnswerTest 11, core:web WikipediaAnswerTest 4.
+- "Who is the president of Sri Lanka" described the post and not the person; the sentence naming the current holder is now used (`WebAnswer.holder`).
+- Not tried: spoken questions on the phone.
+- Tests: agent OnlineAnswerTest 12, core:web WikipediaAnswerTest 4.

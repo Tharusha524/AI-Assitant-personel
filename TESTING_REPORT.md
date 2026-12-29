@@ -271,7 +271,7 @@ With the limits in `MeaningMerge` the right text is among the results in 36 of 4
 
 | What | Where | Result |
 |---|---|---|
-| All unit tests | Computer | 320 passed, 0 failed |
+| All unit tests | Computer | 321 passed, 0 failed |
 | "what is the kidney problems" | Phone, release build | Correct, from Wikipedia, with the doctor note |
 | "what is dengue", "what is photosynthesis" | Phone | Correct, 3 and 4 seconds |
 | "how tall is mount everest", "who invented the telephone" | Phone | Correct, 22 and 25 seconds (the model reads the article) |
@@ -279,5 +279,8 @@ With the limits in `MeaningMerge` the right text is among the results in 36 of 4
 | Tap on the source line | Phone | Android asks which browser to use |
 | Wi-Fi off, "what is malaria" | Phone | Own answer in 16 seconds, says it may be wrong |
 | "what are my tasks today" | Phone | Answered as before |
+| Singlish "diabetes kiyanne mokakda" | Phone | Correct, in English, 4 seconds |
+| Sinhala: what is dengue; the capital of Sri Lanka | Phone | Both correct, in Sinhala, 4 seconds |
+| "who is the president of sri lanka" | Phone | Correct with the name, 5 seconds, after a fix (it first described only the post) |
 
-Not tested on the phone: Sinhala and Singlish questions, asking by voice, the source line in RoboFace.
+Not tested on the phone: asking by voice, the source line in RoboFace.

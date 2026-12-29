@@ -230,6 +230,8 @@ class Assistant @Inject constructor(
         }
         if (question.definition) WebAnswer.definition(question, articles)?.let { return answer(it.text, listOf(it.article), usedModel = false) }
 
+        WebAnswer.holder(question, message, articles)?.let { return answer(it.text, listOf(it.article), usedModel = false) }
+
         if (language == InputLanguage.ENGLISH && articles.isNotEmpty()) {
             val parts = WebAnswer.excerpts(question, message, articles, EXCERPTS)
             val sources = parts.mapIndexed { i, part -> Source(SourceRef(KnowledgeSource.DOCUMENT, i.toLong(), part.article.title), part.text) }

@@ -19,6 +19,22 @@ internal object WebAnswer {
         return if (text.isEmpty()) null else Quote(article, text)
     }
 
+    /**
+     * For "who is the president of Sri Lanka": the sentence that names the person who has the
+     * post now. Articles about a post begin by describing it, and a small model repeats that.
+     */
+    fun holder(question: WebQuestion, message: String, articles: List<WebArticle>): Quote? {
+        if (question.definition || !WHO.containsMatchIn(message)) return null
+        val wanted = content(question.query)
+        val post = articles.firstOrNull { title(it) == wanted } ?: articles.firstOrNull { named(it, wanted) && covers(it.title, wanted) } ?: return null
+        val known = content(post.title)
+        val sentence = sentences(post.text).firstOrNull { s ->
+            NOW.containsMatchIn(s) && score(s, wanted) > 0 &&
+                (question.sinhala || NAME.findAll(s).any { n -> content(n.value).none { w -> known.any { same(it, w) } } })
+        } ?: return null
+        return Quote(post, take(listOf(sentence), QUOTE))
+    }
+
     /** The one or two sentences that best match the question, when they mention nearly all of it. */
     fun bestSentences(question: WebQuestion, message: String, articles: List<WebArticle>): Quote? {
         val wanted = content(question.query)
@@ -100,6 +116,9 @@ internal object WebAnswer {
     private fun stem(word: String) = if (word.length > 3 && word.endsWith("s") && !word.endsWith("ss") && !word.endsWith("is") && !word.endsWith("us")) word.dropLast(1) else word
 
     private val SMALL_WORDS = setOf("the", "a", "an", "of", "in", "on", "at", "to", "for", "is", "are", "was", "were", "and", "or", "by", "with", "from", "do", "does", "did", "there")
+    private val WHO = Regex("\\bwho(?:'s|’s| is| are)\\b|කවුද|කවුරුද", RegexOption.IGNORE_CASE)
+    private val NOW = Regex("\\b(?:current|currently|incumbent)\\b|වත්මන්|වර්තමාන", RegexOption.IGNORE_CASE)
+    private val NAME = Regex("\\p{Lu}[\\p{L}'.-]+(?: \\p{Lu}[\\p{L}'.-]+)+")
     private const val QUOTE = 380
     private const val LEAD_AREA = 500
     private const val MAX_ARTICLES = 3
