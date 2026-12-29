@@ -114,9 +114,6 @@ object Transcript {
     // On silence or noise the model sometimes "hears" these words from its training videos.
     private val MADE_UP = setOf("you", "thank you for watching", "thanks for watching", "subtitles by the amara.org community", "bye")
 
-    /** The same sentence written twice in a row. */
-    private val REPEATED = Regex("^(.{4,}?[.!?])(?:\\s*\\1)+$", RegexOption.IGNORE_CASE)
-
     /** "Turn on, turn on,": what the model writes for plain noise, from the words it was told to expect. */
     private val EMPTY_COMMAND = Regex("(?:turn (?:on|off)[,. ]*)+", RegexOption.IGNORE_CASE)
 
@@ -125,7 +122,23 @@ object Transcript {
         .trim()
         .trim('-', ' ')
         .let { if (it.any { c -> c.isLetterOrDigit() }) it else "" }
-        .let { REPEATED.replace(it, "$1") }
+        .let(::once)
         .let { if (EMPTY_COMMAND.matches(it)) "" else it }
         .let { if (it.lowercase().trimEnd('.', '!', ' ') in MADE_UP) "" else it }
+
+    /**
+     * The model sometimes writes a short sentence again and again ("mute the volume. mute the
+     * volume. mute"), the last time cut off. Only the first one is kept. A part counts as a
+     * sentence when it has two words or more and ends with a mark, so "very, very good" stays.
+     */
+    private fun once(text: String): String {
+        val words = text.split(' ')
+        val plain = words.map { w -> w.lowercase().filter { it.isLetterOrDigit() } }
+        for (size in 2..words.size / 2) {
+            if (words[size - 1].last() in ".!?," && plain.indices.all { plain[it] == plain[it % size] }) {
+                return words.take(size).joinToString(" ").trimEnd(',')
+            }
+        }
+        return text
+    }
 }

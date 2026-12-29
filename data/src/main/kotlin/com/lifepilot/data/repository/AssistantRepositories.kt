@@ -64,6 +64,7 @@ internal class DefaultConversationRepository @Inject constructor(
                     text = it.text,
                     createdAt = Instant.ofEpochMilli(it.createdAt),
                     actionLabel = it.actionLabel,
+                    byVoice = it.byVoice,
                 )
             }
         }.distinctUntilChanged()
@@ -73,7 +74,7 @@ internal class DefaultConversationRepository @Inject constructor(
         return dao.insert(ConversationEntity(title = titleFrom(firstMessage), createdAt = now, updatedAt = now))
     }
 
-    override suspend fun addMessage(conversationId: Long, role: ChatRole, text: String, actionLabel: String?): Long {
+    override suspend fun addMessage(conversationId: Long, role: ChatRole, text: String, actionLabel: String?, byVoice: Boolean): Long {
         require(role != ChatRole.SYSTEM) { "System prompts are not stored" }
         return dao.addMessage(
             MessageEntity(
@@ -82,6 +83,7 @@ internal class DefaultConversationRepository @Inject constructor(
                 text = text.take(MAX_MESSAGE),
                 createdAt = time.now().toEpochMilli(),
                 actionLabel = actionLabel,
+                byVoice = byVoice,
             ),
         )
     }
@@ -104,7 +106,7 @@ internal class DefaultConversationRepository @Inject constructor(
     }
 
     private fun ConversationWithCount.toDomain() =
-        Conversation(id, title, Instant.ofEpochMilli(createdAt), Instant.ofEpochMilli(updatedAt), messageCount)
+        Conversation(id, title, Instant.ofEpochMilli(createdAt), Instant.ofEpochMilli(updatedAt), messageCount, byVoice)
 
     companion object {
         private const val MAX_TITLE = 60

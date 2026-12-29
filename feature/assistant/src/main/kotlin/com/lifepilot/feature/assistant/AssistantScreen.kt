@@ -333,6 +333,14 @@ internal fun MessageBubble(message: StoredMessage, speaking: Boolean = false, on
         ) {
             Column(Modifier.padding(LpSpacing.m), verticalArrangement = Arrangement.spacedBy(LpSpacing.xs)) {
                 SelectionContainer { MessageText(message.text) }
+                if (message.byVoice) {
+                    Icon(
+                        Icons.Outlined.Mic,
+                        contentDescription = stringResource(R.string.feature_assistant_by_voice),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.End).size(16.dp).testTag("chat_by_voice"),
+                    )
+                }
                 if (!mine && onSpeak != null) {
                     // Read aloud with the phone's own voice; tap again to stop.
                     IconButton(onClick = onSpeak, modifier = Modifier.align(Alignment.End).size(36.dp).testTag("chat_speak")) {

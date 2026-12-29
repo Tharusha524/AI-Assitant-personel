@@ -2,7 +2,7 @@
 
 Statuses: Not started · In progress · Implemented · Tested · Verified on physical device
 
-Last updated: 2026-12-27
+Last updated: 2026-12-29
 
 ## Phases
 
@@ -18,11 +18,11 @@ Last updated: 2026-12-27
 | 7 — Finance and lifestyle | Done (verified on physical device) |
 | 8 — Analytics | Done (verified on physical device) |
 | 9 — Documents, knowledge search, study and developer helpers | Parts 1 and 2 verified on physical device; part 3 (meaning search, optional model) not started |
-| 10 — Voice (English first; Sinhala experimental) | Spoken replies and offline speech recognition (whisper.cpp) on physical device; talking checked with phone-made speech, a real voice test by the user is pending; Sinhala speech not yet tried |
+| 10 — Voice (English first; Sinhala experimental) | Spoken replies and offline speech recognition (whisper.cpp) on physical device; talking used by the user with real commands; male voice; voice history; Sinhala speech not yet tried |
 | 10.5 — RoboFace companion (animated face, speaks reminders) | Part 1 (face screen, talk by voice) on physical device; parts 2 to 4 (spoken reminders, settings, check-ins, floating bubble) checked on an emulator, not yet on the phone |
-| 10.6 — Phone actions (open apps, alarms, timers, flashlight, volume, settings pages) | Checked on an emulator, not yet on the phone |
-| 11 — Optimization | Not started |
-| 12 — Final testing and release | Not started |
+| 10.6 — Phone actions (open apps, alarms, timers, flashlight, volume, settings pages) | Flashlight and opening apps used on the phone by voice; the rest checked on an emulator |
+| 11 — Optimization | Tested: long lists, startup, battery at rest measured; battery while talking and several days of use not measured |
+| 12 — Final testing and release | Signed release build tested on an emulator; not yet on the phone |
 
 ## Features
 
@@ -43,7 +43,7 @@ Last updated: 2026-12-27
 | Database v2 with migration from v1 | 2 | Tested |
 | Database v3 (snooze, last reminder) with migration from v2 and v1 | 3 | Verified on physical device (migration tests on the phone; phone app upgraded from v1) |
 | Task reminder in the editor (none, at due time, 5 min – 1 day before; default from settings) | 3 | Verified on physical device |
-| Pagination of long task history | 11 | Not started |
+| Pagination of long task history | 11 | Not needed: 3,000 tasks are read in about 0.3 s on the test phone |
 | Scheduling engine: Plan my day (strategy, work hours, breaks, skip, apply, undo) | 3 | Verified on physical device |
 | Calendar (day timeline, week, month, agenda; future repeats shown) | 3 | Verified on physical device |
 | Reminders and notifications (exact alarms, tap opens task, rescheduled after reboot/update/clock/zone change) | 3 | Verified on physical device (Android 11; see gaps) |
@@ -78,7 +78,7 @@ Last updated: 2026-12-27
 | **Study helper** (added): quizzes (multiple choice, score), flashcards, revision plans that become tasks; from a topic or a document; explain topics in the assistant's Study mode | 9 | Verified on physical device (quiz, flashcards); revision plan unit- and screen-tested |
 | **Developer helper** (added): assistant Code mode for code, errors, SQL and Git, with code blocks, a checked Git/SQL cheat sheet and a warning on commands that delete work | 9 | Verified on physical device |
 | Assistant modes: Chat, My files (answers from notes, memory and documents with sources), Study, Code | 9 | Verified on physical device |
-| **Voice** (added): microphone button, offline speech recognition (whisper.cpp), spoken replies (Android TTS), voice history; English first, Sinhala/Singlish experimental | 10 | Spoken replies done; microphone button with offline Whisper recognition (words go into the message box; the answer is spoken when you asked by voice); voice history not done |
+| **Voice** (added): microphone button, offline speech recognition (whisper.cpp), spoken replies (Android TTS), voice history; English first, Sinhala/Singlish experimental | 10 | Spoken replies done; microphone button with offline Whisper recognition (words go into the message box; the answer is spoken when you asked by voice); male voice; voice history (spoken messages marked, "By voice" filter) |
 | **RoboFace** (added): animated robot face with expressions driven by the assistant's real state, own screen (opened from Home and from reminders), speaks reminders, optional morning/evening check-ins, optional floating bubble, settings (name, voice, speed, quiet hours) | 10.5 | Part 1 on physical device: full-screen 3D mesh head drawn in code (blue skin under a net of lines, floating lights behind, no picture; new look not yet checked on the phone) that blinks, glows, shows listening rings, a thinking scan line and a happy/sorry moment, and moves its mouth while it speaks; talk by voice with spoken answers (saved in chat history); opened from More and the Assistant. Part 2 checked on an emulator, not yet on the phone: spoken reminders with quiet hours, reminders that open RoboFace, settings (name, quiet hours), morning and evening check-ins, optional floating bubble |
 | **Phone actions** (added): "open YouTube", "set an alarm for 6 AM", "torch on", "volume up", "open Wi-Fi settings" by chat or voice, in English, Singlish and Sinhala; no model needed | 10.6 | Checked on an emulator (English); Singlish and Sinhala unit-tested; not yet on the phone |
 | Settings / More (tools list, appearance, date/time, day rhythm, planning, focus lengths, reminders status, about done; AI, data, licences not yet) | 1–12 | In progress |

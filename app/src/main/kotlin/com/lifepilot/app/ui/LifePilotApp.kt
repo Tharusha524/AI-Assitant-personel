@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -89,6 +90,7 @@ import com.lifepilot.feature.projects.navigation.navigateToProjectEditor
 import com.lifepilot.feature.projects.navigation.navigateToProjects
 import com.lifepilot.feature.projects.navigation.projectScreens
 import com.lifepilot.feature.settings.MoreTools
+import com.lifepilot.feature.settings.navigation.NoticesRoute
 import com.lifepilot.feature.settings.navigation.settingsScreen
 import com.lifepilot.feature.tasks.navigation.TaskEditorRoute
 import com.lifepilot.feature.tasks.navigation.navigateToTaskEditor
@@ -161,7 +163,7 @@ fun LifePilotApp(
                             contentDescription = null,
                         )
                     },
-                    label = { Text(stringResource(destination.labelRes)) },
+                    label = { Text(stringResource(destination.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
             }
         },
@@ -220,6 +222,7 @@ fun LifePilotApp(
                 onPlanDay = { date -> navController.navigateToPlan(date) },
             )
             settingsScreen(
+                navController,
                 MoreTools(
                     onOpenGoals = { navController.navigateToGoals() },
                     onOpenHabits = { navController.navigateToHabits() },
@@ -314,6 +317,7 @@ private val FULL_SCREEN_ROUTES: List<KClass<*>> = listOf(
     AssistantModelsRoute::class,
     RoboFaceRoute::class,
     RoboFaceSettingsRoute::class,
+    NoticesRoute::class,
 )
 
 private fun NavDestination?.isInHierarchy(route: KClass<*>): Boolean =

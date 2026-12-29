@@ -192,3 +192,14 @@
 - Measured on the phone with speech made by its own voice: 1.8 seconds to write down a command (2.2 with four cores; six was between 1.6 and 2.6). With noise at a quarter of the voice's loudness all were right; at half, "Open YouTube" was wrong for one of two noises, and "6 AM" was heard as "50m".
 - Not checked: a real person's voice with the new version. The word list is for English only.
 - Tests: agent PhoneActionsTest 11, domain ListeningTest extended, phone WhisperTranscriberTest 3.
+
+## 2026-12-28 and 29 — Male voice, voice history, Phase 11 and Phase 12
+
+- **Used by the user on the phone:** flashlight on and off, YouTube and WhatsApp worked by voice; the action came 0.1 to 2 seconds after the words were written down. "Mute the volume" was written twelve times in a row and went to the language model (57 seconds, wrong answer). `Transcript.clean` now keeps only the first copy.
+- **Male voice** (asked for by the user): Robo and read-aloud use a man's voice. The Samsung engine on the phone has only female English voices, so Google's engine is used; `en-us-x-tpd-local` was picked by measuring the pitch of every installed voice (140 Hz; the female ones 216 to 258 Hz). It works offline. Its first words took almost 9 seconds, so it is warmed up without sound when RoboFace opens; after that "OK." is said within 1.8 seconds. Sinhala has no male voice; it is only made deeper, and needs a Sinhala voice, which the phone does not have.
+- **Voice history:** spoken messages are marked with a small microphone, and chat history has a "By voice" filter. Database version 10 (one new column); the phone's data was upgraded and is complete. Older messages count as typed.
+- **Phase 11:** the task list is worked out off the screen's thread. 3,000 tasks are read in about 0.3 seconds on the phone, so paging was not built. Measurements are in PERFORMANCE_REPORT.md and BATTERY_REPORT.md.
+- **Phase 12:** first release build. It failed at first (an optional decoder PdfBox mentions), and then crashed right after onboarding because shrinking renamed a class that navigation looks up by name; both fixed in `proguard-rules.pro`. Signed with a key kept outside the project. Version 1.0.0. New screen: More, About, Open-source notices.
+- Checked on the Android 15 emulator with the release build: onboarding, every tool in More, adding a task by chat, data kept after a restart, 6,000 random taps without a crash, large text and dark mode on Home. Fixed there: bottom bar names broke over two lines with large text; the bubble showed a grey square while a keyboard was used.
+- Not checked: the release build on the real phone (it was locked), so the AI and speech recognition in the release build are unproven: the emulator cannot run them. Also spoken reminders, check-ins and the bubble on the phone.
+- Not built: search by meaning (Phase 9 part 3). It needs one more model to be downloaded, which needs the user's yes.

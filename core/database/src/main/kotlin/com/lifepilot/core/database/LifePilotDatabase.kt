@@ -76,7 +76,7 @@ import com.lifepilot.core.database.entity.TaskTagCrossRef
         DocumentEntity::class,
         DocumentChunkEntity::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = true,
 )
 abstract class LifePilotDatabase : RoomDatabase() {

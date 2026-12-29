@@ -37,4 +37,4 @@ llama.cpp and whisper.cpp are git submodules in `third_party/`. Their MIT licenc
 | JUnit 4 | EPL 1.0 (test only) |
 | AndroidX Test | Apache 2.0 |
 
-An in-app "Open-source notices" screen is planned for the settings About section.
+The app shows these notices in More, About, Open-source notices (`feature/settings/src/main/res/raw/feature_settings_notices.txt`). Update that file when a library is added.

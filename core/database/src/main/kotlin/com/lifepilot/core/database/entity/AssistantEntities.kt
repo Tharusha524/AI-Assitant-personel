@@ -44,6 +44,8 @@ data class MessageEntity(
     val text: String,
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "action_label") val actionLabel: String?,
+    /** The user said this instead of typing it. */
+    @ColumnInfo(name = "by_voice", defaultValue = "0") val byVoice: Boolean = false,
 )
 
 data class ConversationWithCount(
@@ -52,4 +54,5 @@ data class ConversationWithCount(
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     @ColumnInfo(name = "message_count") val messageCount: Int,
+    @ColumnInfo(name = "by_voice") val byVoice: Boolean,
 )

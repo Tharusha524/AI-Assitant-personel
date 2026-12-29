@@ -12,9 +12,11 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -29,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,6 +49,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
@@ -61,10 +65,14 @@ import javax.inject.Inject
 class HistoryViewModel @Inject constructor(private val conversations: ConversationRepository) : ViewModel() {
     val query = MutableStateFlow("")
 
+    /** Show only chats where the user talked. */
+    val voiceOnly = MutableStateFlow(false)
+
     val items: StateFlow<List<Conversation>?> = query.debounce(200).flatMapLatest { q ->
         // A search runs again whenever the chats change, so a deleted chat leaves the results.
         if (q.isBlank()) conversations.observeConversations() else conversations.observeConversations().mapLatest { conversations.search(q) }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    }.combine(voiceOnly) { chats, voice -> if (voice) chats.filter { it.byVoice } else chats }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun delete(id: Long) = viewModelScope.launch { conversations.delete(id) }
 
@@ -76,6 +84,7 @@ class HistoryViewModel @Inject constructor(private val conversations: Conversati
 fun HistoryScreen(onBack: () -> Unit, onOpen: (Long) -> Unit, viewModel: HistoryViewModel = hiltViewModel()) {
     val items by viewModel.items.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
+    val voiceOnly by viewModel.voiceOnly.collectAsStateWithLifecycle()
     var toDelete by remember { mutableStateOf<Conversation?>(null) }
     var deleteAll by remember { mutableStateOf(false) }
     val format = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT) }
@@ -88,7 +97,7 @@ fun HistoryScreen(onBack: () -> Unit, onOpen: (Long) -> Unit, viewModel: History
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.feature_assistant_back)) }
                 },
                 actions = {
-                    if (!items.isNullOrEmpty() && query.isBlank()) {
+                    if (!items.isNullOrEmpty() && query.isBlank() && !voiceOnly) {
                         IconButton(onClick = { deleteAll = true }) {
                             Icon(Icons.Outlined.DeleteSweep, stringResource(R.string.feature_assistant_delete_all_chats))
                         }
@@ -106,12 +115,19 @@ fun HistoryScreen(onBack: () -> Unit, onOpen: (Long) -> Unit, viewModel: History
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = LpSpacing.l, vertical = LpSpacing.s),
             )
+            FilterChip(
+                selected = voiceOnly,
+                onClick = { viewModel.voiceOnly.value = !voiceOnly },
+                label = { Text(stringResource(R.string.feature_assistant_voice_chats)) },
+                leadingIcon = { Icon(Icons.Outlined.Mic, null) },
+                modifier = Modifier.padding(horizontal = LpSpacing.l).testTag("history_voice"),
+            )
             val list = items
             if (list != null && list.isEmpty() && query.isBlank()) {
                 LpEmptyState(
                     icon = Icons.Outlined.Forum,
-                    title = stringResource(R.string.feature_assistant_history_empty),
-                    message = stringResource(R.string.feature_assistant_history_empty_desc),
+                    title = stringResource(if (voiceOnly) R.string.feature_assistant_voice_chats_empty else R.string.feature_assistant_history_empty),
+                    message = stringResource(if (voiceOnly) R.string.feature_assistant_voice_chats_empty_desc else R.string.feature_assistant_history_empty_desc),
                 )
             } else {
                 LazyColumn {

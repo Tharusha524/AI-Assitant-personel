@@ -32,7 +32,8 @@ interface MemoryDao {
 interface ConversationDao {
     @Query(
         "SELECT c.id, c.title, c.created_at, c.updated_at, " +
-            "(SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS message_count " +
+            "(SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS message_count, " +
+            "EXISTS (SELECT 1 FROM messages v WHERE v.conversation_id = c.id AND v.by_voice = 1) AS by_voice " +
             "FROM conversations c ORDER BY c.updated_at DESC",
     )
     fun observeAll(): Flow<List<ConversationWithCount>>
@@ -68,7 +69,8 @@ interface ConversationDao {
 
     @Query(
         "SELECT c.id, c.title, c.created_at, c.updated_at, " +
-            "(SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS message_count " +
+            "(SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS message_count, " +
+            "EXISTS (SELECT 1 FROM messages v WHERE v.conversation_id = c.id AND v.by_voice = 1) AS by_voice " +
             "FROM conversations c WHERE c.title LIKE '%' || :query || '%' ESCAPE '\\' " +
             "OR EXISTS (SELECT 1 FROM messages m WHERE m.conversation_id = c.id AND m.text LIKE '%' || :query || '%' ESCAPE '\\') " +
             "ORDER BY c.updated_at DESC LIMIT 100",

@@ -64,6 +64,11 @@ class ListeningTest {
         assertEquals("", Transcript.clean(" you"))
         assertEquals("", Transcript.clean(" Turn on, turn on, turn on,"))
         assertEquals("Turn on the flashlight.", Transcript.clean(" Turn on the flashlight. Turn on the flashlight."))
+        // Both really written by the phone for a command said once.
+        assertEquals("Turn on the flashlight", Transcript.clean("Turn on the flashlight, turn on the flashlight,"))
+        assertEquals("mute the volume.", Transcript.clean("mute the volume. ".repeat(11) + "mute"))
+        assertEquals("It is very, very good.", Transcript.clean("It is very, very good."))
+        assertEquals("Call John, call Mary.", Transcript.clean("Call John, call Mary."))
         assertEquals("", Transcript.clean(" Thanks for watching!"))
         assertEquals("Thank you, that is all.", Transcript.clean("Thank you, that is all."))
     }

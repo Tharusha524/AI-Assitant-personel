@@ -1,6 +1,6 @@
 # LifePilot — Battery Report
 
-No battery measurements yet. Battery use will be measured on the physical phone in Phase 11 (Optimization) (Android Studio profiler and `dumpsys batterystats`), once the AI assistant exists.
+Measured on 2026-12-28 with `dumpsys batterystats` on the Samsung SM-A217F: in 10 hours 6 minutes on battery LifePilot used an estimated 0.06 mAh of about 2,850 mAh. It was hardly used on battery in that time (tests ran on the cable), so this is the cost of having it installed with reminders, not of talking to it. The cost of the AI, speech and the floating bubble on battery is not measured yet.
 
 ## Design rules
 

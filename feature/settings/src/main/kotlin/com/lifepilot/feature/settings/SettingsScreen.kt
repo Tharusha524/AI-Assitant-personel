@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.EventRepeat
 import androidx.compose.material.icons.outlined.Flag
@@ -102,6 +103,8 @@ data class MoreTools(
     val onOpenRoboFace: () -> Unit = {},
     val onOpenAiModels: () -> Unit = {},
     val onOpenAiMemory: () -> Unit = {},
+    /** Set by [com.lifepilot.feature.settings.navigation.settingsScreen]. */
+    val onOpenNotices: () -> Unit = {},
     /** Adds the Today widget to the Home screen; null when the Home screen app cannot. */
     val onAddWidget: (() -> Unit)? = null,
 )
@@ -304,6 +307,9 @@ fun SettingsContent(
                         supportingContent = { Text(stringResource(R.string.feature_settings_privacy_desc)) },
                         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
                     )
+                }
+                item {
+                    ToolRow(Icons.Outlined.Code, stringResource(R.string.feature_settings_notices), stringResource(R.string.feature_settings_notices_desc), tools.onOpenNotices, "more_notices")
                 }
             }
         }

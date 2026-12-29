@@ -67,6 +67,8 @@ internal class BubbleView(context: Context, private val renderer: FaceRenderer, 
 
     init {
         isClickable = true
+        // With a keyboard in use Android would mark the round face with a grey square.
+        defaultFocusHighlightEnabled = false
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {

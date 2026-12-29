@@ -4,8 +4,11 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
+import com.lifepilot.domain.voice.MaleVoice
 import com.lifepilot.domain.voice.SpeakResult
 import com.lifepilot.domain.voice.Speaker
 import com.lifepilot.domain.voice.SpeakerState
@@ -28,7 +31,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Speaks with the phone's own text-to-speech engine (Google or Samsung). The engine is started
+ * Speaks with a text-to-speech engine on the phone (Google's, else the default one), in a man's
+ * voice ([MaleVoice]). The engine is started
  * on first use and kept; one text at a time, and a new text stops the one before it. Music
  * gets quieter while it speaks.
  */
@@ -98,25 +102,61 @@ class AndroidSpeaker @Inject constructor(
 
     override suspend fun supports(language: SpeechLanguage): Boolean {
         val tts = start() ?: return false
-        return tts.isLanguageAvailable(locale(tts, language)) >= TextToSpeech.LANG_AVAILABLE
+        if (language == SpeechLanguage.ENGLISH) warmUp(tts)
+        return (language == SpeechLanguage.ENGLISH && maleVoice(tts) != null) ||
+            locales(tts, language).any { tts.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE }
     }
 
+    private var warm = false
+
+    /** The first words take the engine several seconds. Said once without sound, they are not waited for later. */
+    private fun warmUp(tts: TextToSpeech) {
+        if (warm || !speakLock.tryLock()) return
+        try {
+            warm = true
+            if (choose(tts, SpeechLanguage.ENGLISH)) {
+                val silent = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 0f) }
+                tts.speak("OK.", TextToSpeech.QUEUE_FLUSH, silent, "lp-warm-up")
+            }
+        } finally {
+            speakLock.unlock()
+        }
+    }
+
+    /** A male voice if there is one, else the usual voice made deeper. */
     private fun choose(tts: TextToSpeech, language: SpeechLanguage): Boolean {
-        val result = tts.setLanguage(locale(tts, language))
-        return result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED
+        if (language == SpeechLanguage.ENGLISH) {
+            val male = maleVoice(tts)
+            if (male != null && tts.setVoice(male) == TextToSpeech.SUCCESS) {
+                tts.setPitch(1f)
+                return true
+            }
+        }
+        tts.setPitch(MaleVoice.DEEPER)
+        return locales(tts, language).any { tts.setLanguage(it) >= TextToSpeech.LANG_AVAILABLE }
     }
 
-    /** English: the engine's own English voice if it has one (it may be set to en-IN or en-GB), else US English. */
-    private fun locale(tts: TextToSpeech, language: SpeechLanguage): Locale = when (language) {
-        SpeechLanguage.SINHALA -> Locale.Builder().setLanguage("si").setRegion("LK").build()
-        SpeechLanguage.ENGLISH -> runCatching { tts.defaultVoice?.locale }.getOrNull()?.takeIf { it.language == "en" } ?: Locale.US
+    private var male: Voice? = null
+
+    private fun maleVoice(tts: TextToSpeech): Voice? = male ?: runCatching {
+        val installed = tts.voices.orEmpty().filter {
+            it.locale.language in ENGLISH && !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty()
+        }
+        val name = MaleVoice.pick(installed.map { it.name })
+        installed.firstOrNull { it.name == name }
+    }.getOrNull()?.also { male = it }
+
+    /** English: the engine's own English voice if it has one (it may be set to en-IN or en-GB), then US English. */
+    private fun locales(tts: TextToSpeech, language: SpeechLanguage): List<Locale> = when (language) {
+        SpeechLanguage.SINHALA -> listOf(Locale.Builder().setLanguage("si").setRegion("LK").build())
+        SpeechLanguage.ENGLISH -> listOfNotNull(runCatching { tts.defaultVoice?.locale }.getOrNull()?.takeIf { it.language == "en" }, Locale.US)
     }
 
     /** Starts the engine once; null if the phone has none or it does not start in time. */
     private suspend fun start(): TextToSpeech? = startLock.withLock {
         engine?.let { return@withLock it }
         val ready = CompletableDeferred<Boolean>()
-        val tts = withContext(Dispatchers.Main) { TextToSpeech(context) { status -> ready.complete(status == TextToSpeech.SUCCESS) } }
+        val tts = withContext(Dispatchers.Main) { TextToSpeech(context, { status -> ready.complete(status == TextToSpeech.SUCCESS) }, GOOGLE_ENGINE) }
         val ok = withTimeoutOrNull(START_TIMEOUT_MS) { ready.await() } ?: false
         if (!ok) {
             tts.shutdown()
@@ -154,6 +194,9 @@ class AndroidSpeaker @Inject constructor(
     private companion object {
         /** Below the engine's limit (TextToSpeech.getMaxSpeechInputLength() is 4,000). */
         const val MAX_PIECE = 3_000
+        /** Has male voices that work offline; Android uses the phone's default engine when it is not there. */
+        const val GOOGLE_ENGINE = "com.google.android.tts"
+        val ENGLISH = setOf("en", "eng")
         const val START_TIMEOUT_MS = 20_000L
     }
 }

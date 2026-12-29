@@ -197,7 +197,7 @@ class ChatViewModel @Inject constructor(
             val id = conversationId.value ?: conversations.create(message).also { open(it) }
             // History for the model: earlier messages of this conversation, oldest first.
             val history = conversations.observeMessages(id).first().map { Turn(it.role, it.text) }
-            conversations.addMessage(id, ChatRole.USER, message)
+            conversations.addMessage(id, ChatRole.USER, message, byVoice = askedByVoice)
             live.value = LiveReply("", thinking = true)
             try {
                 assistant.respond(message, history, mode.value).collect { event ->

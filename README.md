@@ -8,7 +8,7 @@ A private, offline-first personal manager for Android: tasks, planning, calendar
 
 ## Current state
 
-Phases 1–4 are done. The app has onboarding, a Home dashboard, full task management (subtasks, tags, categories, repeating tasks, search, filters), a calendar (day, week, month, agenda), "Plan my day", task reminders with snooze, goals with milestones and linked tasks, habits with streaks and reminders, a focus timer, settings and theming. The assistant is not built yet; its tab says so. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+All planned features are built except search by meaning (optional, needs an extra model). The app has tasks, calendar and "Plan my day", reminders, goals, habits, a focus timer, projects, notes, money, lifestyle, insights, documents and study tools, an on-device assistant with memory, offline voice, a talking robot face (RoboFace) and simple phone actions (open an app, alarm, timer, flashlight, volume). See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Build
 

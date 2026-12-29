@@ -40,4 +40,19 @@ Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (package `com.lifepilot.a
 
 ## Release build
 
-Signing is set up in Phase 12. Until then `assembleRelease` gives an unsigned APK.
+```powershell
+.\build.ps1 :app:assembleRelease     # app/build/outputs/apk/release/app-release.apk
+```
+
+It is signed when `keystore.properties` is in the project folder (never committed):
+
+```
+storeFile=D:/LifePilot-keys/lifepilot-release.jks
+storePassword=...
+keyAlias=lifepilot
+keyPassword=...
+```
+
+Without that file the APK is unsigned. Keep a copy of the key and its password somewhere safe: updates of an installed release only work with the same key.
+
+The release app (`com.lifepilot.app`) is a separate app from the debug one and does not see its data. Move data with More, Your data: back up in the old app, restore in the new one. AI models are not in the backup and must be added again.

@@ -45,6 +45,10 @@
     <string name="feature_assistant_history_empty">No chats yet</string>
     <string name="feature_assistant_history_empty_desc">Your conversations with the assistant are kept here, on this phone only.</string>
     <string name="feature_assistant_search">Search chats</string>
+    <string name="feature_assistant_by_voice">Said by voice</string>
+    <string name="feature_assistant_voice_chats">By voice</string>
+    <string name="feature_assistant_voice_chats_empty">No voice chats yet</string>
+    <string name="feature_assistant_voice_chats_empty_desc">Chats where you talk to the assistant or to RoboFace show up here. Only the words are kept, never the sound.</string>
     <string name="feature_assistant_delete">Delete</string>
     <string name="feature_assistant_delete_chat_title">Delete this chat?</string>
     <string name="feature_assistant_delete_chat_desc">The messages are removed. Tasks, notes and memories it created stay.</string>

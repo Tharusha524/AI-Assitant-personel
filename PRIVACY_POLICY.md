@@ -8,6 +8,11 @@ LifePilot keeps your information on your phone.
 |---|---|---|
 | Your settings (theme, time format, wake/sleep/work times, planning choices) | App-private storage on the phone | To personalise the app |
 | Tasks, subtasks, tags and categories you add, with reminder and snooze times | App-private database on the phone | To run the app and remind you |
+| Projects and notes | App-private database on the phone | To keep them for you |
+| Income, expenses, budgets and savings you enter | App-private database on the phone | To show your money reports |
+| Water, exercise, sleep, medicines and doses you enter | App-private database on the phone | To show them and remind you |
+| Documents you add (their text) and AI models you add | App-private storage on the phone | To read, search and answer from them |
+| Chats with the assistant and RoboFace, whether a message was spoken, and what you ask it to remember | App-private database on the phone | Chat history and memory; you can delete them |
 | Goals, milestones, habits and the days you ticked them, and focus sessions (start, length, linked task) | App-private database on the phone | To show progress, streaks and focus time |
 
 ## What LifePilot does not do
@@ -25,6 +30,6 @@ LifePilot keeps your information on your phone.
 
 ## Your control
 
-Uninstalling the app deletes all its data. In-app export, restore and "delete all data" are planned (Phase 5).
+Uninstalling the app deletes all its data. In More, Your data you can save a backup file (with a password if you like), restore it, or delete everything. The backup goes only where you save it.
 
 This policy will be updated if a feature changes what is stored.

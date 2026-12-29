@@ -18,8 +18,10 @@ import com.lifepilot.domain.model.toMinuteOfDay
 import com.lifepilot.domain.repository.CompletionResult
 import com.lifepilot.domain.repository.DueChange
 import com.lifepilot.domain.repository.TaskRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.LocalDate
@@ -33,6 +35,8 @@ internal class DefaultTaskRepository @Inject constructor(
 
     override fun observeTasks(): Flow<List<Task>> =
         taskDao.observeAllWithDetails().map { rows -> rows.map { it.toDomain() } }.distinctUntilChanged()
+            // Long lists take a moment; not on the screen's thread.
+            .flowOn(Dispatchers.Default)
 
     override fun observeTask(id: Long): Flow<Task?> =
         taskDao.observeWithDetails(id).map { it?.toDomain() }.distinctUntilChanged()

@@ -1,5 +1,7 @@
 package com.lifepilot.core.voice
 
+import android.os.SystemClock
+import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.lifepilot.domain.voice.SpeakResult
@@ -26,6 +28,18 @@ class AndroidSpeakerTest {
         val result = withTimeout(20_000) { speaker.speak("Test.", key = 1, language = SpeechLanguage.ENGLISH, rate = 1.5f) }
         assertEquals(SpeakResult.DONE, result)
         assertEquals(SpeakerState.Idle, speaker.state.value)
+    }
+
+    /** Once warmed up, a short answer is not kept waiting. */
+    @Test
+    fun aWarmVoiceAnswersSoon() = runBlocking {
+        speaker.supports(SpeechLanguage.ENGLISH)
+        delay(12_000)
+        val started = SystemClock.elapsedRealtime()
+        assertEquals(SpeakResult.DONE, withTimeout(20_000) { speaker.speak("OK.", 3, SpeechLanguage.ENGLISH) })
+        val took = SystemClock.elapsedRealtime() - started
+        Log.i("SpeakerTest", "\"OK.\" said in $took ms")
+        assertTrue("took $took ms", took < 4_000)
     }
 
     @Test

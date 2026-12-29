@@ -135,6 +135,7 @@ class PhoneActionsTest {
         assertEquals(80, after("set the volume to 80%"))
         assertEquals(100, after("full volume"))
         assertEquals(0, after("mute the phone"))
+        assertEquals(0, after("mute the volume."))
         assertEquals(0, after("turn off the sound"))
         phone.level = 0
         say("unmute")

@@ -230,3 +230,21 @@ Command: `.\build.ps1 assembleDebug testDebugUnitTest :domain:test :core:databas
 - "Some days" and "times per week" reminders on the device (unit-tested), habit archive/unarchive, goal archive and reopen.
 - TalkBack walk-through of the new screens.
 
+## Phases 5 to 10.6
+
+Recorded with each phase in DEVELOPMENT_LOG.md and DEVELOPMENT_STATUS.md.
+
+## Phases 11 and 12 — 2026-12-28 and 29
+
+| What | Where | Result |
+|---|---|---|
+| All unit tests | Computer | 328 passed, 0 failed |
+| `core:database` (migrations 1 to 10, tasks) | Phone | 16 passed |
+| `data` (repositories, backup, 3,000 tasks) | Phone | 57 passed |
+| `feature:assistant` | Phone | 5 passed |
+| `core:voice` (male voice, stop, warm start) | Phone | 4 passed |
+| `core:llm` speech recognition | Phone | 3 passed |
+| Release build: all tools in More, task by chat, restart, By voice filter | Emulator, Android 15 | Passed after two fixes |
+| Release build: 6,000 random events | Emulator, Android 15 | No crash |
+
+Not run again this time: the screen tests of the other feature modules. Not tested: the release build on the phone, TalkBack, fingerprint unlock, several days of use.

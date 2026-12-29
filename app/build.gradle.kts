@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("lifepilot.android.application")
     id("lifepilot.android.compose")
@@ -11,8 +13,20 @@ android {
     defaultConfig {
         applicationId = "com.lifepilot.app"
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         vectorDrawables.useSupportLibrary = true
+    }
+
+    // keystore.properties is never committed.
+    val keystoreFile = rootProject.file("keystore.properties")
+    if (keystoreFile.exists()) {
+        val key = Properties().apply { keystoreFile.inputStream().use(::load) }
+        signingConfigs.create("release") {
+            storeFile = file(key.getProperty("storeFile"))
+            storePassword = key.getProperty("storePassword")
+            keyAlias = key.getProperty("keyAlias")
+            keyPassword = key.getProperty("keyPassword")
+        }
     }
 
     buildTypes {
@@ -27,7 +41,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Signing is set up in Phase 12; until then the release build is unsigned.
+            // The key stays outside the project (see BUILD_INSTRUCTIONS.md); without it the APK is unsigned.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

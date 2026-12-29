@@ -116,9 +116,9 @@ class RoboFaceViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RoboFaceUiState())
 
     init {
-        // Opened by tapping a reminder or check-in: say it, once (not again after the screen is rebuilt).
-        // The phone's voice takes a moment to start; ready now means the first answer is not late.
+        // The voice takes a moment to start; ready now means the first answer is not late.
         viewModelScope.launch { speaker.supports(SpeechLanguage.ENGLISH) }
+        // Opened by tapping a reminder or check-in: say it, once (not again after the screen is rebuilt).
         val alreadySaid = savedState.get<Boolean>(SAID) == true
         savedState[SAID] = true
         viewModelScope.launch {
@@ -199,7 +199,7 @@ class RoboFaceViewModel @Inject constructor(
         talk.value = Talk(heard = text, reply = "")
         val id = conversationId ?: conversations.create(text).also { conversationId = it }
         val history = conversations.observeMessages(id).first().map { Turn(it.role, it.text) }
-        conversations.addMessage(id, ChatRole.USER, text)
+        conversations.addMessage(id, ChatRole.USER, text, byVoice = true)
         assistant.respond(text, history).collect { event ->
             when (event) {
                 AssistantEvent.Thinking -> Unit
@@ -226,7 +226,7 @@ class RoboFaceViewModel @Inject constructor(
         val action = talk.value.pending ?: return
         val id = conversationId ?: return
         talk.update { it.copy(heard = said ?: it.heard, pending = null, choices = emptyList()) }
-        if (said != null) conversations.addMessage(id, ChatRole.USER, said)
+        if (said != null) conversations.addMessage(id, ChatRole.USER, said, byVoice = true)
         val result = if (confirmed) assistant.confirm(action) else assistant.decline(action)
         val saved = conversations.addMessage(id, ChatRole.ASSISTANT, result.text, result.label)
         talk.update { it.copy(reply = result.text) }

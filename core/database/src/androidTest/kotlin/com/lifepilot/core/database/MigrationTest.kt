@@ -253,12 +253,29 @@ class MigrationTest {
     }
 
     @Test
-    fun migrate1To9InOneGo() {
+    fun migrate9To10KeepsMessagesAsTyped() {
+        helper.createDatabase(dbName, 9).apply {
+            execSQL("INSERT INTO conversations (id, title, created_at, updated_at) VALUES (1, 'Hi', 1, 1)")
+            execSQL("INSERT INTO messages (id, conversation_id, role, text, created_at, action_label) VALUES (7, 1, 'user', 'Hello', 1, NULL)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 10, true, MIGRATION_9_10)
+        db.query("SELECT id, text, by_voice FROM messages").use { c ->
+            assertEquals(1, c.count)
+            c.moveToFirst()
+            assertEquals(7, c.getInt(0))
+            assertEquals("Hello", c.getString(1))
+            assertEquals(0, c.getInt(2))
+        }
+    }
+
+    @Test
+    fun migrate1To10InOneGo() {
         helper.createDatabase(dbName, 1).apply {
             insert("tasks", SQLiteDatabase.CONFLICT_ABORT, v1Task(1, "Old task", null, hasTime = false))
             close()
         }
-        val db = helper.runMigrationsAndValidate(dbName, 9, true, *ALL_MIGRATIONS)
+        val db = helper.runMigrationsAndValidate(dbName, 10, true, *ALL_MIGRATIONS)
         db.query("SELECT title FROM tasks").use { c ->
             c.moveToFirst()
             assertEquals("Old task", c.getString(0))
